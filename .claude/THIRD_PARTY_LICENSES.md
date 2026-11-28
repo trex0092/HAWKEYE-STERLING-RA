@@ -9,6 +9,13 @@ from [affaan-m/ECC](https://github.com/affaan-m/ECC):
 - `.claude/skills/tdd-workflow/SKILL.md` (upstream content, with one added note
   correcting the test-runner detection section for this repo's actual setup;
   the added note is clearly marked inline as "added, not upstream")
+- `.claude/agents/security-reviewer.md` (upstream content, with one added note
+  replacing the Node-service commands and fixes that conflict with this repo's
+  invariants; the added note is clearly marked inline as "added, not upstream")
+- `.claude/agents/python-reviewer.md` (upstream content, with one added note
+  correcting the diagnostic commands and style priorities for this repo's
+  actual toolchain; the added note is clearly marked inline as "added, not
+  upstream")
 
 ECC is licensed under the MIT License:
 
