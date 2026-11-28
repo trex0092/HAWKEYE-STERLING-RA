@@ -4,6 +4,3 @@
 
 ### Responsible Minerals Initiative (RMI)
 _AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://www.responsiblemineralsinitiative.org/news/_
-
-### Responsible Jewellery Council (RJC)
-_AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://www.responsiblejewellery.com/_
