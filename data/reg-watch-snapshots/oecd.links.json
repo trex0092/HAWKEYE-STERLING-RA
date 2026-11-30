@@ -360,16 +360,16 @@
   "h": "https://www.oecd.org/en/topics/digital-health.html"
  },
  {
+  "t": "Healthcare quality and outcomes",
+  "h": "https://www.oecd.org/en/topics/health-care-quality-and-outcomes.html"
+ },
+ {
   "t": "Health inequality and universal health coverage",
   "h": "https://www.oecd.org/en/topics/health-inequality-and-universal-health-coverage.html"
  },
  {
   "t": "Health spending and financial sustainability",
   "h": "https://www.oecd.org/en/topics/health-spending-and-financial-sustainability.html"
- },
- {
-  "t": "Healthcare quality and outcomes",
-  "h": "https://www.oecd.org/en/topics/health-care-quality-and-outcomes.html"
  },
  {
   "t": "Improving public health",
@@ -704,12 +704,12 @@
   "h": "https://www.oecd.org/en/publications/briefs.html"
  },
  {
-  "t": "International Migration Outlook 2026",
-  "h": "https://www.oecd.org/en/publications/international-migration-outlook-2026_a9eab36b-en.html"
+  "t": "Africa’s Development Dynamics 2026",
+  "h": "https://www.oecd.org/en/publications/africa-s-development-dynamics-2026_92938db2-en.html"
  },
  {
-  "t": "The Climate Action Monitor 2026",
-  "h": "https://www.oecd.org/en/publications/the-climate-action-monitor-2026_8f3c692e-en.html"
+  "t": "International Migration Outlook 2026",
+  "h": "https://www.oecd.org/en/publications/international-migration-outlook-2026_a9eab36b-en.html"
  },
  {
   "t": "Browse all data",
@@ -724,12 +724,12 @@
   "h": "https://www.oecd.org/en/data/datasets/oecd-DE.html"
  },
  {
-  "t": "Unemployment rates",
-  "h": "https://www.oecd.org/en/data/insights/statistical-releases/2026/11/unemployement-rates-updated-november-2026.html"
+  "t": "OECD GDP growth (Q3)",
+  "h": "https://www.oecd.org/en/data/insights/statistical-releases/2026/11/gdp-growth-third-quarter-2026-oecd.html"
  },
  {
-  "t": "Inflation (CPI)",
-  "h": "https://www.oecd.org/en/data/insights/statistical-releases/2026/11/consumer-prices-updated-6-november-2026.html"
+  "t": "Growth and economic well-being",
+  "h": "https://www.oecd.org/en/data/insights/statistical-releases/2026/11/growth-and-economic-well-being-second-quarter-2026-oecd.html"
  },
  {
   "t": "Explore news and events",
@@ -740,12 +740,12 @@
   "h": "https://www.oecd.org/en/blogs.html"
  },
  {
-  "t": "COP31 Virtual Pavilion",
-  "h": "https://www.oecd-events.org/cop31"
+  "t": "Launch OECD Economic Outlook",
+  "h": "https://www.oecd.org/en/events/2026/12/launch-oecd-economic-outlook.html"
  },
  {
-  "t": "25th International Economic Forum on Africa",
-  "h": "https://www.oecd.org/en/events/2026/11/25th-international-economic-forum-on-africa.html"
+  "t": "OECD Sustainable Investment Days 2026",
+  "h": "https://www.oecd.org/en/events/2026/12/oecd-sustainable-investment-days-2026.html"
  },
  {
   "t": "About the organisation",
@@ -904,6 +904,10 @@
   "h": "https://www.oecd.org/en/search/publications.html?facetTags=oecd-policy-issues:pi85,oecd-content-types:publications/reports,oecd-content-types:publications/policy-briefs,oecd-content-types:publications/policy-papers,oecd-content-types:publications/working-papers,oecd-content-types:publications/standards-and-guidelines,oecd-policy-subissues:psi277&path=/content/oecd/en/publications"
  },
  {
+  "t": "Responsible business due diligence in Australia, Japan, Korea, New Zealand and Singapore",
+  "h": "https://www.oecd.org/en/publications/responsible-business-due-diligence-in-australia-japan-korea-new-zealand-and-singapore_73732ac4-en.html"
+ },
+ {
   "t": "Exploring the role of gold in geofinance, strategic autonomy and illicit trade",
   "h": "https://www.oecd.org/en/publications/exploring-the-role-of-gold-in-geofinance-strategic-autonomy-and-illicit-trade_e6c496cd-en.html"
  },
@@ -974,10 +978,6 @@
  {
   "t": "OECD Due Diligence Guidance for Responsible AI",
   "h": "https://www.oecd.org/en/publications/oecd-due-diligence-guidance-for-responsible-ai_41671712-en.html"
- },
- {
-  "t": "Due diligence on recycling processes in the garment and footwear sector",
-  "h": "https://www.oecd.org/en/publications/due-diligence-on-recycling-processes-in-the-garment-and-footwear-sector_19beec59-en.html"
  },
  {
   "t": "Sustainability initiatives for responsible business conduct",
