@@ -2,25 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-consolidated",
-      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-07-28T07:45:05.509Z",
-      "prevCount": 442,
-      "newCount": null,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 30339608620,
-        "startedAt": "2026-07-28T07:45:09Z"
-      },
-      "status": "complete",
-      "chainPrev": "fb036b151022b704ba630b88d6f14a2dd1907871df53028bbd056d19051608ab",
-      "chainHash": "cf7364ccad0d0d057ec95cb79d33d95cd426556da25c4836411c70f446f5b36c",
-      "latencyHours": 0,
-      "resolutionHash": "c49b64b7e9703b13705aef4e8753a5ddc1ca78f1f20cdb138ded63ba8a1d3621"
-    },
-    {
       "id": "eu-fsf",
       "list": "EU — Consolidated financial sanctions list (CSV)",
       "change": "list changed",
@@ -3785,10 +3766,29 @@
       "detectedAt": "2026-12-01T07:21:45.003Z",
       "prevCount": 23326,
       "newCount": 23381,
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 46597727212,
+        "startedAt": "2026-12-01T07:21:48Z"
+      },
+      "status": "complete",
+      "chainPrev": "f328b21ebc8b7ab23eeb8e4616bb874cc8f84522a75386ef0fbadc10c5d3ba35",
+      "chainHash": "67ca3cd0abf81df2c3f6a7a50ba2fcb1e939e3da84da9f7c6f8c0e16e91b66d3",
+      "latencyHours": 0,
+      "resolutionHash": "c7cb671f4f114d0a90b02311a77d40249945e4788914ee733e8e3315cbb3b2bf"
+    },
+    {
+      "id": "uk-ofsi",
+      "list": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-01T11:34:15.681Z",
+      "prevCount": 58922,
+      "newCount": 58922,
       "rescreen": null,
       "status": "pending-rescreen",
-      "chainPrev": "f328b21ebc8b7ab23eeb8e4616bb874cc8f84522a75386ef0fbadc10c5d3ba35",
-      "chainHash": "67ca3cd0abf81df2c3f6a7a50ba2fcb1e939e3da84da9f7c6f8c0e16e91b66d3"
+      "chainPrev": "67ca3cd0abf81df2c3f6a7a50ba2fcb1e939e3da84da9f7c6f8c0e16e91b66d3",
+      "chainHash": "0b0d88f21e0998b7ac6fd2937e41cf2e506671cb6653e3d760f405b2b6fc5b40"
     }
   ]
 }

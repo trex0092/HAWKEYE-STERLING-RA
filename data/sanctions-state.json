@@ -7,11 +7,13 @@
       "checkedAt": "2026-12-01",
       "changedAt": "2026-11-23",
       "contentAsOf": "2026-12-01",
-      "status": 200,
+      "status": "error",
       "prevHash": "6da1061e2f1ed8b6992b6c694ca56b9fbbe343744bf2cabe499307a136024897",
       "fp": 2,
       "count": 19630,
-      "errStreak": 0
+      "errStreak": 1,
+      "error": "This operation was aborted",
+      "errorStreak": 1
     },
     "ofac-sdn-alt": {
       "hash": "696e3147208ceaeb7ffae59792502537ce961cc4b35bb5a50f715a64a59e30f4",
@@ -50,13 +52,13 @@
       "errStreak": 0
     },
     "uk-ofsi": {
-      "hash": "7d1f2151de55976b0d1b2b789cede8da9912f21420c7accc837df6b61aa52aef",
-      "bytes": 48303843,
+      "hash": "cdca50eb4a69a17ee259de31d00387f5817f41c9ab51f952b3105119918436e7",
+      "bytes": 48303831,
       "checkedAt": "2026-12-01",
-      "changedAt": "2026-11-26",
+      "changedAt": "2026-12-01",
       "contentAsOf": "2026-12-01",
       "status": 200,
-      "prevHash": "bb1a636c71bce57de3d4dd4d003c8b941fe85d8f46cd5e1d99698292353f6155",
+      "prevHash": "7d1f2151de55976b0d1b2b789cede8da9912f21420c7accc837df6b61aa52aef",
       "fp": 2,
       "count": 58922,
       "errStreak": 0
