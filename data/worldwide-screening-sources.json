@@ -51,8 +51,34 @@
         }
       ],
       "supplements": "data/sanctions-extra.json",
+      "followedSupplements": [
+        {
+          "id": "ca-sema",
+          "name": "Consolidated Canadian Autonomous Sanctions List",
+          "registry": "data/sanctions-extra.json",
+          "minNames": 2500
+        },
+        {
+          "id": "ch-seco",
+          "name": "SECO Sanctions List (Switzerland)",
+          "registry": "data/sanctions-extra.json",
+          "minNames": 500
+        },
+        {
+          "id": "au-dfat",
+          "name": "DFAT Consolidated List (Australia)",
+          "registry": "data/sanctions-extra.json",
+          "minNames": 1500
+        },
+        {
+          "id": "uae-eocn-local-terrorist",
+          "name": "UAE EOCN Local Terrorist List",
+          "registry": "data/sanctions-extra.json",
+          "minNames": 150
+        }
+      ],
       "countryResearch": "data/sanctions-country-coverage.json",
-      "availabilityRule": "all required consolidated sources configured; national/regional sources supplement coverage where a defensible source is available"
+      "availabilityRule": "all required consolidated sources configured; national/regional sources supplement coverage where a defensible source is available. MLRO decision of December 01, 2026: source-quality assurance requires the required consolidated sources and the followedSupplements (Canada, Switzerland, Australia, UAE) complete against their registry floors; any other supplementary source that is unavailable or partial stays disclosed as a warning and in the evidence notes"
     },
     "adverseMedia": {
       "required": true,
@@ -91,7 +117,7 @@
           "endpoint": "https://news.search.yahoo.com/rss"
         }
       ],
-      "availabilityRule": "all four backbones are implemented by default; per-run failures must surface as partial/degraded rather than clean. GDELT is best effort for source-quality assurance (it returned no valid response to GitHub runners in eight consecutive daily runs); Google News, Bing and Yahoo are the evidenced requirement"
+      "availabilityRule": "all four backbones are implemented; per-run failures must surface as partial/degraded rather than clean. Google News and Bing are the evidenced requirement. MLRO decision of December 01, 2026: GDELT and Yahoo News are switched off in the daily sanctions screen (GDELT_NEWS=0, YAHOO_NEWS=0) because neither returned a valid answer for any of the 549 subjects of the run of November 30, 2026; a switched-off backbone is recorded in the evidence as disabled, never as available"
     },
     "pep": {
       "required": true,

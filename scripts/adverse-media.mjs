@@ -1228,6 +1228,10 @@ export function yahooNewsUrl(name, terms = ADVERSE_TERMS) {
   return 'https://news.search.yahoo.com/rss?p=' + encodeURIComponent(q);
 }
 
+/* GDELT kill-switch: GDELT_NEWS=0 (same pattern as BING_NEWS / YAHOO_NEWS).
+   A switched-off backbone is never asked and is reported as disabled, not as
+   available, so the evidence cannot show coverage that did not run. */
+
 /* Whether a GDELT failure counts against source-quality (default: best effort). */
 export const GDELT_REQUIRED = process.env.GDELT_REQUIRED === '1';
 
@@ -1324,6 +1328,7 @@ export async function checkAdverseMedia(name, { timeoutMs = 20000, concurrency, 
   const conc = Math.max(1, concurrency || Number(process.env.ADVERSE_MEDIA_CONCURRENCY) || 6);
   const bingOn = process.env.BING_NEWS !== '0';
   const yahooOn = process.env.YAHOO_NEWS !== '0';
+  const gdeltOn = process.env.GDELT_NEWS !== '0';
 
   // Independent providers start independently. GDELT queueing or a timeout
   // must not prevent Google News and Bing from being asked. Their own shared
@@ -1363,7 +1368,7 @@ export async function checkAdverseMedia(name, { timeoutMs = 20000, concurrency, 
     return localeSet.map(loc => results.get(loc.id));
   };
   const [gd, initialBing, initialYahoo, localeResults] = await Promise.all([
-    fetchGdelt(name, timeoutMs),
+    gdeltOn ? fetchGdelt(name, timeoutMs) : Promise.resolve(null),
     bingOn ? fetchBing() : Promise.resolve(null),
     yahooOn ? fetchYahoo() : Promise.resolve(null),
     googleSweep(),
@@ -1427,7 +1432,8 @@ export async function checkAdverseMedia(name, { timeoutMs = 20000, concurrency, 
     googleNews: !!(enUs && enUs.items !== null),
     googleNewsAnyLocale: okLocales.length > 0,
     googleNewsEnUs: !!(enUs && enUs.items !== null),
-    gdelt: gd !== null,
+    gdeltEnabled: gdeltOn,
+    gdelt: gdeltOn && gd !== null,
     bingEnabled: bingOn,
     bing: bingOn && bg !== null,
     yahooEnabled: yahooOn,
@@ -1439,8 +1445,8 @@ export async function checkAdverseMedia(name, { timeoutMs = 20000, concurrency, 
   if (!backboneOk) {
     return {
       errored: true,
-      error: 'global adverse-media backbones unreachable after bounded gated retries (Google News en-US + GDELT'
-        + (bingOn ? ' + Bing News' : '') + (yahooOn ? ' + Yahoo News' : '') + ')',
+      error: 'global adverse-media backbones unreachable after bounded gated retries (Google News en-US'
+        + (gdeltOn ? ' + GDELT' : '') + (bingOn ? ' + Bing News' : '') + (yahooOn ? ' + Yahoo News' : '') + ')',
       localesQueried: localeSet.length,
       backbones,
       backboneStatus: { bing: bingStatus, bingAttempts, yahoo: yahooStatus, yahooAttempts },

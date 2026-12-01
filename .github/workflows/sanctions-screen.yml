@@ -254,6 +254,13 @@ jobs:
           # Third global news backbone (independent rate-limit pool — worldwide
           # recall needs three simultaneous refusals to go dark). '0' disables.
           BING_NEWS: ${{ vars.BING_NEWS || '1' }}
+          # MLRO decision of December 01, 2026: keep the news sources that work
+          # (Google News and Bing News) and switch off the two that returned no
+          # valid answer for any of the 549 subjects of the run of November 30,
+          # 2026. A switched-off source is recorded as disabled in the evidence.
+          # Set the repo var to '1' to ask that source again.
+          GDELT_NEWS: ${{ vars.GDELT_NEWS || '0' }}
+          YAHOO_NEWS: ${{ vars.YAHOO_NEWS || '0' }}
           SCREEN_PEP: ${{ vars.SCREEN_PEP }}
           SCREEN_INTERPOL: ${{ vars.SCREEN_INTERPOL }}
           SCREEN_FBI: ${{ vars.SCREEN_FBI }}
