@@ -59,6 +59,44 @@ this document) · **Cadence:** annual, or when a §1 trigger fires.
 benchmark: §§2–7 show which of their expectations the existing controls already
 meet, and §8 lists the gaps a reviewer would raise.
 
+## 1A. Further instruments assessed on 2026-12-01
+
+Seventeen instruments that no document in this repository mentioned before
+this date, found by searching `docs/` for each one by name. Added by the
+maintainer for MLRO ratification; **no MLRO sign-off is recorded or implied**.
+Each title, issuer and date was read from the source listed under
+[Sources](#sources) on 2026-12-01. Nothing here was checked against the full
+text of a paid standard: the ISO/IEC entries rest on the ISO catalogue
+abstracts only.
+
+This section records **applicability and where an existing control
+corresponds**. It is not a conformity assessment, and it does not show that the
+system is aligned with, compliant with or certified against any of them.
+
+| Instrument | Type | Binds this system? | Basis for the determination | Corresponding material here |
+|---|---|---|---|---|
+| FATF — *Opportunities and Challenges of New Technologies for AML/CFT* (July 2021) | FATF report (not a Recommendation or Interpretive Note) | **No** — a report; it creates no obligation by itself | Covers artificial intelligence and natural-language processing in AML/CFT, the regulatory and operational challenges, and unintended consequences; its concluding remarks warn of financial exclusion and of human-rights effects from misguided reliance on new technology | The sector-specific benchmark for this system. Decision-support only, with the MLRO deciding ([`ai-policy.md`](ai-policy.md)); degrade-loudly screening; [`../aims/in-domain-aml-coverage.md`](../aims/in-domain-aml-coverage.md). Not mapped paragraph by paragraph: G-8 |
+| NIST AI 600-1 — *AI RMF: Generative Artificial Intelligence Profile* (26 July 2024) | Voluntary companion profile to NIST AI RMF 1.0 | No — voluntary | Applies the AI RMF to generative AI; relevant to the LLM Advisor and the opt-in LLM triage | [`nist-ai-rmf-mapping-2026.md`](nist-ai-rmf-mapping-2026.md) maps AI RMF 1.0 and does not mention this profile: G-9 |
+| UAE *AI Ethics Principles and Guidelines* (December 2022, issued by the office of the UAE Minister of State for Artificial Intelligence) | UAE national guidance | No — described as voluntary and non-binding by the secondary source read; the primary PDF is on `ai.gov.ae` | The home-jurisdiction ethics guidance. It predates the 2024 UAE Charter, which [`uae-ai-charter-mapping-2026.md`](uae-ai-charter-mapping-2026.md) already maps | No mapping to these guidelines exists, and the AI Office's self-assessment tool has not been run: G-10 |
+| ISO/IEC 42006:2025 | Requirements for bodies that audit and certify AI management systems | **No** — addressed to certification and accreditation bodies, not to this firm | Supplements ISO/IEC 17021-1 for audits against ISO/IEC 42001 | Relevant only if ISO/IEC 42001 certification is ever sought: the certification body should be accredited against it. No certification is held or claimed |
+| ISO/IEC 5338:2023 | AI system life-cycle processes | No — voluntary | Defines life-cycle processes for AI systems based on machine learning and heuristic systems | [`operational-ai-governance-lifecycle.md`](operational-ai-governance-lifecycle.md); [`../aims/decommissioning.md`](../aims/decommissioning.md) |
+| ISO/IEC 38507:2022 | Guidance for governing bodies on the use of AI | No — guidance | Addressed to members of an organisation's governing body | [`../../GOVERNANCE.md`](../../GOVERNANCE.md); [`ai-governance-committee-charter.md`](ai-governance-committee-charter.md); [`../aims/management-review.md`](../aims/management-review.md) |
+| ISO/IEC TR 24027:2021 | Technical report on bias in AI systems and AI-aided decision making | No — technical report | Describes measurement techniques and methods for assessing bias | [`../aims/bias-fairness-testing.md`](../aims/bias-fairness-testing.md) |
+| ISO/IEC TR 24028:2020 | Technical report: overview of trustworthiness in AI | No — technical report | Surveys transparency, explainability and controllability approaches; it does not specify levels of trustworthiness | [`explainability-statement-2026.md`](explainability-statement-2026.md); [`../aims/runtime-monitoring.md`](../aims/runtime-monitoring.md) |
+| ISO/IEC 25059:2023 | Quality model for AI systems (SQuaRE extension) | No — voluntary | Product-quality and quality-in-use model for AI systems. The ISO catalogue listed a revision at final-draft stage on 2026-12-01 | [`model-validation-2026.md`](model-validation-2026.md) |
+| ISO/IEC 5259-1:2024 (first part of the ISO/IEC 5259 series) | Data quality for analytics and machine learning | No — voluntary | Framework for assessing data quality across the data life cycle | [`../aims/data-quality-plan.md`](../aims/data-quality-plan.md) |
+| UN General Assembly resolution 78/265 — *Seizing the opportunities of safe, secure and trustworthy artificial intelligence systems for sustainable development* (adopted 21 March 2024 without a vote) | Non-binding resolution | **No** — addressed to Member States; paragraph 9 *encourages* the private sector to adhere to applicable law and act in line with the UN Guiding Principles on Business and Human Rights | Covers AI systems in the non-military domain across their life cycle | [`stakeholder-impact-assessment-2026.md`](stakeholder-impact-assessment-2026.md) |
+| Global Digital Compact (Annex I to the Pact for the Future, resolution 79/1, adopted 22 September 2024) | Intergovernmental commitment | **No** — commitments by states | Objective 5 concerns international governance of AI | — |
+| Bletchley Declaration (AI Safety Summit, 1–2 November 2023) | Political declaration by attending countries | **No** — a declaration by states. The United Arab Emirates is among the countries listed | Concerns risks from frontier AI | — |
+| Texas Responsible Artificial Intelligence Governance Act, HB 149 (effective 1 January 2026) | US state statute | **No** | Regulates the use of AI systems in Texas; this firm has no Texas operations, users or market | Re-trigger: a Texas establishment, customer or counterparty |
+| Australia — *Guidance for AI Adoption* (published 21 October 2025; it evolves the Voluntary AI Safety Standard) | Voluntary national guidance | No | Six essential practices for Australian organisations | Benchmark only |
+| India — *AI Governance Guidelines* (November 2025, Ministry of Electronics and Information Technology) | National guidelines | No | No Indian establishment or market. Whether any part is binding was not confirmed from the text | Re-trigger: an Indian establishment or customer base |
+| Canada — Artificial Intelligence and Data Act (Part 3 of Bill C-27) | Bill, **not law** | **No** | Bill C-27 belonged to the 44th Parliament, 1st session, which ended on 6 January 2025; a secondary source reports that the bill died on the order paper | Do not cite it as law |
+
+**Conclusion.** None of the seventeen binds the system. Three matter as
+benchmarks and are not yet mapped in detail: the FATF report, the NIST
+generative-AI profile and the UAE ethics guidelines (G-8 to G-10 in §8).
+
 ## 2. Security and data access — ISO/IEC 27001:2022 (benchmark)
 
 *The question this answers: who can access it?* Mapped by Annex A theme (the
@@ -173,6 +211,9 @@ any of them there is a separate, one-state-change-per-PR act.
 | G-5 | §5 escalation matrix is a proposal | MLRO adopts it, amends it or rejects it | MLRO |
 | G-6 | Vendor frontier-risk evidence | Where the model provider is an SB 53 *large frontier developer*, record its published frontier AI framework as vendor-assurance evidence in [`ai-vendor-assurance.md`](ai-vendor-assurance.md) | Maintainer |
 | G-7 | `agent_orchestrator.py` has no production adapter, and its approval flag is a plain boolean | `netlify/functions/_human-review.js` now gives a signed review-evidence preflight, but by its own header it is not a replay-preventing authorization gateway. Before any production wiring: persist a non-replayable MLRO approval bound to `proposal_digest(plan)` (the orchestrator's docstring requires this) | Maintainer |
+| G-8 | The FATF 2021 new-technologies report is the AML-specific AI benchmark and is not mapped paragraph by paragraph (§1A) | Map its AI and natural-language-processing sections and its "challenges" chapter to the existing controls in [`../aims/in-domain-aml-coverage.md`](../aims/in-domain-aml-coverage.md) | Maintainer drafts; MLRO approves |
+| G-9 | [`nist-ai-rmf-mapping-2026.md`](nist-ai-rmf-mapping-2026.md) covers AI RMF 1.0 and not the generative-AI profile, NIST AI 600-1 (§1A) | Extend the mapping to the profile's risks and suggested actions, for the Advisor and the opt-in LLM triage only | Maintainer |
+| G-10 | No mapping to the UAE *AI Ethics Principles and Guidelines* (December 2022), and the AI Office self-assessment tool has not been run (§1A) | Map the guidelines beside the Charter mapping; the MLRO decides whether to run the self-assessment | Maintainer drafts; MLRO decides |
 
 ## 9. Ten-layer governance stack — self-check (2026-10-08)
 
@@ -224,4 +265,21 @@ Primary or official sources where available. Secondary sources are marked.
 - Japan AI Guidelines for Business v1.1 — Anderson Mōri & Tomotsune (secondary), <https://www.amt-law.com/en/insights/trending-news/trending-news_20250522001_en_001>.
 - SDAIA AI Ethics Principles — Baker McKenzie (secondary), <https://insightplus.bakermckenzie.com/bm/data-technology/saudi-arabia-saudi-data-and-artificial-intelligence-authority-reveals-ai-ethics-principles-20>.
 - AI Verify Foundation — IMDA, <https://www.imda.gov.sg/resources/press-releases-factsheets-and-speeches/press-releases/2023/singapore-launches-ai-verify-foundation>.
+- FATF, *Opportunities and Challenges of New Technologies for AML/CFT* (July 2021) — FATF, <https://www.fatf-gafi.org/en/publications/Digitaltransformation/Opportunities-challenges-new-technologies-for-aml-cft.html>.
+- NIST AI 600-1 (published 26 July 2024) — NIST, <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence>.
+- UAE AI Ethics Principles and Guidelines — UAE AI Office, <https://ai.gov.ae/wp-content/uploads/2023/05/MOCAI-AI-Ethics-EN.pdf>; issue date and non-binding status from Regulations.AI (secondary), <https://regulations.ai/regulations/RAI-AE-NA-AEPGUXX-2022>.
+- ISO/IEC 42006:2025 — ISO catalogue, <https://www.iso.org/standard/42006>.
+- ISO/IEC 5338:2023 — ISO catalogue, <https://www.iso.org/standard/81118.html>.
+- ISO/IEC 38507:2022 — ISO catalogue, <https://www.iso.org/standard/56641.html>.
+- ISO/IEC TR 24027:2021 — ISO catalogue, <https://www.iso.org/standard/77607.html>.
+- ISO/IEC TR 24028:2020 — ISO catalogue, <https://www.iso.org/standard/77608.html>.
+- ISO/IEC 25059:2023 — ISO catalogue, <https://www.iso.org/standard/80655.html>; revision at final-draft stage, <https://www.iso.org/standard/88234.html>.
+- ISO/IEC 5259-1:2024 — ISO catalogue, <https://www.iso.org/standard/81088.html>.
+- UN General Assembly resolution 78/265 — UN Digital Library, <https://digitallibrary.un.org/record/4043244>; adoption without a vote, <https://www.un.org/en/ga/78/resolutions.shtml>.
+- Global Digital Compact — United Nations, <https://www.un.org/pact-for-the-future/en/annex-i-global-digital-compact>; adoption date, <https://www.un.org/en/summit-of-the-future/pact-for-the-future>.
+- Bletchley Declaration — UK Government, <https://www.gov.uk/government/publications/ai-safety-summit-2023-the-bletchley-declaration>.
+- Texas HB 149 — Texas Legislature Online, <https://capitol.texas.gov/BillLookup/History.aspx?Bill=HB149&LegSess=89R>.
+- Australia, Guidance for AI Adoption — Department of Industry, Science and Resources, <https://www.industry.gov.au/publications/voluntary-ai-safety-standard>.
+- India AI Governance Guidelines — Press Information Bureau, <https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf>.
+- Canada Bill C-27 — Parliament of Canada LEGISinfo, <https://www.parl.ca/legisinfo/en/bill/44-1/c-27>; death on the order paper from the Schwartz Reisman Institute (secondary), <https://srinstitute.utoronto.ca/news/whats-next-for-aida>.
 - Prompting material: practitioner infographics supplied by the operator on 2026-10-08 ("The 6 Rulebooks of AI Governance"; "AI Governance Frameworks"; an EU AI Act Article 69 commentary; a transaction-monitoring workflow; a vendor evidence-by-design graphic). They were used to choose scope only. Every fact above is taken from the sources listed, not from the infographics, and no vendor product is endorsed.
