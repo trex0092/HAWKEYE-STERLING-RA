@@ -7,13 +7,11 @@
       "checkedAt": "2026-12-01",
       "changedAt": "2026-11-23",
       "contentAsOf": "2026-12-01",
-      "status": "error",
+      "status": 200,
       "prevHash": "6da1061e2f1ed8b6992b6c694ca56b9fbbe343744bf2cabe499307a136024897",
       "fp": 2,
       "count": 19630,
-      "errStreak": 1,
-      "error": "This operation was aborted",
-      "errorStreak": 1
+      "errStreak": 0
     },
     "ofac-sdn-alt": {
       "hash": "696e3147208ceaeb7ffae59792502537ce961cc4b35bb5a50f715a64a59e30f4",
