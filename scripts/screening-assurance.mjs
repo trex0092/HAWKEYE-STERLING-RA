@@ -148,6 +148,31 @@ export function assessRuntime({
     sanctionsReasons.push('required sanctions source below contracted floor: ' + id + ' '
       + num(loadedById.get(id)?.count) + '/' + sourceFloor(id));
   }
+  /* MLRO decision of December 01, 2026 (Switzerland): a followed supplement
+     may name one accepted copy of the same list in the contract
+     (followedSupplements[].acceptedCopy: id + its registry floor). When the
+     official download is missing, partial or below its floor and that copy
+     loaded complete against its own floor, the list counts as covered for
+     source-quality assurance and the substitution is written as a warning
+     and in the evidence. With no acceptedCopy declared nothing changes. */
+  const followedSupplements = arr(contract?.domains?.sanctions?.followedSupplements)
+    .filter(s => s && String(s.id || ''));
+  const followedFloor = s => Number.isSafeInteger(s.minNames) && s.minNames > 0 ? s.minNames : 0;
+  const followedComplete = s => followedFloor(s) > 0 && complete(String(s.id), followedFloor(s));
+  const followedCopy = s => {
+    const id = String(s?.acceptedCopy?.id || ''), floor = s?.acceptedCopy?.minNames;
+    return id && id !== String(s.id) && Number.isSafeInteger(floor) && floor > 0 ? { id, floor } : null;
+  };
+  const followedViaCopy = s => {
+    const c = followedCopy(s);
+    return !followedComplete(s) && followedFloor(s) > 0 && !!c && complete(c.id, c.floor);
+  };
+  for (const s of followedSupplements.filter(followedViaCopy)) {
+    const c = followedCopy(s);
+    sanctionsWarnings.push('MLRO-followed sanctions source ' + String(s.id)
+      + ' did not load complete from its official download - covered by the accepted copy ' + c.id
+      + ' (' + num(loadedById.get(c.id)?.count) + '/' + c.floor + ' minimum names)');
+  }
   // A fallback is a documented continuity measure, not proof that the
   // primary source was available for full source-quality assurance.
   if (results?.degraded === true && sanctionsReasons.length === 0) {
@@ -303,15 +328,11 @@ export function assessRuntime({
      sanctions warning and in the evidence notes, but no longer blocks
      assurance. With no followed supplements declared in the contract the
      earlier strict rule applies, so an older contract can never pass more. */
-  const followedSupplements = arr(contract?.domains?.sanctions?.followedSupplements)
-    .filter(s => s && String(s.id || ''));
-  const followedFloor = s => Number.isSafeInteger(s.minNames) && s.minNames > 0 ? s.minNames : 0;
-  const followedComplete = s => followedFloor(s) > 0 && complete(String(s.id), followedFloor(s));
   if (followedSupplements.length === 0) {
     if (results?.degraded === true) sourceQualityReasons.push('supplementary sanctions coverage degraded');
   } else {
     for (const s of followedSupplements) {
-      if (!followedComplete(s)) {
+      if (!followedComplete(s) && !followedViaCopy(s)) {
         sourceQualityReasons.push('MLRO-followed sanctions source not complete against its floor: ' + String(s.id));
       }
     }
@@ -360,6 +381,12 @@ export function assessRuntime({
         observed: num(loadedById.get(String(s.id))?.count),
         minimum: followedFloor(s),
         complete: followedComplete(s),
+        coveredByAcceptedCopy: followedViaCopy(s) ? followedCopy(s).id : '',
+        ...(followedCopy(s) ? {
+          acceptedCopy: followedCopy(s).id,
+          acceptedCopyObserved: num(loadedById.get(followedCopy(s).id)?.count),
+          acceptedCopyMinimum: followedCopy(s).floor,
+        } : {}),
       })),
       fallbackSourcesUsed: servedByFallback.map(x => x.id),
       adverseMediaPartialSubjects: num(e.amPartial),

@@ -62,7 +62,11 @@
           "id": "ch-seco",
           "name": "SECO Sanctions List (Switzerland)",
           "registry": "data/sanctions-extra.json",
-          "minNames": 500
+          "minNames": 500,
+          "acceptedCopy": {
+            "id": "ch-seco-opensanctions",
+            "minNames": 3000
+          }
         },
         {
           "id": "au-dfat",
@@ -78,7 +82,7 @@
         }
       ],
       "countryResearch": "data/sanctions-country-coverage.json",
-      "availabilityRule": "all required consolidated sources configured; national/regional sources supplement coverage where a defensible source is available. MLRO decision of December 01, 2026: source-quality assurance requires the required consolidated sources and the followedSupplements (Canada, Switzerland, Australia, UAE) complete against their registry floors; any other supplementary source that is unavailable or partial stays disclosed as a warning and in the evidence notes"
+      "availabilityRule": "all required consolidated sources configured; national/regional sources supplement coverage where a defensible source is available. MLRO decision of December 01, 2026: source-quality assurance requires the required consolidated sources and the followedSupplements (Canada, Switzerland, Australia, UAE) complete against their registry floors; any other supplementary source that is unavailable or partial stays disclosed as a warning and in the evidence notes. For Switzerland, when the official SECO download does not load complete, the accepted copy named in acceptedCopy (the same list as published by OpenSanctions), complete against its own registry floor, counts as coverage and the substitution is disclosed as a warning"
     },
     "adverseMedia": {
       "required": true,
