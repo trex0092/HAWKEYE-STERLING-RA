@@ -2423,6 +2423,29 @@ check('rotateByDay: rotates by the day offset, preserves every element, and vari
   const many = Array.from({ length: scr.AM_SECOND_PASS_MAX + 1 }, () => item(true));
   const r3 = await run(many, { deadlineMs: 1e12, delayMs: 0, now: clock, sleep });
   check('second pass: a mass failure (providers down globally) is not re-queried', r3.attempted === 0 && /cap/.test(r3.skipped));
+  /* Required-news retry (1 Dec 2026: 237 queued, cap 100, re-asked 0). */
+  const big = n => Array.from({ length: n }, () => item(true));
+  const r3a = await run(big(237), { deadlineMs: 1e12, delayMs: 0, now: clock, sleep,
+    max: Infinity, stopAfterUnanswered: scr.REQUIRED_NEWS_RETRY_STOP_AFTER });
+  check('required news retry: a recovered provider answers the whole queue, however long',
+    r3a.attempted === 237 && r3a.recovered === 237 && r3a.skipped === '');
+  const r3b = await run(Array.from({ length: 237 }, () => item(false)), { deadlineMs: 1e12, delayMs: 0,
+    now: clock, sleep, max: Infinity, concurrency: 1, stopAfterUnanswered: 5 });
+  check('required news retry: a provider still refusing is re-asked only until the streak stop, and says so',
+    r3b.attempted === 5 && r3b.recovered === 0 && /stopped after 5 re-asks in a row/.test(r3b.skipped)
+    && /232 subject\(s\) not re-asked/.test(r3b.skipped));
+  const mixed = [false, false, true, false, false, false, false, true].map(item);
+  const r3c = await run(mixed, { deadlineMs: 1e12, delayMs: 0, now: clock, sleep,
+    max: Infinity, concurrency: 1, stopAfterUnanswered: 3 });
+  check('required news retry: an answer resets the streak; the stop needs consecutive refusals',
+    r3c.attempted === 6 && r3c.recovered === 1);
+  const r3d = await run(big(300), { deadlineMs: t + 55, delayMs: 0, now: clock, sleep,
+    max: Infinity, concurrency: 1, stopAfterUnanswered: 5 });
+  check('required news retry: the enrichment deadline still bounds an uncapped pass',
+    r3d.attempted < 300 && r3d.attempted > 0 && /deadline/.test(r3d.skipped));
+  const r3e = await run(Array.from({ length: 9 }, () => item(false)), { deadlineMs: 1e12, delayMs: 0, now: clock, sleep });
+  check('second pass: without a streak stop every queued subject is still re-checked (default unchanged)',
+    r3e.attempted === 9 && r3e.recovered === 0 && r3e.skipped === '');
   const r4 = await run([item('throw'), item(true)], { deadlineMs: 1e12, delayMs: 0, now: clock, sleep });
   check('second pass: a retry that throws stays unrecovered, never aborts the pass', r4.attempted === 2 && r4.recovered === 1);
   const r5 = await run([], { deadlineMs: 0 });
@@ -2522,6 +2545,10 @@ check('rotateByDay: rotates by the day offset, preserves every element, and vari
     && /amBackboneFailures\[id\]--/.test(src));
   check('required news retry: a subject still unanswered gets one further attempt after the cool-down',
     /for \(let attempt = 0; attempt < 2; attempt\+\+\)/.test(src) && /setTimeout\(r, coolDownMs\)/.test(src));
+  check('required news retry: uncapped only together with the streak stop; the zero-coverage pass keeps its cap',
+    /runAmSecondPass\(gnewsRetryQueue, \{[\s\S]{0,700}max: Infinity,\s*stopAfterUnanswered: REQUIRED_NEWS_RETRY_STOP_AFTER/.test(src)
+    && !/runAmSecondPass\(amSecondPassQueue, \{[^}]*max:/.test(src)
+    && scr.REQUIRED_NEWS_RETRY_STOP_AFTER >= 1 && scr.AM_SECOND_PASS_MAX === 100);
   check('google news retry: runs through the bounded second-pass runner with the same deadline and cool-down',
     /runAmSecondPass\(gnewsRetryQueue, \{[\s\S]{0,200}AM_SECOND_PASS_GRACE_MS/.test(src));
 }

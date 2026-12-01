@@ -17,6 +17,22 @@
 [build.processing]
   skip_processing = true
 
+# Belt and braces. On 1 Dec 2026 every HTML page was still being served with
+# its links rewritten (href="console.html" became href='/console') and its
+# attributes re-serialised, on production and on deploy previews, with
+# skip_processing = true above. Name each HTML/CSS/JS/image processor and turn
+# it off explicitly so no single switch has to carry the whole policy.
+[build.processing.html]
+  pretty_urls = false
+[build.processing.css]
+  bundle = false
+  minify = false
+[build.processing.js]
+  bundle = false
+  minify = false
+[build.processing.images]
+  compress = false
+
 # Serverless: Asana task delivery on assessment completion.
 [functions]
   directory = "netlify/functions"

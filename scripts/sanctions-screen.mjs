@@ -2106,8 +2106,17 @@ export const AM_SECOND_PASS_MAX = 100;
    of dedicated RECOVERY time after that deadline, not a new bulk sweep. The
    shared job timeout remains the hard outer bound; failed sources stay FAIL. */
 export const AM_SECOND_PASS_GRACE_MS = 120000;
+/* `stopAfterUnanswered` (0 = off) ends a pass after that many re-asks IN A ROW
+   came back unanswered. It is what makes an uncapped pass safe: on 1 Dec 2026
+   Google News answered 316 subjects, refused a burst, and its breaker left 237
+   subjects un-asked; the sweep ended 19 minutes later with 28 minutes of
+   budget left, but the cap of 100 turned the whole retry into a no-op and the
+   run was recorded as source-quality degraded. With the streak stop, a
+   provider that is still refusing costs a handful of re-asks, and one that has
+   recovered answers the whole queue. */
+export const REQUIRED_NEWS_RETRY_STOP_AFTER = 5;
 export async function runAmSecondPass(queue, {
-  deadlineMs, delayMs = 60000, max = AM_SECOND_PASS_MAX, concurrency = 2,
+  deadlineMs, delayMs = 60000, max = AM_SECOND_PASS_MAX, concurrency = 2, stopAfterUnanswered = 0,
   now = Date.now, sleep = ms => new Promise(res => setTimeout(res, ms)),
 } = {}) {
   const items = Array.isArray(queue) ? queue : [];
@@ -2115,15 +2124,21 @@ export async function runAmSecondPass(queue, {
   if (items.length > max) return { attempted: 0, recovered: 0, skipped: items.length + ' zero-coverage subjects exceed the second-pass cap of ' + max + ' (providers down globally)' };
   if (!Number.isFinite(deadlineMs) || now() + delayMs >= deadlineMs) return { attempted: 0, recovered: 0, skipped: 'enrichment time budget exhausted' };
   if (delayMs > 0) await sleep(delayMs);
-  let recovered = 0, attempted = 0;
+  let recovered = 0, attempted = 0, streak = 0, stopped = false;
   await mapLimit(items, Math.max(1, concurrency), async item => {
-    if (now() >= deadlineMs) return;
+    if (stopped || now() >= deadlineMs) return;
     attempted++;
     let ok = false;
     try { ok = (await item.retry()) === true; } catch { ok = false; }
-    if (ok) recovered++;
+    if (ok) { recovered++; streak = 0; }
+    else if (stopAfterUnanswered > 0 && ++streak >= stopAfterUnanswered) stopped = true;
   });
-  return { attempted, recovered, skipped: attempted < items.length ? 'enrichment deadline reached mid-pass' : '' };
+  return {
+    attempted, recovered,
+    skipped: stopped ? 'stopped after ' + stopAfterUnanswered + ' re-asks in a row went unanswered (provider still refusing); '
+      + (items.length - attempted) + ' subject(s) not re-asked'
+      : attempted < items.length ? 'enrichment deadline reached mid-pass' : '',
+  };
 }
 
 const BAND_RANK = { critical: 4, high: 3, medium: 2, low: 1, '': 0 };
@@ -2445,6 +2460,11 @@ export async function screenLocally(subjects, cfg) {
   const gnewsRetry = await runAmSecondPass(gnewsRetryQueue, {
     deadlineMs: enrichDeadline + AM_SECOND_PASS_GRACE_MS,
     delayMs: Math.max(0, Number(process.env.ADVERSE_SECOND_PASS_DELAY_MS ?? 60000) || 0),
+    /* No count cap here: these subjects WERE screened by another source and
+       only lack a required one, so the queue is long exactly when a breaker
+       opened mid-sweep. The streak stop and the deadline bound the load. */
+    max: Infinity,
+    stopAfterUnanswered: REQUIRED_NEWS_RETRY_STOP_AFTER,
   });
   if (gnewsRetryQueue.length) {
     console.log('sanctions-screen: required news source retry (Google News, Bing) - ' + gnewsRetryQueue.length + ' subject(s) without a required news answer after the sweep; re-asked '
