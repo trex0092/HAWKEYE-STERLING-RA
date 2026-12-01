@@ -16,7 +16,7 @@
 
    Usage: node test/employee-screening-wiring.test.mjs */
 import { readFileSync } from 'node:fs';
-import { approvedSourcePopulationIssue, checkStored } from '../scripts/screening-assurance.mjs';
+import { approvedSourcePopulationIssue, checkStored, isNonEnginePath, loadChangeProof } from '../scripts/screening-assurance.mjs';
 import { requireDistinctSourceKeys } from '../scripts/sanctions-screen.mjs';
 
 let passed = 0, failed = 0;
@@ -137,6 +137,61 @@ check('missing run commit never proves a deployed engine',
   !checkStored({ ...passingArtifact, run: {} }, {
     nowMs: receiptTime, expectedCommit: 'screening-version-b',
   }).ok);
+
+/* Evidence from an older commit stands only on a git change proof that is
+   bound to both commits and lists no screening-engine path. */
+const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
+const onA = { ...passingArtifact, run: { commit: A } };
+const proof = (changedPaths, over = {}) => ({ evidenceCommit: A, headCommit: B, changedPaths, ...over });
+const at = (changeProof) => checkStored(onA, { nowMs: receiptTime, expectedCommit: B, changeProof });
+check('a later commit without a change proof is still a provenance error', !at(null).ok);
+check('docs, tests, changelog, npm lockfile and unrelated workflows do not invalidate evidence',
+  at(proof(['docs/governance/x.md', 'CHANGELOG.md', 'test/a.test.mjs', 'package-lock.json', 'package.json',
+    '.github/workflows/semgrep.yml', '.github/workflows/source-sbom.yml',
+    'ci/semgrep-requirements.txt', 'ci/osv-scanner.toml'])).ok &&
+  at(proof([])).provenance === 'engine-unchanged');
+for (const p of ['scripts/sanctions-match.mjs', 'scripts/screening-assurance.mjs', 'data/sanctions-sources.json',
+  'data/eocn-local-terrorist-list.json', '.github/workflows/sanctions-screen.yml',
+  '.github/workflows/screening-assurance.yml', 'ci/requirements.txt', 'screen.py', 'app.js',
+  'netlify.toml', 'brand-new-file.txt', '.github/actions/x/action.yml', 'docs/../scripts/x.mjs', '']) {
+  check('engine or unknown path invalidates older evidence: ' + JSON.stringify(p),
+    !isNonEnginePath(p) && !at(proof(['docs/a.md', p])).ok);
+}
+check('a proof for another evidence commit is ignored', !at(proof([], { evidenceCommit: C })).ok);
+check('a proof for another evaluated commit is ignored', !at(proof([], { headCommit: C })).ok);
+check('a proof without a path list is ignored', !at(proof(null)).ok && !at(proof('docs/a.md')).ok);
+check('a non-string path in the proof fails closed', !at(proof([42])).ok);
+check('a change proof never rescues stale or degraded evidence',
+  !checkStored(onA, { nowMs: receiptTime + 37 * 3600e3, expectedCommit: B, changeProof: proof([]) }).ok &&
+  !checkStored({ ...onA, sourceQuality: { assured: false } },
+    { nowMs: receiptTime, expectedCommit: B, changeProof: proof([]) }).ok &&
+  !checkStored({ ...onA, domains: { ...onA.domains, pep: { operational: false } } },
+    { nowMs: receiptTime, expectedCommit: B, changeProof: proof([]) }).ok);
+const envProof = { SCREENING_ASSURANCE_CHANGED_PATHS_FILE: 'f', SCREENING_ASSURANCE_EVIDENCE_COMMIT: A,
+  SCREENING_ASSURANCE_EXPECTED_COMMIT: B };
+check('the workflow proof file is read as a NUL-separated path list',
+  JSON.stringify(loadChangeProof(envProof, () => 'docs/a.md\0CHANGELOG.md\0').changedPaths) ===
+    '["docs/a.md","CHANGELOG.md"]');
+check('a missing proof file, or a non-SHA commit, yields no proof',
+  loadChangeProof(envProof, () => { throw new Error('ENOENT'); }) === null &&
+  loadChangeProof({ ...envProof, SCREENING_ASSURANCE_EVIDENCE_COMMIT: '' }, () => '') === null &&
+  loadChangeProof({ ...envProof, SCREENING_ASSURANCE_EXPECTED_COMMIT: 'main' }, () => '') === null &&
+  loadChangeProof({}, () => '') === null);
+/* package.json / package-lock.json count as non-engine only while this holds:
+   the screen installs nothing from npm and the manifest cannot redirect how
+   Node resolves the screening scripts. */
+const screenWf = readFileSync('.github/workflows/sanctions-screen.yml', 'utf8');
+const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+check('the screen workflow installs no npm packages and the manifest cannot redirect module resolution',
+  !/\bnpm\s+(?:ci|install|i|exec)\b|\bnpx\b/.test(screenWf) &&
+  !('dependencies' in manifest) && !('type' in manifest) && !('imports' in manifest) &&
+  !('exports' in manifest) && !('main' in manifest));
+const assuranceWf = readFileSync('.github/workflows/screening-assurance.yml', 'utf8');
+check('the workflow gathers the proof only after an ancestry check on full history',
+  /fetch-depth:\s*0/.test(assuranceWf) &&
+  /git merge-base --is-ancestor "\$EVIDENCE" "\$GITHUB_SHA"/.test(assuranceWf) &&
+  /git diff --name-only -z --no-renames "\$EVIDENCE" "\$GITHUB_SHA"/.test(assuranceWf) &&
+  assuranceWf.indexOf('--is-ancestor') < assuranceWf.indexOf('git diff --name-only'));
 
 check('distinct customer and HR subject keys remain independently screenable',
   requireDistinctSourceKeys([{ key: 'corporate:one', name: 'Synthetic Customer' }],
