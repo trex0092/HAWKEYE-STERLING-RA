@@ -35,7 +35,7 @@
     "htmlhint": "1.9.2"
   },
   "overrides": {
-    "glob": "14.0.2",
+    "glob": "14.0.6",
     "minimatch": "11.0.1"
   }
 }

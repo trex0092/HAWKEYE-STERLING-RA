@@ -415,8 +415,14 @@ check('Dockerfile lint action pinned to exact upstream starter SHA',
 check('Dockerfile lint is blocking, not a no-fail badge',
   /failure-threshold:\s*warning/.test(dockerLint) &&
   /no-fail:\s*false/.test(dockerLint));
-check('source SBOM uses reviewed pinned Node24-compatible Anchore action',
-  /anchore\/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c/.test(sbom));
+/* The pin is checked by shape, not by one literal SHA: a literal turned every
+   Dependabot bump of this action into a red main (#1233). The `# vX.Y.Z`
+   comment is what Dependabot reads to keep the SHA current, and v0.24 is the
+   first line that runs on Node.js 24 with the modern artifact uploader. */
+const sbomPin = /anchore\/sbom-action@[a-f0-9]{40} # v(\d+)\.(\d+)\.\d+\s*$/m.exec(sbom);
+check('source SBOM uses a SHA-pinned Node24-compatible Anchore action (>= v0.24)',
+  !!sbomPin && (Number(sbomPin[1]) > 0 || Number(sbomPin[2]) >= 24) &&
+  !/anchore\/sbom-action@(?![a-f0-9]{40} # v\d+\.\d+\.\d+\s*$)/m.test(sbom));
 check('source SBOM uses supported modern artifact upload and 14-day retention',
   /format:\s*spdx-json/.test(sbom) &&
   /artifact-name:\s*hawkeye-source-sbom\s*$/m.test(sbom) &&

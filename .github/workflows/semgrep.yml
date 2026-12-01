@@ -58,6 +58,8 @@ jobs:
         # must not re-resolve. Semgrep still declares mcp==1.29.0 and
         # opentelemetry~=1.37 (both flagged by OSV); the lock pins the patched
         # mcp 1.30.0 and opentelemetry 1.45.2 (see ci/osv-scanner.toml).
+        # Likewise wcmatch~=8.3 (GHSA-53pm-wgxf-c6qf): the lock pins 11.2 with
+        # bracex 3.2.
         run: python -m pip install --quiet --require-hashes --no-deps -r ci/semgrep-requirements.txt
 
       - name: Semgrep — app invariants (blocking)
