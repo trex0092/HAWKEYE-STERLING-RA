@@ -891,6 +891,18 @@ async function harvest(outfile) {
         dataset = merged;
       }
     }
+    /* Never downgrade within one harvest. Once every person of this cycle is
+       named (or recorded as a source exception) the list is published without
+       the partial flag while the office-title pass carries on. A later link of
+       the SAME cycle rebuilds from its checkpoint before it has re-confirmed
+       those exceptions, and would republish the same people flagged partial for
+       a few minutes: a screen that started in that window would report the PEP
+       layer degraded with nobody missing. `harvested` is the cycle's timestamp,
+       carried through every resume, so this cannot hold back a new cycle. */
+    if (prev && prev.partial !== true && dataset.partial === true
+      && prev.harvested && prev.harvested === dataset.harvested) {
+      return { ok: false, hadPrev: true, reason: 'the person-complete list of this same harvest is already published' };
+    }
     const gate = datasetFloorOk(dataset, prev);
     if (!gate.ok) return { ...gate, hadPrev: !!prev };
     writeJsonGz(outfile, dataset);
@@ -925,9 +937,10 @@ async function harvest(outfile) {
     try {
       const d = shipPartial();
       const g = writeArtifact(d, shipPartialWith);
-      console.log(g.ok
-        ? `pep-worldwide: PARTIAL artifact published — ${d.count} of ${d.expected} persons (${Math.round(100 * d.count / d.expected)}%); the screen will flag it as partial coverage`
-        : `pep-worldwide: partial artifact NOT published — ${g.reason}`);
+      console.log(!g.ok ? `pep-worldwide: partial artifact NOT published — ${g.reason}`
+        : d.partial
+          ? `pep-worldwide: PARTIAL artifact published — ${d.count} of ${d.expected} persons (${Math.round(100 * d.count / d.expected)}%); the screen will flag it as partial coverage`
+          : `pep-worldwide: person-complete artifact published — ${d.count} persons; office titles are still being filled in and do not affect who is on the list`);
     } catch (e) {
       console.error('pep-worldwide: partial artifact write failed: ' + (e && e.message || e));
     }
@@ -1359,37 +1372,45 @@ async function harvest(outfile) {
     return RESUME_EXIT_CODE;
   }
 
-  await enrichOffices();
-
   const excludedSourceQids = new Set([...confirmedMissing, ...confirmedUnscreenable]);
   const finalHolderRows = excludedSourceQids.size
     ? holderRows.filter(r => !excludedSourceQids.has(r.person))
     : holderRows;
   const finalExpected = Math.max(0, expectedTotal - excludedSourceQids.size);
+
+  /* Every person is now named or recorded as a source exception, so WHO is on
+     the list is final. What remains is enrichOffices(): office titles and
+     countries, display fields that no match depends on. On 1 Dec 2026 Wikidata
+     refused that pass for hours (maxlag), and every pause republished the list
+     with the pre-exception total — "423634 of 423639, PARTIAL" — so the screen
+     reported the PEP layer degraded all day although the five outstanding
+     records were nameless source items that can never be screened. Build the
+     interim artifact with the SAME holder rows, total and exception records the
+     final write uses, and publish it before the office pass starts. */
+  const buildPersonComplete = (nameMap) => {
+    const d = buildPepDataset({
+      harvestedAt, holderRows: finalHolderRows,
+      positions: new Map([...positions].map(([q, p]) => [q, p])), names: nameMap, expected: finalExpected,
+    });
+    if (confirmedMissing.size) d.sourceTombstones = [...confirmedMissing].sort();
+    if (confirmedUnscreenable.size) d.sourceUnscreenable = [...confirmedUnscreenable].sort();
+    if (excludedSourceQids.size) d.sourceExpected = expectedTotal;
+    return d;
+  };
+  shipPartial = () => buildPersonComplete(names);
+  shipPartialWith = (carried) => buildPersonComplete(mergeShardNames([[...names], carried]));
+  shipPartialNow();
+
+  await enrichOffices();
+
   if (confirmedMissing.size) {
     console.log(`pep-worldwide: excluding ${confirmedMissing.size} stale WDQS holder QID(s) positively reported missing/invalid by Wikidata: ${[...confirmedMissing].join(', ')}`);
   }
   if (confirmedUnscreenable.size) {
     console.warn(`pep-worldwide: ${confirmedUnscreenable.size} live source QID(s) expose no screenable identity after labels, aliases, sitelinks and name claims; recording as source-quality exceptions: ${[...confirmedUnscreenable].join(', ')}`);
   }
-  const dataset = buildPepDataset({
-    harvestedAt, holderRows: finalHolderRows,
-    positions: new Map([...positions].map(([q, p]) => [q, p])), names, expected: finalExpected,
-  });
-  if (confirmedMissing.size) dataset.sourceTombstones = [...confirmedMissing].sort();
-  if (confirmedUnscreenable.size) dataset.sourceUnscreenable = [...confirmedUnscreenable].sort();
-  if (excludedSourceQids.size) dataset.sourceExpected = expectedTotal;
-  const gate = writeArtifact(dataset, (carried) => {
-    const rebuilt = buildPepDataset({
-      harvestedAt, holderRows: finalHolderRows,
-      positions: new Map([...positions].map(([q, p]) => [q, p])),
-      names: mergeShardNames([[...names], carried]), expected: finalExpected,
-    });
-    if (confirmedMissing.size) rebuilt.sourceTombstones = [...confirmedMissing].sort();
-    if (confirmedUnscreenable.size) rebuilt.sourceUnscreenable = [...confirmedUnscreenable].sort();
-    if (excludedSourceQids.size) rebuilt.sourceExpected = expectedTotal;
-    return rebuilt;
-  });
+  const dataset = buildPersonComplete(names);
+  const gate = writeArtifact(dataset, (carried) => buildPersonComplete(mergeShardNames([[...names], carried])));
   if (!gate.ok) {
     console.error('pep-worldwide: REFUSING to write — ' + gate.reason + (gate.hadPrev ? ' (previous artifact kept)' : ''));
     process.exit(1);
