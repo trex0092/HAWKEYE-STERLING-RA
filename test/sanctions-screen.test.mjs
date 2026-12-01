@@ -1734,6 +1734,38 @@ check('PEP checkpoint: the time budget leaves the pause runway before the job ti
       /\(dataset\.count \|\| 0\) < \(prev\.count \|\| 0\)/.test(src)
       /* never into the working map, or pendingLabels would stop fetching */
       && /names: mergeShardNames\(\[\[\.\.\.names\], carried\]\)/.test(src));
+
+    /* 1 Dec 2026: every person was named except five nameless source items,
+       recorded as exceptions, yet each pause of the office-title pass
+       republished "423634 of 423639, PARTIAL" and the screen reported the PEP
+       layer degraded all day. WHO is on the list is final before that pass. */
+    const row = (i) => ({ person: 'Q' + i, pos: 'P1', classKey: pep.PEP_ROOT_CLASSES[0].key });
+    const rows = [1, 2, 3, 4, 5].map(row);
+    const named = new Map([1, 2, 3, 4].map(i => ['Q' + i, { name: 'Person ' + i, aliases: [] }]));
+    const preException = pep.buildPepDataset({ harvestedAt: 'T', holderRows: rows, positions: new Map(), names: named, expected: 5 });
+    const withException = pep.buildPepDataset({ harvestedAt: 'T', holderRows: rows.filter(r => r.person !== 'Q5'),
+      positions: new Map(), names: named, expected: 4 });
+    check('PEP harvest: a nameless source item keeps the pre-exception build partial, and the exception build is complete',
+      preException.partial === true && preException.expected === 5 && preException.count === 4
+      && withException.partial === undefined && withException.count === 4);
+    const idxFinalParams = src.indexOf('const buildPersonComplete = (nameMap) =>');
+    const idxShip = src.indexOf('shipPartial = () => buildPersonComplete(names);');
+    const idxOffices = src.indexOf('await enrichOffices();');
+    check('PEP harvest: the person-complete list is published BEFORE the office-title pass, with the final totals',
+      idxFinalParams > 0 && idxShip > idxFinalParams && idxOffices > idxShip
+      && /shipPartialWith = \(carried\) => buildPersonComplete\(mergeShardNames\(\[\[\.\.\.names\], carried\]\)\);\s*shipPartialNow\(\);\s*await enrichOffices\(\);/.test(src)
+      && /expected: finalExpected/.test(src.slice(idxFinalParams, idxShip))
+      && /d\.sourceUnscreenable = /.test(src.slice(idxFinalParams, idxShip)));
+    check('PEP harvest: the interim build and the final write are the same builder (no second set of totals)',
+      /const dataset = buildPersonComplete\(names\);\s*const gate = writeArtifact\(dataset, \(carried\) => buildPersonComplete\(/.test(src));
+    check('PEP harvest: only unresolved people stop the harvest before that point (exceptions are excluded first)',
+      src.indexOf('person labels remain unresolved; keeping checkpoint') < idxFinalParams
+      && /\.filter\(qid => !confirmedMissing\.has\(qid\) && !confirmedUnscreenable\.has\(qid\)\)/.test(src));
+    check('PEP harvest: a later link of the same cycle cannot republish the complete list as partial',
+      /prev\.partial !== true && dataset\.partial === true\s*&& prev\.harvested && prev\.harvested === dataset\.harvested/.test(src)
+      && src.indexOf('prev.harvested === dataset.harvested') < src.indexOf('const gate = datasetFloorOk(dataset, prev);'));
+    check('PEP harvest: the log no longer calls a complete interim list PARTIAL',
+      /person-complete artifact published/.test(src) && /: d\.partial\s*\?/.test(src));
   }
   for (const f of [mono, cpM, T + 'm1.json', T + 'm2.json']) { try { _ul(f); } catch { /* best-effort */ } }
   for (const f of [out, s0, s1, stale, wrongSplit, dup, cpFile, cp2, half, outH, outE]) { try { _ul(f); } catch { /* best-effort */ } }
