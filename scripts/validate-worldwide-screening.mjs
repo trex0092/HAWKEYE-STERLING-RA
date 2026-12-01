@@ -67,6 +67,20 @@ for (const source of domains.sanctions?.followedSupplements || []) {
       || source.minNames !== found.minNames) {
     fail("sanctions: followed supplement floor for " + source.id + " differs from registry");
   }
+  /* An accepted copy is optional. When declared it must be a different,
+     enabled registry source and carry that source's own registry floor. */
+  if (source.acceptedCopy !== undefined) {
+    const copy = source.acceptedCopy || {};
+    const copyFound = sanctionsCore.find((s) => s.id === copy.id) || sanctionsExtra.find((s) => s.id === copy.id);
+    if (!copy.id || copy.id === source.id || !copyFound) fail("sanctions: accepted copy for " + source.id + " missing from registry: " + String(copy.id || ""));
+    else {
+      if (copyFound.enabled === false) fail("sanctions: accepted copy disabled: " + copy.id);
+      if (!copyFound.url && !copyFound.file) fail("sanctions: accepted copy has no load target: " + copy.id);
+      if (!Number.isSafeInteger(copy.minNames) || copy.minNames <= 0 || copy.minNames !== copyFound.minNames) {
+        fail("sanctions: accepted copy floor for " + copy.id + " differs from registry");
+      }
+    }
+  }
 }
 
 const adverseNeedles = [

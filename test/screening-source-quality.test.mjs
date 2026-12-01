@@ -148,6 +148,41 @@ for (const followed of contract.domains.sanctions.followedSupplements) {
   partial.lists.find(x => x.id === followed.id).partial = true;
   assert.equal(assess(partial).sourceQuality.assured, false, followed.id + ' partial must block assurance');
 }
+// MLRO decision of December 01, 2026 (Switzerland): when the official SECO download fails, the
+// accepted copy named in the contract counts as coverage, disclosed as a warning. Only for the
+// supplement that declares a copy, and only when the copy is complete against its own floor.
+const seco = contract.domains.sanctions.followedSupplements.find(s => s.id === 'ch-seco');
+assert.deepEqual(seco.acceptedCopy, { id: 'ch-seco-opensanctions', minNames: 3000 }, 'Switzerland declares its accepted copy');
+assert.equal(contract.domains.sanctions.followedSupplements.filter(s => s.acceptedCopy).length, 1, 'only Switzerland declares an accepted copy');
+const secoDown = () => { const r = makeResults(); r.degraded = true; r.lists = r.lists.filter(x => x.id !== 'ch-seco'); return r; };
+const viaCopy = secoDown();
+viaCopy.lists.push({ id: 'ch-seco-opensanctions', name: 'Switzerland SECO (OpenSanctions)', count: 21628, partial: false });
+checked = assess(viaCopy);
+assert.equal(checked.sourceQuality.assured, true, 'official SECO download down + accepted copy complete = covered');
+assert(checked.domains.sanctions.warnings.some(x => x.includes('ch-seco') && x.includes('accepted copy ch-seco-opensanctions')), 'the substitution is disclosed as a warning');
+const secoEvidence = checked.sourceQuality.evidence.followedSupplements.find(x => x.id === 'ch-seco');
+assert.equal(secoEvidence.complete, false, 'the official download is still recorded as not complete');
+assert.equal(secoEvidence.coveredByAcceptedCopy, 'ch-seco-opensanctions');
+assert.equal(secoEvidence.acceptedCopyObserved, 21628);
+const emptyOfficial = makeResults();
+emptyOfficial.lists.find(x => x.id === 'ch-seco').count = 0;
+emptyOfficial.lists.push({ id: 'ch-seco-opensanctions', name: 'copy', count: 21628, partial: false });
+assert.equal(assess(emptyOfficial).sourceQuality.assured, true, 'official download empty + accepted copy complete = covered');
+const copyShort = secoDown();
+copyShort.lists.push({ id: 'ch-seco-opensanctions', name: 'copy', count: 2999, partial: false });
+assert.equal(assess(copyShort).sourceQuality.assured, false, 'a copy below its own floor does not cover');
+const copyPartial = secoDown();
+copyPartial.lists.push({ id: 'ch-seco-opensanctions', name: 'copy', count: 21628, partial: true });
+assert.equal(assess(copyPartial).sourceQuality.assured, false, 'a partial copy does not cover');
+assert.equal(assess(secoDown()).sourceQuality.assured, false, 'no copy loaded: Switzerland still blocks');
+const otherDownWithCopy = makeResults();
+otherDownWithCopy.lists = otherDownWithCopy.lists.filter(x => x.id !== 'au-dfat');
+otherDownWithCopy.lists.push({ id: 'au-dfat-opensanctions', name: 'copy', count: 11365, partial: false });
+assert.equal(assess(otherDownWithCopy).sourceQuality.assured, false, 'a supplement without a declared accepted copy is never covered by one');
+const noCopyContract = JSON.parse(JSON.stringify(contract));
+delete noCopyContract.domains.sanctions.followedSupplements.find(s => s.id === 'ch-seco').acceptedCopy;
+assert.equal(assessRuntime({ results: viaCopy, pepDataset: makePep(), contract: noCopyContract, nowMs }).sourceQuality.assured, false, 'without acceptedCopy in the contract the earlier rule applies');
+assert.equal(checked.sourceQuality.evidence.followedSupplements.filter(x => x.id !== 'ch-seco').every(x => x.coveredByAcceptedCopy === ''), true);
 // A contract with no followed supplements keeps the earlier strict rule.
 const strictContract = JSON.parse(JSON.stringify(contract));
 delete strictContract.domains.sanctions.followedSupplements;
