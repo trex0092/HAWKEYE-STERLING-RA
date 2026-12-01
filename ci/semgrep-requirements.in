@@ -3,3 +3,5 @@
 semgrep>=1.183.0,<2
 # Hand-edited after pip-compile: mcp 1.30.0 and opentelemetry 1.45.2 / 0.66b2 override
 # Semgrep's own pins (OSV advisories). Installed with --no-deps; see ci/osv-scanner.toml.
+# Also hand-edited: wcmatch 11.2 and bracex 3.2 override Semgrep's wcmatch~=8.3
+# (GHSA-53pm-wgxf-c6qf, fixed in 11.2; wcmatch 11.2 needs bracex>=3.2).

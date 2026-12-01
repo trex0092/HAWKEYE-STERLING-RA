@@ -16,3 +16,10 @@
 # (0 findings, 7 rules, 123 targets) before and after. Do not use
 # [[IgnoredVulns]] to paper over findings or missing upstream patches.
 # Incident: https://github.com/trex0092/HAWKEYE-STERLING-RA/issues/1068
+#
+# On 2026-12-01 GHSA-53pm-wgxf-c6qf (wcmatch, fixed in 11.2) was cleared the
+# same way: ci/semgrep-requirements.txt pins wcmatch 11.2 and bracex 3.2
+# (wcmatch 11.2 requires bracex>=3.2) although Semgrep declares wcmatch~=8.3.
+# OSV returned no vulnerabilities for either version, and the Semgrep gate gave
+# identical results before and after (0 findings, 7 rules, 123 targets), with a
+# planted eval() still detected.
