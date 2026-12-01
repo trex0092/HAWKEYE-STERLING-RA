@@ -165,6 +165,9 @@ export function assessRuntime({
   const e = results?.enrichment || {};
   const backbones = new Set(arr(e.amBackbones).map(String));
   const backboneFailures = e.amBackboneFailures || {};
+  /* Backbones switched off for the run (GDELT_NEWS=0 / YAHOO_NEWS=0). They are
+     disclosed as disabled in the evidence and never counted as coverage. */
+  const disabledBackbones = new Set(arr(e.amBackbonesDisabled).map(String));
   const adverseReasons = [];
   const adverseWarnings = [];
   if (num(results?.screened) <= 0) adverseReasons.push('no subjects were screened');
@@ -185,13 +188,17 @@ export function assessRuntime({
   if (!backbones.has('Google News RSS') || num(backboneFailures.googleNews) > 0) {
     adverseWarnings.push('Google News unavailable for ' + num(backboneFailures.googleNews) + ' subject(s)');
   }
-  if (!backbones.has('GDELT global index') || num(backboneFailures.gdelt) > 0) {
+  if (disabledBackbones.has('GDELT global index')) {
+    adverseWarnings.push('GDELT switched off for this run (GDELT_NEWS=0)');
+  } else if (!backbones.has('GDELT global index') || num(backboneFailures.gdelt) > 0) {
     adverseWarnings.push('GDELT unavailable for ' + num(backboneFailures.gdelt) + ' subject(s)');
   }
   if (!backbones.has('Bing News') || num(backboneFailures.bing) > 0) {
     adverseWarnings.push('Bing News unavailable for ' + num(backboneFailures.bing) + ' subject(s)');
   }
-  if (!backbones.has('Yahoo News') || num(backboneFailures.yahoo) > 0) {
+  if (disabledBackbones.has('Yahoo News')) {
+    adverseWarnings.push('Yahoo News switched off for this run (YAHOO_NEWS=0)');
+  } else if (!backbones.has('Yahoo News') || num(backboneFailures.yahoo) > 0) {
     adverseWarnings.push('Yahoo News unavailable for ' + num(backboneFailures.yahoo) + ' subject(s)');
   }
   if (num(e.amRetryAttempted) > 0) {
@@ -209,6 +216,7 @@ export function assessRuntime({
     matrixTotal: num(e.amMatrixTotal),
     rotationCycleDays: num(e.amRotationCycleDays),
     globalBackbones: [...backbones],
+    disabledBackbones: [...disabledBackbones],
     backboneFailures: {
       googleNews: num(backboneFailures.googleNews),
       gdelt: num(backboneFailures.gdelt),
@@ -287,7 +295,27 @@ export function assessRuntime({
       sourceQualityReasons.push('primary sanctions source not complete against its floor: ' + id);
     }
   }
-  if (results?.degraded === true) sourceQualityReasons.push('supplementary sanctions coverage degraded');
+  /* MLRO decision of December 01, 2026: assurance rests on the required
+     consolidated sources above plus the supplements the MLRO follows
+     (contract.domains.sanctions.followedSupplements: Canada, Switzerland,
+     Australia, UAE), each complete against its registry floor. Any other
+     supplementary source that is unavailable or partial stays disclosed as a
+     sanctions warning and in the evidence notes, but no longer blocks
+     assurance. With no followed supplements declared in the contract the
+     earlier strict rule applies, so an older contract can never pass more. */
+  const followedSupplements = arr(contract?.domains?.sanctions?.followedSupplements)
+    .filter(s => s && String(s.id || ''));
+  const followedFloor = s => Number.isSafeInteger(s.minNames) && s.minNames > 0 ? s.minNames : 0;
+  const followedComplete = s => followedFloor(s) > 0 && complete(String(s.id), followedFloor(s));
+  if (followedSupplements.length === 0) {
+    if (results?.degraded === true) sourceQualityReasons.push('supplementary sanctions coverage degraded');
+  } else {
+    for (const s of followedSupplements) {
+      if (!followedComplete(s)) {
+        sourceQualityReasons.push('MLRO-followed sanctions source not complete against its floor: ' + String(s.id));
+      }
+    }
+  }
   for (const [label, present] of [
     ['Google News RSS', backbones.has('Google News RSS')],
     ['Bing News', backbones.has('Bing News')],
@@ -326,6 +354,12 @@ export function assessRuntime({
         observed: num(loadedById.get(entry.id)?.count),
         minimum: sourceFloor(String(entry.id)),
         primaryComplete: primaryComplete(String(entry.id)),
+      })),
+      followedSupplements: followedSupplements.map(s => ({
+        id: String(s.id),
+        observed: num(loadedById.get(String(s.id))?.count),
+        minimum: followedFloor(s),
+        complete: followedComplete(s),
       })),
       fallbackSourcesUsed: servedByFallback.map(x => x.id),
       adverseMediaPartialSubjects: num(e.amPartial),

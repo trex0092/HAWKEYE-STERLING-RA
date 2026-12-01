@@ -642,6 +642,45 @@ resetGdeltBreaker();
   }
 }
 
+/* ── GDELT_NEWS=0 / YAHOO_NEWS=0 kill-switches: a switched-off backbone is never
+   asked and is reported as disabled, not as available (MLRO decision of
+   December 01, 2026: keep the news sources that answer). ── */
+{
+  const realFetch = globalThis.fetch;
+  const saved = { g: process.env.GDELT_NEWS, b: process.env.BING_NEWS, y: process.env.YAHOO_NEWS };
+  process.env.GDELT_NEWS = '0'; process.env.YAHOO_NEWS = '0'; process.env.BING_NEWS = '1';
+  const subject = 'Acme Trading LLC';
+  const rss = '<rss><channel><item><title>Acme Trading LLC director charged with money laundering</title>'
+    + '<link>http://x/b1</link><pubDate>Tue, 01 Sep 2026 00:00:00 GMT</pubDate></item></channel></rss>';
+  let calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return { ok: true, status: 200, text: async () => rss };
+  };
+  try {
+    resetGdeltBreaker();
+    const r = await checkAdverseMedia(subject, { timeoutMs: 2000, locales: [] });
+    check('kill-switch: GDELT_NEWS=0 and YAHOO_NEWS=0 send no request to GDELT or Yahoo',
+      calls.length > 0 && !calls.some(u => u.includes('gdeltproject.org') || u.includes('yahoo.com')));
+    check('kill-switch: Bing still answers and the subject is screened',
+      calls.some(u => u.includes('bing.com')) && r.hit === true && !r.errored);
+    check('kill-switch: a switched-off backbone is reported disabled, never available',
+      r.backbones.gdeltEnabled === false && r.backbones.gdelt === false
+      && r.backbones.yahooEnabled === false && r.backbones.yahoo === false && r.backbones.bing === true);
+    delete process.env.GDELT_NEWS;
+    calls = [];
+    const again = await checkAdverseMedia(subject, { timeoutMs: 2000, locales: [] });
+    check('kill-switch: with GDELT_NEWS unset GDELT is asked as before',
+      calls.some(u => u.includes('gdeltproject.org')) && again.backbones.gdeltEnabled === true);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [k, v] of [['GDELT_NEWS', saved.g], ['BING_NEWS', saved.b], ['YAHOO_NEWS', saved.y]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+    resetGdeltBreaker();
+  }
+}
+
 /* ── Last-resort independent-backbone retry ─────────────────────────────── */
 {
   const realFetch = globalThis.fetch;

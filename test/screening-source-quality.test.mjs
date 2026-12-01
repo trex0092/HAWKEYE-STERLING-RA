@@ -19,7 +19,7 @@ const makeResults = () => ({
     employee: { projectGid: '1216239131596624', screenedSubjects: 20 },
   },
   degraded: false,
-  lists: contract.domains.sanctions.sources.map(source => ({
+  lists: [...contract.domains.sanctions.sources, ...contract.domains.sanctions.followedSupplements].map(source => ({
     id: source.id, name: source.name, count: source.minNames + 500, partial: false,
   })),
   enrichment: {
@@ -119,6 +119,55 @@ checked = assess(noYahoo);
 assert.equal(checked.sourceQuality.assured, false, 'YAHOO_REQUIRED=1 restores Yahoo News as required');
 assert(checked.sourceQuality.reasons.some(x => x.includes('Yahoo News')));
 delete process.env.YAHOO_REQUIRED;
+
+// MLRO decision of December 01, 2026. The supplements the MLRO follows (Canada, Switzerland,
+// Australia, UAE) are part of assurance; any other supplementary source that is down or cut
+// short stays disclosed as a warning but no longer blocks assurance.
+assert.deepEqual(contract.domains.sanctions.followedSupplements.map(s => s.id),
+  ['ca-sema', 'ch-seco', 'au-dfat', 'uae-eocn-local-terrorist'], 'the four followed supplements are declared');
+const otherSupplementDown = makeResults();
+otherSupplementDown.degraded = true;
+otherSupplementDown.failures = ['Monaco list parsed 54 name(s), below its 500 coverage floor - coverage degraded'];
+checked = assess(otherSupplementDown);
+assert.equal(checked.operational, true);
+assert.equal(checked.sourceQuality.assured, true, 'an unfollowed supplement outage no longer blocks assurance');
+assert(checked.domains.sanctions.warnings.some(x => x.includes('supplementary sanctions sources')), 'the outage stays disclosed as a warning');
+assert(checked.domains.sanctions.evidence.notes.some(x => x.includes('Monaco')), 'the outage stays in the evidence notes');
+assert.equal(checked.sourceQuality.evidence.followedSupplements.every(x => x.complete), true);
+for (const followed of contract.domains.sanctions.followedSupplements) {
+  const missing = makeResults();
+  missing.degraded = true;
+  missing.lists = missing.lists.filter(x => x.id !== followed.id);
+  checked = assess(missing);
+  assert.equal(checked.sourceQuality.assured, false, followed.id + ' missing must block assurance');
+  assert(checked.sourceQuality.reasons.some(x => x.includes('MLRO-followed') && x.includes(followed.id)));
+  const cutShort = makeResults();
+  cutShort.lists.find(x => x.id === followed.id).count = followed.minNames - 1;
+  assert.equal(assess(cutShort).sourceQuality.assured, false, followed.id + ' below its floor must block assurance');
+  const partial = makeResults();
+  partial.lists.find(x => x.id === followed.id).partial = true;
+  assert.equal(assess(partial).sourceQuality.assured, false, followed.id + ' partial must block assurance');
+}
+// A contract with no followed supplements keeps the earlier strict rule.
+const strictContract = JSON.parse(JSON.stringify(contract));
+delete strictContract.domains.sanctions.followedSupplements;
+checked = assessRuntime({ results: otherSupplementDown, pepDataset: makePep(), contract: strictContract, nowMs });
+assert.equal(checked.sourceQuality.assured, false, 'without declared followed supplements any degraded supplement still blocks');
+assert(checked.sourceQuality.reasons.includes('supplementary sanctions coverage degraded'));
+
+// A news backbone switched off for the run is disclosed as disabled: never a failure, never coverage.
+const switchedOff = makeResults();
+switchedOff.enrichment.amBackbones = ['Google News RSS', 'Bing News'];
+switchedOff.enrichment.amBackbonesDisabled = ['GDELT global index', 'Yahoo News'];
+checked = assess(switchedOff);
+assert.equal(checked.sourceQuality.assured, true, 'Google News and Bing complete is assured with GDELT and Yahoo switched off');
+assert.deepEqual(checked.domains.adverseMedia.evidence.disabledBackbones, ['GDELT global index', 'Yahoo News']);
+assert.deepEqual(checked.domains.adverseMedia.evidence.globalBackbones, ['Google News RSS', 'Bing News'], 'a switched-off backbone is not listed as coverage');
+assert(checked.domains.adverseMedia.warnings.some(x => x.includes('GDELT switched off')), 'the switch-off stays disclosed');
+assert(checked.domains.adverseMedia.warnings.some(x => x.includes('Yahoo News switched off')));
+assert(!checked.domains.adverseMedia.warnings.some(x => x.includes('unavailable')), 'a switched-off backbone is not reported as an outage');
+switchedOff.enrichment.amBackboneFailures.bing = 1;
+assert.equal(assess(switchedOff).sourceQuality.assured, false, 'a Bing failure still blocks with the others switched off');
 
 // A single Google News failure blocks assurance (it is a required source).
 const gnewsOne = makeResults();

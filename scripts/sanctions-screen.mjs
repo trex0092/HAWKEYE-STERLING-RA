@@ -2286,9 +2286,11 @@ export async function screenLocally(subjects, cfg) {
       : [null, null];
     if (cfg.adverseMedia && enrich) {
       if (!am.backbones?.googleNews) amBackboneFailures.googleNews++;
-      if (!am.backbones?.gdelt) amBackboneFailures.gdelt++;
+      /* A backbone switched off by its kill-switch was never asked: it is
+         recorded as disabled (amBackbonesDisabled), not as a failure. */
+      if (am.backbones?.gdeltEnabled !== false && !am.backbones?.gdelt) amBackboneFailures.gdelt++;
       if (!am.backbones?.bing) amBackboneFailures.bing++;
-      if (!am.backbones?.yahoo) amBackboneFailures.yahoo++;
+      if (am.backbones?.yahooEnabled !== false && !am.backbones?.yahoo) amBackboneFailures.yahoo++;
       if (am.retryAttempted) amRetryAttempted++;
       if (am.retryRecovered) amRetryRecovered++;
       if (am.partial) amPartial++;   // narrowed redundancy — disclosed, never silent
@@ -2762,9 +2764,17 @@ async function main() {
       amBackbones: cfg.adverseMedia
         ? [
             ...(screen.amBackboneFailures?.googleNews === 0 ? ['Google News RSS'] : []),
-            ...(screen.amBackboneFailures?.gdelt === 0 ? ['GDELT global index'] : []),
+            ...(process.env.GDELT_NEWS !== '0' && screen.amBackboneFailures?.gdelt === 0 ? ['GDELT global index'] : []),
             ...(screen.amBackboneFailures?.bing === 0 ? ['Bing News'] : []),
-            ...(screen.amBackboneFailures?.yahoo === 0 ? ['Yahoo News'] : []),
+            ...(process.env.YAHOO_NEWS !== '0' && screen.amBackboneFailures?.yahoo === 0 ? ['Yahoo News'] : []),
+          ]
+        : [],
+      /* Backbones switched off by their kill-switch for this run. They are
+         never listed in amBackbones, so no coverage is claimed for them. */
+      amBackbonesDisabled: cfg.adverseMedia
+        ? [
+            ...(process.env.GDELT_NEWS === '0' ? ['GDELT global index'] : []),
+            ...(process.env.YAHOO_NEWS === '0' ? ['Yahoo News'] : []),
           ]
         : [] },
     /* Log-only challenger evidence (SCREEN_SHADOW_THRESHOLD) — kept OUT of
