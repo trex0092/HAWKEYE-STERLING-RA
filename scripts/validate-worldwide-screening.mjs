@@ -53,6 +53,22 @@ for (const source of domains.sanctions?.sources || []) {
   }
 }
 
+/* Supplements the MLRO follows are part of source-quality assurance: each
+   must exist, be enabled and carry the same floor as its registry entry. */
+for (const source of domains.sanctions?.followedSupplements || []) {
+  const found = sanctionsCore.find((s) => s.id === source.id) || sanctionsExtra.find((s) => s.id === source.id);
+  if (!found) {
+    fail("sanctions: followed supplement missing: " + source.id);
+    continue;
+  }
+  if (found.enabled === false) fail("sanctions: followed supplement disabled: " + source.id);
+  if (!found.url && !found.file) fail("sanctions: followed supplement has no load target: " + source.id);
+  if (!Number.isSafeInteger(source.minNames) || source.minNames <= 0
+      || source.minNames !== found.minNames) {
+    fail("sanctions: followed supplement floor for " + source.id + " differs from registry");
+  }
+}
+
 const adverseNeedles = [
   ["google-news-rss", "https://news.google.com/rss/search"],
   ["gdelt-doc-2", "https://api.gdeltproject.org/api/v2/doc/doc"],
