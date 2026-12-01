@@ -41,6 +41,8 @@ jobs:
         id: checkout
         with:
           persist-credentials: false
+          # Full history: the change proof below needs the screened commit.
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -54,11 +56,33 @@ jobs:
           git checkout FETCH_HEAD -- data/badges/adverse-media-operational.svg
           git checkout FETCH_HEAD -- data/badges/pep-operational.svg
 
+      - name: Prove what changed since the screened commit
+        # Evidence from an older commit may stand only when git shows that
+        # nothing the screen executes or reads changed since. This step only
+        # gathers the facts (ancestry + changed paths); the decision is the
+        # deny-list in scripts/screening-assurance.mjs. Any doubt writes no
+        # proof, which leaves the exact-commit comparison in force.
+        id: proof
+        run: |
+          EVIDENCE="$(node -e "try{process.stdout.write(String(JSON.parse(require('fs').readFileSync('data/screening-assurance.json','utf8')).run.commit||''))}catch{}")"
+          if [[ "$EVIDENCE" =~ ^[0-9a-f]{40}$ ]] && [ "$EVIDENCE" != "$GITHUB_SHA" ] \
+             && git cat-file -e "${EVIDENCE}^{commit}" 2>/dev/null \
+             && git merge-base --is-ancestor "$EVIDENCE" "$GITHUB_SHA"; then
+            git diff --name-only -z --no-renames "$EVIDENCE" "$GITHUB_SHA" > "$RUNNER_TEMP/assurance-changed-paths"
+            echo "evidence=$EVIDENCE" >> "$GITHUB_OUTPUT"
+            echo "file=$RUNNER_TEMP/assurance-changed-paths" >> "$GITHUB_OUTPUT"
+            echo "change proof: $(tr -cd '\0' < "$RUNNER_TEMP/assurance-changed-paths" | wc -c) path(s) changed since $EVIDENCE"
+          else
+            echo "no change proof: evidence commit is the evaluated commit, unknown, or not an ancestor"
+          fi
+
       - name: Require fresh operational evidence
         env:
           # A previous successful 991-subject screen is not proof the newly
           # merged Asana customer+employee source mapping was exercised.
           SCREENING_ASSURANCE_EXPECTED_COMMIT: ${{ github.sha }}
+          SCREENING_ASSURANCE_EVIDENCE_COMMIT: ${{ steps.proof.outputs.evidence }}
+          SCREENING_ASSURANCE_CHANGED_PATHS_FILE: ${{ steps.proof.outputs.file }}
         run: node scripts/screening-assurance.mjs --check
 
       - name: Alert in Asana when worldwide screening assurance fails

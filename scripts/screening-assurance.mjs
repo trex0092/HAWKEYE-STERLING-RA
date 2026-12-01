@@ -412,7 +412,48 @@ export function writeAssurance(assurance) {
   writeFileSync(BADGE_FILES.pep, badgeSvg('PEP runtime', assurance.domains.pep));
 }
 
-export function checkStored(assurance, { nowMs = Date.now(), maxAgeHours = DEFAULT_ASSURANCE_MAX_AGE_HOURS, expectedCommit = '' } = {}) {
+/* Paths that cannot change what a Sanctions Screen run executes or reads.
+   The run executes scripts/** and reads data/** under
+   .github/workflows/sanctions-screen.yml; nothing here is loaded by it.
+   This is a DENY-list on purpose: a path that matches no pattern counts as a
+   screening-engine change, so a new file fails closed (red), never open. */
+export const NON_ENGINE_PATHS = Object.freeze([
+  /^docs\//,
+  /^test\//,
+  /^\.claude\//,
+  /^\.semgrep\//,
+  /\.md$/,
+  /^LICENSE$/,
+  /^CITATION\.cff$/,
+  // The npm manifest and lock describe the dev/CI toolchain only: the screen
+  // workflow installs no packages and its scripts import nothing from npm
+  // (guarded in test/employee-screening-wiring.test.mjs).
+  /^package(?:-lock)?\.json$/,
+  /^\.github\/dependabot\.yml$/,
+  /^\.github\/ISSUE_TEMPLATE\//,
+  // Every workflow except the one that produces the evidence and the one that
+  // judges it. Another workflow cannot alter what those two ran.
+  /^\.github\/workflows\/(?!sanctions-screen\.yml$|screening-assurance\.yml$)[A-Za-z0-9._-]+\.ya?ml$/,
+  // Lint / SAST tool locks. ci/requirements.* (the Python engine) is NOT here.
+  /^ci\/(?:semgrep|bandit|ruff|zizmor|schema|arabic-bench)-requirements\.(?:in|txt)$/,
+  /^ci\/osv-scanner\.toml$/,
+]);
+
+export function isNonEnginePath(p) {
+  return typeof p === 'string' && p.length > 0 && !p.includes('\0') &&
+    !p.split('/').includes('..') && NON_ENGINE_PATHS.some(re => re.test(p));
+}
+
+/* `changeProof` lets evidence from an OLDER commit stand when git proves that
+   nothing the screen executes or reads changed since: { evidenceCommit,
+   headCommit, changedPaths }, produced by the workflow from
+   `git diff --name-only` after an ancestry check. It is bound to both commits,
+   so a proof for another pair is ignored. Without it the comparison is exact,
+   as before: before this, every merge (a Dependabot lockfile bump included)
+   turned the control red until the next ~95-minute screen finished. */
+export function checkStored(assurance, {
+  nowMs = Date.now(), maxAgeHours = DEFAULT_ASSURANCE_MAX_AGE_HOURS, expectedCommit = '', changeProof = null,
+} = {}) {
   const reasons = [];
   if (!assurance || assurance.version !== 1) reasons.push('assurance artifact missing or invalid');
   const age = ageHours(assurance?.generatedAt, nowMs);
@@ -426,13 +467,42 @@ export function checkStored(assurance, { nowMs = Date.now(), maxAgeHours = DEFAU
   }
   // A clean prior run is not assurance for a newly deployed screening engine.
   // The workflow provides the commit it is evaluating; avoid green stale badges.
+  let provenance = expectedCommit ? 'exact-commit' : 'not-checked';
   if (expectedCommit) {
     const screenedCommit = String(assurance?.run?.commit || '').trim();
-    if (!screenedCommit || screenedCommit !== expectedCommit) {
+    if (!screenedCommit) {
       reasons.push('runtime evidence was produced by a different screening commit');
+    } else if (screenedCommit !== expectedCommit) {
+      const bound = changeProof && typeof changeProof === 'object' &&
+        changeProof.evidenceCommit === screenedCommit &&
+        changeProof.headCommit === expectedCommit &&
+        Array.isArray(changeProof.changedPaths);
+      const enginePaths = bound ? changeProof.changedPaths.filter(p => !isNonEnginePath(p)) : null;
+      if (!bound) {
+        reasons.push('runtime evidence was produced by a different screening commit');
+      } else if (enginePaths.length) {
+        reasons.push('runtime evidence was produced by a different screening commit: ' +
+          enginePaths.length + ' screening-engine path(s) changed since (first: ' +
+          String(enginePaths[0]).slice(0, 120) + ')');
+      } else {
+        provenance = 'engine-unchanged';
+      }
     }
   }
-  return { ok: reasons.length === 0, reasons, ageHours: Number.isFinite(age) ? age : null };
+  return { ok: reasons.length === 0, reasons, ageHours: Number.isFinite(age) ? age : null, provenance };
+}
+
+/* Read the workflow's change proof. Any defect returns null, which leaves the
+   exact-commit comparison in force. */
+export function loadChangeProof(env = process.env, read = readFileSync) {
+  const file = env.SCREENING_ASSURANCE_CHANGED_PATHS_FILE;
+  const evidenceCommit = env.SCREENING_ASSURANCE_EVIDENCE_COMMIT || '';
+  const headCommit = env.SCREENING_ASSURANCE_EXPECTED_COMMIT || '';
+  const sha = /^[0-9a-f]{40}$/;
+  if (!file || !sha.test(evidenceCommit) || !sha.test(headCommit)) return null;
+  let raw;
+  try { raw = read(file, 'utf8'); } catch { return null; }
+  return { evidenceCommit, headCommit, changedPaths: raw.split('\0').filter(Boolean) };
 }
 
 function loadJson(file) {
@@ -446,6 +516,7 @@ function main() {
     try { stored = loadJson(ASSURANCE_FILE); } catch {}
     const checked = checkStored(stored, {
       expectedCommit: process.env.SCREENING_ASSURANCE_EXPECTED_COMMIT || '',
+      changeProof: loadChangeProof(),
     });
     if (!checked.ok) {
       console.error('screening-assurance: FAILED');
@@ -453,6 +524,10 @@ function main() {
       process.exit(1);
     }
     console.log('screening-assurance: PASSED — runtime evidence is fresh and all three domains are operational');
+    if (checked.provenance === 'engine-unchanged') {
+      console.log('screening-assurance: evidence commit ' + stored.run.commit +
+        ' differs from the evaluated commit, but git shows no screening-engine path changed since');
+    }
     return;
   }
 
