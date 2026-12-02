@@ -9,7 +9,7 @@
    before it can silently neuter the CSP.
 
    Usage: node test/csp.test.mjs */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('FAIL  ' + name); } };
@@ -46,7 +46,9 @@ check('CSP references NO Google Fonts origins (self-hosted)', !cspLine.includes(
 
 const INLINE_HANDLER = /\son[a-z]+\s*=\s*["']/i;
 const INLINE_STYLE = /\sstyle\s*=\s*["']/i;
-for (const file of ['index.html', 'console.html', 'advisor.html']) {
+/* The two legal pages are held to the same rule: their inline style attributes
+   were silently discarded by style-src 'self' in production until 2 Dec 2026. */
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
   const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   check(`${file}: no inline event handlers`, !INLINE_HANDLER.test(html));
   check(`${file}: no inline style attributes`, !INLINE_STYLE.test(html));
@@ -76,6 +78,21 @@ for (const js of ['app.js', 'console.js', 'advisor.js']) {
 
 /* Self-hosted fonts are present. */
 check('fonts.css exists and defines @font-face', /@font-face/.test(readFileSync(new URL('../fonts.css', import.meta.url), 'utf8')));
+
+/* The SIL Open Font License requires its text to travel with the font files. */
+for (const f of ['OFL-manrope.txt', 'OFL-space-grotesk.txt', 'OFL-jetbrains-mono.txt']) {
+  check(`assets/fonts/${f}: licence text ships with the fonts`,
+    /SIL Open Font License, Version 1\.1/.test(readFileSync(new URL('../assets/fonts/' + f, import.meta.url), 'utf8')));
+}
+
+/* No analytics: the consent-gated Google Analytics loader was removed on 2 Dec 2026
+   (its script was blocked by the site's own Trusted Types policy and its measurement
+   ID was a placeholder). Keep it from drifting back in piecemeal. */
+check('analytics.js is gone', !existsSync(new URL('../analytics.js', import.meta.url)));
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
+  check(`${file}: loads no analytics script`, !/analytics\.js|googletagmanager/.test(readFileSync(new URL('../' + file, import.meta.url), 'utf8')));
+}
+check('CSP names no Google analytics origin', !/googletagmanager|google-analytics|analytics\.google/.test(cspLine));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
 if (fail) process.exit(1);

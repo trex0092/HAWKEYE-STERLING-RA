@@ -8,13 +8,16 @@
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
+<script defer src="legal-footer.js"></script>
 </head>
 <body>
-<main style="max-width:760px;margin:0 auto;padding:48px 24px;font-family:Manrope,system-ui,sans-serif;color:#E6E9EF;line-height:1.6">
-<h1 style="font-family:'Space Grotesk',system-ui,sans-serif">Privacy Policy</h1>
+<main class="legal-page" id="main">
+<h1>Privacy Policy</h1>
 <p><strong>Status: DRAFT — not yet reviewed or approved. This is a starting point, not legal advice,
 and must be reviewed by qualified counsel and approved through your firm's usual governance process
-before publication.</strong> Last generated: 2026-09-26.</p>
+before publication.</strong> Draft version 0.2. Last generated: 2026-12-02.</p>
+<p>Two markers are used below. <strong>[PENDING]</strong> means a fact only the firm can supply.
+<strong>For counsel</strong> means a point that depends on the law and needs a lawyer.</p>
 
 <h2>1. What this tool is</h2>
 <p>Hawkeye Sterling is an AML/CFT entity risk-assessment tool used internally by this firm's
@@ -22,36 +25,129 @@ compliance function under UAE Federal Decree-Law No. 10 of 2025 and Cabinet Reso
 2025. This policy covers this website only — it does not replace the firm's own data-processing
 policy governing customer due-diligence obligations (see the firm's internal Data Privacy Policy).</p>
 
-<h2>2. Data storage and processing</h2>
-<p>This page states what the application actually does, verified directly against its source code:</p>
+<h2>2. Who is responsible</h2>
+<p>The app's own attestation text names the firm as Hawkeye Sterling LLC.
+<em>[PENDING: the firm's full legal name, its country, and a working contact address for privacy
+questions.]</em></p>
+
+<h2>3. What data is handled, and why</h2>
+<p>This section states what the application actually does, checked against its source code:</p>
+<div class="legal-scroll">
+<table>
+<thead>
+<tr><th scope="col">Data</th><th scope="col">Why</th><th scope="col">Where it is kept</th></tr>
+</thead>
+<tbody>
+<tr><td>Case data you enter: entity name, trading name, registration number, address, contact,
+principals, risk factors, screening references, notes and the assessment verdict</td>
+<td>To carry out and record the risk assessment</td>
+<td>In your browser's local storage. It is not sent anywhere automatically.</td></tr>
+<tr><td>Names and titles of the staff who complete and approve an assessment</td>
+<td>To record who did what</td>
+<td>In your browser's local storage, with the case</td></tr>
+<tr><td>A summary of a completed assessment, and the register and activity log when they are
+mirrored</td>
+<td>So a copy survives off the device and case tracking works across sessions</td>
+<td>This firm's private Asana workspace</td></tr>
+<tr><td>Your Advisor question and any case context you type</td>
+<td>To generate an answer</td>
+<td>Sent to Anthropic's API (the provider behind Claude). Do not enter more identifying detail
+than the question requires.</td></tr>
+<tr><td>Device-lock passphrase check and authenticator secret, if you turn the lock on</td>
+<td>To lock the app on this device</td>
+<td>In your browser only</td></tr>
+<tr><td>Your IP address, and technical error reports that contain no form values</td>
+<td>To limit abuse of the site's functions and to diagnose faults</td>
+<td>The hosting provider (Netlify)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Files you import (a CSV batch or a JSON backup) are read inside your browser; the file itself
+is not uploaded.</p>
+<p>The firm also runs a separate automated screening engine that is not part of this website. It
+reads the firm's customer and employee lists from Asana, checks the names against sanctions and
+politically-exposed-person lists, and searches public news services (Google News, Bing News,
+Yahoo News and GDELT) using those names. Each of the following happens only where the firm has
+switched the feature on: a name can be looked up in Interpol's public notices service; a name and
+a news headline can be sent to Anthropic for triage; screening results can be sent to OpenAI to
+summarise the daily digest; and a customer email address can be sent to FraudLabs Pro.
+<strong>For counsel:</strong> whether that processing belongs in this notice or in the firm's
+separate notice to customers and employees.</p>
+
+<h2>4. Services that process the data</h2>
+<div class="legal-scroll">
+<table>
+<thead>
+<tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Country where the data is kept</th></tr>
+</thead>
+<tbody>
+<tr><td>Netlify</td><td>Hosting this website and its server functions</td><td><em>[PENDING]</em> —
+<a href="https://www.netlify.com/trust-center" rel="noopener noreferrer">provider's list</a></td></tr>
+<tr><td>Asana</td><td>Case backup and case tracking</td><td><em>[PENDING]</em> —
+<a href="https://asana.com/terms/subprocessors" rel="noopener noreferrer">provider's list</a></td></tr>
+<tr><td>Anthropic</td><td>Advisor answers; news triage in the screening engine</td><td><em>[PENDING]</em> —
+<a href="https://trust.anthropic.com/subprocessors" rel="noopener noreferrer">provider's list</a></td></tr>
+<tr><td>GitHub</td><td>Running the scheduled screening engine</td><td><em>[PENDING]</em> —
+<a href="https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors" rel="noopener noreferrer">provider's list</a></td></tr>
+<tr><td>Composio</td><td><em>[PENDING: which connected tools the firm has enabled]</em></td><td><em>[PENDING]</em></td></tr>
+<tr><td>OpenAI</td><td>Summary of the daily screening digest, only if the firm has switched it on</td><td><em>[PENDING]</em></td></tr>
+<tr><td>FraudLabs Pro</td><td>Email risk signal at onboarding, only if the firm has switched it on</td><td><em>[PENDING]</em></td></tr>
+</tbody>
+</table>
+</div>
+<p><em>[PENDING: the firm to confirm, for each provider, that its data-processing agreement has
+been accepted or signed.]</em></p>
+
+<h2>5. Data leaving the UAE</h2>
+<p>The lists published by Netlify, Asana, Anthropic and GitHub name processing locations outside
+the UAE, such as the United States. Data sent to these providers may therefore be processed
+outside the UAE. <strong>For counsel:</strong> the legal basis for those transfers.</p>
+
+<h2>6. How long data is kept</h2>
 <ul>
-<li><strong>Case data you enter</strong> (entity names, risk factors, assessment verdicts) is stored
-in your browser's local storage by default and is not sent anywhere automatically.</li>
-<li><strong>Backup and case tracking:</strong> when an assessment is marked complete, or when the
-register/activity log is mirrored, a summary is sent to this firm's private Asana workspace so a
-copy survives off-device and case tracking works across sessions. This is firm infrastructure, not
-a third party acting independently — treat it the same as any other internal case-management system.</li>
-<li><strong>AI Advisor:</strong> if you use the Advisor feature, your question and any case context
-you type is sent to Anthropic's API (the provider behind Claude) to generate a response. Do not
-enter more identifying detail than the question requires.</li>
-<li><strong>Analytics (optional):</strong> this site can use Google Analytics 4 to understand usage.
-It only runs if you click Accept on the banner shown on first visit; declining or ignoring it means
-no analytics script loads. If accepted, Google Analytics sets first-party cookies to distinguish
-visits. See Google's own privacy policy for how it processes that data.</li>
+<li>Case data in your browser stays until you delete it in the app or clear this site's data in
+your browser settings, with one exception: a working draft that was never filed in the register
+is removed automatically once it has gone untouched for 90 days.</li>
+<li>The firm's Record-Keeping and Retention Policy sets a minimum of five years for AML/CFT
+records, including risk assessments and screening evidence. <em>[PENDING: the firm to confirm
+that this period is applied to the copies in its Asana workspace.]</em></li>
+<li><em>[PENDING: what happens to a record when its retention period ends, and how long each
+provider keeps its own logs.]</em></li>
 </ul>
 
-<h2>3. What this site does not do</h2>
-<p>This site does not sell data, does not run advertising, and (outside the optional analytics
-above) does not load any third-party tracking script. Its Content-Security-Policy blocks any
+<h2>7. Cookies and tracking</h2>
+<p>The app uses your browser's local storage to work (drafts, the register, your language and the
+device lock). That storage is necessary for the tool and is not used to track you.</p>
+<p>This site sets no cookies and runs no analytics. No consent banner is shown because there is
+nothing to consent to.</p>
+
+<h2>8. What this site does not do</h2>
+<p>This site does not sell data, does not run advertising, and does not load any
+third-party script. Its Content-Security-Policy blocks any
 script or network connection this document does not name.</p>
 
-<h2>4. Your choices</h2>
-<p>You can decline or later revoke analytics consent by clearing this site's local storage in your
-browser settings. Case data can be exported or deleted from within the app itself.</p>
+<h2>9. Artificial intelligence</h2>
+<p>The Advisor is an AI system. The app tells you so on the Advisor page. Its answers are
+decision support only, and the app requires MLRO review before they are relied on. <em>[PENDING: the firm to confirm, in its Anthropic account terms and
+settings, whether anything sent to the Advisor may be used to train AI models.]</em></p>
 
-<h2>5. Contact</h2>
+<h2>10. Your choices and rights</h2>
+<p>Case data can be exported or deleted from within the app itself. To ask what data the firm holds about you, or to ask for it
+to be corrected or deleted, use the contact in section 13. <strong>For counsel:</strong> which
+rights apply under UAE law, and where the firm's AML/CFT record-keeping duties limit them.</p>
+
+<h2>11. Children</h2>
+<p>This tool is for the firm's compliance staff. It is not intended for anyone under 18.
+<em>[PENDING: the firm to confirm.]</em></p>
+
+<h2>12. Changes to this policy</h2>
+<p>The version number and date at the top change whenever this page changes.
+<em>[PENDING: how the firm tells staff about a change.]</em></p>
+
+<h2>13. Contact</h2>
 <p><em>[Firm to insert: the name and contact details of the person or role responsible for privacy
 questions, per UAE PDPL requirements.]</em></p>
 </main>
+<footer id="hsra-legal-footer"></footer>
 </body>
 </html>
