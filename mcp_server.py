@@ -37,7 +37,7 @@ import agents
 import mcp_tools
 
 SERVER_NAME = "hawkeye-sterling-aml"
-SERVER_VERSION = "4.0.0"
+SERVER_VERSION = "4.1.0"
 # Protocol revisions this server understands; it echoes the client's requested
 # version when supported, else offers its preferred (newest) one.
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")

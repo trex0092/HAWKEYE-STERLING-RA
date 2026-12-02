@@ -174,6 +174,19 @@ check('live bias eval tracks governed balanced production model',
     workflow.includes('await fileAdvisorBiasIssue({') &&
     workflow.includes("if: steps.eval.outcome == 'failure'") &&
     workflow.includes('Fail the job if a divergence was found or the eval could not run'));
+  /* A green run must leave readable evidence: until 2 Dec 2026 the report file
+     died with the runner, so a passing run's per-pair results could not be checked. */
+  const publishAt = workflow.indexOf('Publish the bias eval report in the run summary');
+  check('bias: the report is published to the run summary on every outcome, before the failure exit',
+    publishAt > workflow.indexOf('run: node scripts/advisor-bias-eval.mjs') &&
+    publishAt < workflow.indexOf('Fail the job if a divergence was found') &&
+    /Publish the bias eval report in the run summary\n\s+if: always\(\)/.test(workflow) &&
+    workflow.includes('cat advisor-bias-eval-report.md >> "$GITHUB_STEP_SUMMARY"'));
+  const evalWf = readFileSync(
+    new URL('../.github/workflows/advisor-eval.yml', import.meta.url), 'utf8');
+  check('advisor eval: a passing run publishes its report to the run summary',
+    /Publish the passing eval report in the run summary\n\s+if: steps\.eval\.outcome == 'success'/.test(evalWf) &&
+    evalWf.includes('cat advisor-eval-report.md >> "$GITHUB_STEP_SUMMARY"'));
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
