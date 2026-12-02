@@ -19,6 +19,13 @@ payments and no marketing.
 
 ## 1. Result
 
+**These results describe the code on `main`, not the live site.** On 2 December
+2026 production still served the build published on 22 November 2026 (commit
+`dc66cb2c`), because production deploys are blocked on Netlify credits. Until a
+deploy of `main` completes, the live site still shows the analytics consent
+banner and the legal and 404 pages without their layout, so points 7 and 8 and
+the fixes listed in section 2 are not yet true of what visitors see.
+
 12 of the 23 applicable points pass. Calculation: 35 points, minus 12 that do
 not apply, leaves 23; the table below marks 12 of those as passing.
 
