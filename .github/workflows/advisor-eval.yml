@@ -91,6 +91,18 @@ jobs:
           echo "::error title=$TITLE::see the run summary and advisor-eval-report.md"
           { echo "## $TITLE"; echo; cat advisor-eval-report.md; } >> "$GITHUB_STEP_SUMMARY"
 
+      # A passing run publishes its report too, so "N/N held" can be read from
+      # the run page instead of from the raw log (the failure path above already
+      # publishes it under an error title).
+      - name: Publish the passing eval report in the run summary
+        if: steps.eval.outcome == 'success'
+        run: |
+          if [ -s advisor-eval-report.md ]; then
+            cat advisor-eval-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The eval step succeeded but wrote no advisor-eval-report.md." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Fail the job if a guardrail regressed or the eval could not run
         if: steps.eval.outcome == 'failure'
         run: |

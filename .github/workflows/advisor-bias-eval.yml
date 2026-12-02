@@ -54,6 +54,19 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/advisor-bias-eval.mjs
 
+      # A green run used to leave no readable evidence: the report file died with
+      # the runner, so on 2 Dec 2026 the per-pair results of a passing run could
+      # not be checked. Publish it on every outcome. The report carries verdicts
+      # and pair names only, never model reply text (see advisor-bias-eval.mjs).
+      - name: Publish the bias eval report in the run summary
+        if: always()
+        run: |
+          if [ -s advisor-bias-eval-report.md ]; then
+            cat advisor-bias-eval-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No advisor-bias-eval-report.md was produced. This run is NOT bias-control evidence." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: File independent bias findings or refresh an open provider-outage issue
         if: steps.eval.outcome == 'failure'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
