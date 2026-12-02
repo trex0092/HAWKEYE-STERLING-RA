@@ -31,7 +31,7 @@ check('all same-origin JavaScript, including assets/super-data.js, is network-fi
 check('browser-fetched country suggestion JSON is network-first',
   sw.includes("url.pathname.endsWith('/data/country-score-suggested.json')"));
 check('static shell cache is version-bumped for network-first asset policy',
-  cacheVer === 'hsra-shell-v6');
+  cacheVer === 'hsra-shell-v7');
 
 check('successful navigation and script cache writes outlive their fetch responses',
   (sw.match(/event\.waitUntil\(cache\.put\(req, fresh\.clone\(\)\)\.catch\(\(\) => \{\}\)\)/g) || []).length === 2);
