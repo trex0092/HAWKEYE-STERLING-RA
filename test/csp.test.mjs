@@ -10,6 +10,7 @@
 
    Usage: node test/csp.test.mjs */
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('FAIL  ' + name); } };
@@ -46,7 +47,9 @@ check('CSP references NO Google Fonts origins (self-hosted)', !cspLine.includes(
 
 const INLINE_HANDLER = /\son[a-z]+\s*=\s*["']/i;
 const INLINE_STYLE = /\sstyle\s*=\s*["']/i;
-for (const file of ['index.html', 'console.html', 'advisor.html']) {
+/* The two legal pages are held to the same rule: their inline style attributes
+   were silently discarded by style-src 'self' in production until 2 Dec 2026. */
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
   const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   check(`${file}: no inline event handlers`, !INLINE_HANDLER.test(html));
   check(`${file}: no inline style attributes`, !INLINE_STYLE.test(html));
@@ -76,6 +79,40 @@ for (const js of ['app.js', 'console.js', 'advisor.js']) {
 
 /* Self-hosted fonts are present. */
 check('fonts.css exists and defines @font-face', /@font-face/.test(readFileSync(new URL('../fonts.css', import.meta.url), 'utf8')));
+
+/* The SIL Open Font License requires its text to travel with the font files. */
+for (const f of ['OFL-manrope.txt', 'OFL-space-grotesk.txt', 'OFL-jetbrains-mono.txt']) {
+  check(`assets/fonts/${f}: licence text ships with the fonts`,
+    /SIL Open Font License, Version 1\.1/.test(readFileSync(new URL('../assets/fonts/' + f, import.meta.url), 'utf8')));
+}
+
+/* Analytics: with the placeholder measurement ID nothing may be shown or requested.
+   Run the real file against a recording DOM stub. */
+{
+  const src = readFileSync(new URL('../analytics.js', import.meta.url), 'utf8');
+  const run = (id, stored) => {
+    const made = [];
+    const node = tag => ({ tag, style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} });
+    const document = {
+      readyState: 'complete',
+      createElement: tag => { const n = node(tag); made.push(n); return n; },
+      createTextNode: () => ({}),
+      addEventListener() {}, getElementById: () => null,
+      head: { appendChild() {} }, body: { appendChild() {} },
+    };
+    const localStorage = { getItem: () => stored, setItem() {}, removeItem() {} };
+    const window = { dataLayer: [], location: { reload() {} } };
+    runInNewContext(src.replace("'G-XXXXXXXXXX'", JSON.stringify(id)), { document, localStorage, window });
+    return made.map(n => n.tag);
+  };
+  check('analytics.js still ships the placeholder measurement ID this guard is written for', src.includes("'G-XXXXXXXXXX'"));
+  check('analytics: placeholder ID shows no consent banner', run('G-XXXXXXXXXX', null).length === 0);
+  check('analytics: placeholder ID loads no script even with stored consent', !run('G-XXXXXXXXXX', 'granted').includes('script'));
+  check('analytics: a real ID asks first and loads nothing before Accept',
+    run('G-AB12CD34EF', null).includes('button') && !run('G-AB12CD34EF', null).includes('script'));
+  check('analytics: a real ID never loads after Decline', run('G-AB12CD34EF', 'denied').length === 0);
+  check('analytics: a real ID loads only on stored consent', run('G-AB12CD34EF', 'granted').includes('script'));
+}
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
 if (fail) process.exit(1);

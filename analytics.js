@@ -17,6 +17,10 @@
 
 const GA4_MEASUREMENT_ID = 'G-XXXXXXXXXX';
 const CONSENT_KEY = 'hsra-analytics-consent';
+// While the measurement ID is still the placeholder there is nothing to consent to: no banner is
+// shown and nothing is requested from Google. Asking for consent for a script that cannot run
+// would mislead the visitor, and loading gtag.js with a fake ID would disclose their IP for nothing.
+const ANALYTICS_CONFIGURED = /^G-[A-Z0-9]{4,}$/.test(GA4_MEASUREMENT_ID) && !/^G-X+$/.test(GA4_MEASUREMENT_ID);
 
 window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
@@ -87,8 +91,28 @@ function showConsentBanner() {
   document.body.appendChild(bar);
 }
 
+// "Change my analytics choice" control (privacy-policy.html): forgets the stored answer so the
+// visitor is asked again. Delegated, so the page needs no inline handler.
+document.addEventListener('click', (ev) => {
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-analytics-consent-reset]') : null;
+  if (!el) return;
+  const previous = localStorage.getItem(CONSENT_KEY);
+  localStorage.removeItem(CONSENT_KEY);
+  if (!ANALYTICS_CONFIGURED) {
+    el.textContent = 'Analytics is not configured on this site, so there is no choice to change.';
+    el.disabled = true;
+  } else if (previous === 'granted') {
+    // gtag.js is already running in this page view; a reload starts clean and asks again.
+    window.location.reload();
+  } else if (!document.getElementById('analytics-consent-banner')) {
+    showConsentBanner();
+  }
+});
+
 const existingConsent = localStorage.getItem(CONSENT_KEY);
-if (existingConsent === 'granted') {
+if (!ANALYTICS_CONFIGURED) {
+  // Not configured: no banner, no request.
+} else if (existingConsent === 'granted') {
   loadGoogleAnalytics();
 } else if (existingConsent !== 'denied') {
   if (document.readyState === 'loading') {
