@@ -8,7 +8,6 @@
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
-<script defer src="analytics.js"></script>
 <script defer src="legal-footer.js"></script>
 </head>
 <body>
@@ -60,9 +59,6 @@ than the question requires.</td></tr>
 <tr><td>Your IP address, and technical error reports that contain no form values</td>
 <td>To limit abuse of the site's functions and to diagnose faults</td>
 <td>The hosting provider (Netlify)</td></tr>
-<tr><td>Analytics cookies, only if analytics is configured and you accept it (section 7)</td>
-<td>To understand how the site is used</td>
-<td>Google Analytics</td></tr>
 </tbody>
 </table>
 </div>
@@ -70,9 +66,11 @@ than the question requires.</td></tr>
 is not uploaded.</p>
 <p>The firm also runs a separate automated screening engine that is not part of this website. It
 reads the firm's customer and employee lists from Asana, checks the names against sanctions and
-politically-exposed-person lists, and searches public news services (Google News, Bing News and
-GDELT) using those names. Where the firm has switched the features on, a name and a news headline
-can be sent to Anthropic for triage, and a customer email address can be sent to FraudLabs Pro.
+politically-exposed-person lists, and searches public news services (Google News, Bing News,
+Yahoo News and GDELT) using those names. Each of the following happens only where the firm has
+switched the feature on: a name can be looked up in Interpol's public notices service; a name and
+a news headline can be sent to Anthropic for triage; screening results can be sent to OpenAI to
+summarise the daily digest; and a customer email address can be sent to FraudLabs Pro.
 <strong>For counsel:</strong> whether that processing belongs in this notice or in the firm's
 separate notice to customers and employees.</p>
 
@@ -91,8 +89,8 @@ separate notice to customers and employees.</p>
 <a href="https://trust.anthropic.com/subprocessors" rel="noopener noreferrer">provider's list</a></td></tr>
 <tr><td>GitHub</td><td>Running the scheduled screening engine</td><td><em>[PENDING]</em> —
 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-subprocessors" rel="noopener noreferrer">provider's list</a></td></tr>
-<tr><td>Google Analytics</td><td>Usage statistics, only after you accept</td><td><em>[PENDING]</em></td></tr>
 <tr><td>Composio</td><td><em>[PENDING: which connected tools the firm has enabled]</em></td><td><em>[PENDING]</em></td></tr>
+<tr><td>OpenAI</td><td>Summary of the daily screening digest, only if the firm has switched it on</td><td><em>[PENDING]</em></td></tr>
 <tr><td>FraudLabs Pro</td><td>Email risk signal at onboarding, only if the firm has switched it on</td><td><em>[PENDING]</em></td></tr>
 </tbody>
 </table>
@@ -108,7 +106,8 @@ outside the UAE. <strong>For counsel:</strong> the legal basis for those transfe
 <h2>6. How long data is kept</h2>
 <ul>
 <li>Case data in your browser stays until you delete it in the app or clear this site's data in
-your browser settings.</li>
+your browser settings, with one exception: a working draft that was never filed in the register
+is removed automatically once it has gone untouched for 90 days.</li>
 <li>The firm's Record-Keeping and Retention Policy sets a minimum of five years for AML/CFT
 records, including risk assessments and screening evidence. <em>[PENDING: the firm to confirm
 that this period is applied to the copies in its Asana workspace.]</em></li>
@@ -116,19 +115,15 @@ that this period is applied to the copies in its Asana workspace.]</em></li>
 provider keeps its own logs.]</em></li>
 </ul>
 
-<h2>7. Cookies and analytics</h2>
+<h2>7. Cookies and tracking</h2>
 <p>The app uses your browser's local storage to work (drafts, the register, your language and the
 device lock). That storage is necessary for the tool and is not used to track you.</p>
-<p>This site can use Google Analytics 4 to understand usage. It only runs if the firm has
-configured it and you click Accept on the banner; declining or ignoring the banner means no
-analytics script loads. While analytics is not configured, no banner is shown and nothing is
-requested from Google. If accepted, Google Analytics sets first-party cookies to distinguish
-visits. See Google's own privacy policy for how it processes that data.</p>
-<p><button type="button" class="legal-btn" data-analytics-consent-reset>Change my analytics choice</button></p>
+<p>This site sets no cookies and runs no analytics. No consent banner is shown because there is
+nothing to consent to.</p>
 
 <h2>8. What this site does not do</h2>
-<p>This site does not sell data, does not run advertising, and (outside the optional analytics
-above) does not load any third-party tracking script. Its Content-Security-Policy blocks any
+<p>This site does not sell data, does not run advertising, and does not load any
+third-party script. Its Content-Security-Policy blocks any
 script or network connection this document does not name.</p>
 
 <h2>9. Artificial intelligence</h2>
@@ -137,8 +132,7 @@ decision support only, and the app requires MLRO review before they are relied o
 settings, whether anything sent to the Advisor may be used to train AI models.]</em></p>
 
 <h2>10. Your choices and rights</h2>
-<p>Case data can be exported or deleted from within the app itself. You can change your analytics
-choice with the button in section 7. To ask what data the firm holds about you, or to ask for it
+<p>Case data can be exported or deleted from within the app itself. To ask what data the firm holds about you, or to ask for it
 to be corrected or deleted, use the contact in section 13. <strong>For counsel:</strong> which
 rights apply under UAE law, and where the firm's AML/CFT record-keeping duties limit them.</p>
 

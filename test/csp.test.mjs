@@ -9,8 +9,7 @@
    before it can silently neuter the CSP.
 
    Usage: node test/csp.test.mjs */
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { readFileSync, existsSync } from 'node:fs';
 
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('FAIL  ' + name); } };
@@ -86,33 +85,14 @@ for (const f of ['OFL-manrope.txt', 'OFL-space-grotesk.txt', 'OFL-jetbrains-mono
     /SIL Open Font License, Version 1\.1/.test(readFileSync(new URL('../assets/fonts/' + f, import.meta.url), 'utf8')));
 }
 
-/* Analytics: with the placeholder measurement ID nothing may be shown or requested.
-   Run the real file against a recording DOM stub. */
-{
-  const src = readFileSync(new URL('../analytics.js', import.meta.url), 'utf8');
-  const run = (id, stored) => {
-    const made = [];
-    const node = tag => ({ tag, style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} });
-    const document = {
-      readyState: 'complete',
-      createElement: tag => { const n = node(tag); made.push(n); return n; },
-      createTextNode: () => ({}),
-      addEventListener() {}, getElementById: () => null,
-      head: { appendChild() {} }, body: { appendChild() {} },
-    };
-    const localStorage = { getItem: () => stored, setItem() {}, removeItem() {} };
-    const window = { dataLayer: [], location: { reload() {} } };
-    runInNewContext(src.replace("'G-XXXXXXXXXX'", JSON.stringify(id)), { document, localStorage, window });
-    return made.map(n => n.tag);
-  };
-  check('analytics.js still ships the placeholder measurement ID this guard is written for', src.includes("'G-XXXXXXXXXX'"));
-  check('analytics: placeholder ID shows no consent banner', run('G-XXXXXXXXXX', null).length === 0);
-  check('analytics: placeholder ID loads no script even with stored consent', !run('G-XXXXXXXXXX', 'granted').includes('script'));
-  check('analytics: a real ID asks first and loads nothing before Accept',
-    run('G-AB12CD34EF', null).includes('button') && !run('G-AB12CD34EF', null).includes('script'));
-  check('analytics: a real ID never loads after Decline', run('G-AB12CD34EF', 'denied').length === 0);
-  check('analytics: a real ID loads only on stored consent', run('G-AB12CD34EF', 'granted').includes('script'));
+/* No analytics: the consent-gated Google Analytics loader was removed on 2 Dec 2026
+   (its script was blocked by the site's own Trusted Types policy and its measurement
+   ID was a placeholder). Keep it from drifting back in piecemeal. */
+check('analytics.js is gone', !existsSync(new URL('../analytics.js', import.meta.url)));
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
+  check(`${file}: loads no analytics script`, !/analytics\.js|googletagmanager/.test(readFileSync(new URL('../' + file, import.meta.url), 'utf8')));
 }
+check('CSP names no Google analytics origin', !/googletagmanager|google-analytics|analytics\.google/.test(cspLine));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
 if (fail) process.exit(1);
