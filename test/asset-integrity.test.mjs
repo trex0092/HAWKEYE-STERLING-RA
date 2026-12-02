@@ -19,7 +19,7 @@ const localExists = (rel) => existsSync(resolve(ROOT, rel));
 const isLocal = (u) => u && !/^(https?:|data:|mailto:|tel:|#|\/\/)/i.test(u);
 const clean = (u) => u.split('#')[0].split('?')[0].replace(/^\.\//, '');
 
-const PAGES = ['index.html', 'console.html', 'advisor.html', 'conflict-context.html'];
+const PAGES = ['index.html', 'console.html', 'advisor.html', 'conflict-context.html', 'privacy-policy.html', 'terms.html'];
 
 /* 1. Every href/src in each page resolves to a shipped file. */
 for (const page of PAGES) {

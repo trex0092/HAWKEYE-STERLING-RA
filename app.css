@@ -605,3 +605,23 @@ button:focus-visible{outline:2px solid rgba(210,166,72,0.55);outline-offset:2px}
 .legal-nav a { color: #9BCAFF; text-decoration: underline; text-underline-offset: 0.2em; }
 .legal-nav a[aria-current="page"] { font-weight: 700; color: var(--text); }
 .legal-nav a:focus-visible { outline: 3px solid #F1C76B; outline-offset: 3px; }
+
+/* 404.html. Styled here, not in a <style> block: style-src 'self' discards inline CSS. */
+.notfound { display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+.notfound-wrap { position: relative; z-index: 1; max-width: 480px; font-size: 15px; }
+.notfound-wrap h1 { font-family: var(--display); font-size: 1.6rem; margin: 0 0 8px; }
+.notfound-wrap p { color: var(--text2); line-height: 1.5; margin: 0 0 20px; }
+.notfound-wrap a { color: #9BCAFF; font-weight: 600; text-decoration: underline; }
+.notfound-wrap a:focus-visible { outline: 3px solid #F1C76B; outline-offset: 3px; }
+.notfound-wrap .notfound-legal { font-size: 13px; margin: 0; }
+
+/* Printing the legal drafts (for counsel's review): dark ink on white, with a page
+   margin, since the report rule above sets @page margin to 0. */
+@media print {
+  .legal-nav, .skip-link, #hsra-legal-footer { display: none !important; }
+  .legal-page { max-width: none; padding: 18mm 16mm; color: #000; font-size: 11pt; }
+  .legal-page a { color: #000; }
+  .legal-page th, .legal-page td { border-color: #555; }
+  .legal-page h2, .legal-page tr { break-inside: avoid; }
+  .legal-page h2 { break-after: avoid; }
+}

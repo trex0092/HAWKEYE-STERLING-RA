@@ -67,7 +67,11 @@ not apply, leaves 23; the table below marks 12 of those as passing.
   from the data inventory; font licence texts added.
 - The follow-up change that adds this record: suite navigation and a skip link
   on the two legal pages, and the legal pages added to the axe, runtime-CSP,
-  keyboard and pa11y checks so a regression there fails CI.
+  keyboard and pa11y checks so a regression there fails CI. The same change
+  restyles `404.html` (its inline style block was discarded by the CSP), caches
+  the legal pages for offline use, adds a print layout for them, and adds a guard
+  in `test/csp.test.mjs` that fails when the server functions gain an outbound
+  host that the privacy page does not name.
 
 ## 3. Open items
 

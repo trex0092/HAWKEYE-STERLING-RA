@@ -9,7 +9,7 @@
    before it can silently neuter the CSP.
 
    Usage: node test/csp.test.mjs */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('FAIL  ' + name); } };
@@ -48,7 +48,7 @@ const INLINE_HANDLER = /\son[a-z]+\s*=\s*["']/i;
 const INLINE_STYLE = /\sstyle\s*=\s*["']/i;
 /* The two legal pages are held to the same rule: their inline style attributes
    were silently discarded by style-src 'self' in production until 2 Dec 2026. */
-for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html', '404.html']) {
   const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   check(`${file}: no inline event handlers`, !INLINE_HANDLER.test(html));
   check(`${file}: no inline style attributes`, !INLINE_STYLE.test(html));
@@ -93,6 +93,40 @@ for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-polic
   check(`${file}: loads no analytics script`, !/analytics\.js|googletagmanager/.test(readFileSync(new URL('../' + file, import.meta.url), 'utf8')));
 }
 check('CSP names no Google analytics origin', !/googletagmanager|google-analytics|analytics\.google/.test(cspLine));
+
+/* The privacy draft must name every provider the code can send data to. A new
+   outbound host in the site's server functions fails here until it is mapped to a
+   provider, and every mapped provider must appear in privacy-policy.html. */
+{
+  const PROVIDER_BY_HOST = {
+    'api.anthropic.com': 'Anthropic',
+    'app.asana.com': 'Asana',
+    'backend.composio.dev': 'Composio',
+    'api.openai.com': 'OpenAI',
+    'api.fraudlabspro.com': 'FraudLabs Pro',
+  };
+  const OWN_HOSTS = new Set(['hawkeye-sterling-ra.netlify.app']);
+  const privacy = readFileSync(new URL('../privacy-policy.html', import.meta.url), 'utf8');
+  const fnDir = new URL('../netlify/functions/', import.meta.url);
+  const fnHosts = new Set();
+  for (const name of readdirSync(fnDir)) {
+    if (!name.endsWith('.js')) continue;
+    for (const m of readFileSync(new URL(name, fnDir), 'utf8').matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) fnHosts.add(m[1].toLowerCase());
+  }
+  check('server functions reference at least one outbound host (scan is live)', fnHosts.size > 0);
+  for (const host of fnHosts) {
+    if (OWN_HOSTS.has(host)) continue;
+    check(`outbound host ${host} in netlify/functions is mapped to a named provider`, Object.hasOwn(PROVIDER_BY_HOST, host));
+  }
+  const engine = ['../ai.py', '../screen.py', '../scripts/openai-screening-enrichment.mjs']
+    .map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  for (const [host, provider] of Object.entries(PROVIDER_BY_HOST)) {
+    const used = fnHosts.has(host) || engine.includes(host);
+    check(`${provider} (${host}) is still used by the code this guard reads`, used);
+    check(`privacy-policy.html names ${provider}`, privacy.includes(provider));
+  }
+  check('privacy-policy.html names the hosting provider (Netlify)', privacy.includes('Netlify'));
+}
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
 if (fail) process.exit(1);

@@ -14,12 +14,17 @@
      • Netlify functions (/.netlify/) → always network, never cached.
    Bump CACHE to invalidate the old shell on the next visit. */
 
-const CACHE = 'hsra-shell-v6';
+const CACHE = 'hsra-shell-v7';
 const SHELL = [
   './',
   './index.html',
   './console.html',
   './advisor.html',
+  // Legal pages: offline, a navigation to a page missing from the cache falls back
+  // to index.html, so the Privacy and Terms footer links would open the wrong page.
+  './privacy-policy.html',
+  './terms.html',
+  './legal-footer.js',
   './manifest.webmanifest',
   './sw-register.js',
   './i18n.js',
