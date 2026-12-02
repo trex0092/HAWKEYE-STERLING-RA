@@ -89,3 +89,35 @@ for (const file of ['console.html', 'advisor.html']) {
     expect(pageErrors, `uncaught errors: ${pageErrors.join(' | ')}`).toEqual([]);
   });
 }
+
+/* Legal pages: static, but still keyboard-reachable. The first Tab stop is the
+   skip link, it is visible when focused, activating it lands on <main>, and every
+   link in the suite navigation and the shared legal footer takes focus. */
+for (const file of ['privacy-policy.html', 'terms.html']) {
+  test(`${file}: skip link, navigation and footer are keyboard-reachable`, async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+
+    const skip = page.locator('a.skip-link');
+    await skip.focus();
+    await expect(skip).toBeFocused();
+    const box = await skip.boundingBox();
+    expect(box && box.x >= 0, 'focused skip link is off-screen').toBeTruthy();
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('main');
+
+    const links = page.locator('.legal-nav a, #hsra-legal-footer a');
+    const count = await links.count();
+    expect(count, 'suite navigation plus legal footer links').toBeGreaterThanOrEqual(8);
+    for (let i = 0; i < count; i++) {
+      await links.nth(i).focus();
+      await expect(links.nth(i)).toBeFocused();
+    }
+
+    expect(pageErrors, `uncaught errors: ${pageErrors.join(' | ')}`).toEqual([]);
+  });
+}

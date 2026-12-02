@@ -599,3 +599,9 @@ button:focus-visible{outline:2px solid rgba(210,166,72,0.55);outline-offset:2px}
 .legal-page table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 14px; }
 .legal-page th, .legal-page td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--border2); }
 .legal-page .legal-scroll { overflow-x: auto; }
+.legal-nav { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 20px 24px 14px; border-bottom: 1px solid var(--border2); }
+.legal-nav .legal-brand { font-family: var(--display); font-weight: 700; letter-spacing: 0.12em; margin-bottom: 8px; }
+.legal-nav nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.legal-nav a { color: #9BCAFF; text-decoration: underline; text-underline-offset: 0.2em; }
+.legal-nav a[aria-current="page"] { font-weight: 700; color: var(--text); }
+.legal-nav a:focus-visible { outline: 3px solid #F1C76B; outline-offset: 3px; }
