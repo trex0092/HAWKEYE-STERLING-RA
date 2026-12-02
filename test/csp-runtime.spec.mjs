@@ -49,7 +49,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => { await new Promise((r) => server.close(r)); });
 
-for (const file of ['index.html', 'console.html', 'advisor.html']) {
+/* The legal pages are included since 2 Dec 2026: their inline styles were being
+   discarded by this very policy without any test noticing. */
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
   test(`runtime CSP: ${file} raises no violations`, async ({ page }) => {
     const consoleCsp = [];
     await page.addInitScript(() => {

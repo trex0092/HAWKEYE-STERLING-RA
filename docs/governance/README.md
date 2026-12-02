@@ -51,6 +51,7 @@ flow to the [CAPA log](../aims/corrective-actions.md) and the
 | [sanctions-screening-gap-checklist-2026.md](sanctions-screening-gap-checklist-2026.md) | 36-item sanctions-screening gap self-assessment (lists, matching, TFS reporting, testing, evidence) — gaps closed in-change: TFS name-match procedure, internal watchlist, training cadence | UAE TFS practitioner checklist; Cabinet Decision 74/2020 |
 | [ai-governance-gap-analysis-2026.md](ai-governance-gap-analysis-2026.md) | Tile-by-tile gap analysis vs the AI Governance & Security periodic table | Practitioner framework |
 | [enterprise-readiness-review-2026.md](enterprise-readiness-review-2026.md) | Maturity scoring + recommendations | — |
+| [legal-trust-review-2026.md](legal-trust-review-2026.md) | Engineering review of the web app against a 35-point legal, privacy and trust checklist (2 Dec 2026): result per point, evidence, and the open PENDING and for-counsel items. Not legal advice and not a sign-off | — |
 | [pbg-lifecycle-map-2026.md](pbg-lifecycle-map-2026.md) | 11-stage lifecycle map (design → retire), owners + evidence | ISO 42001 A.6 |
 | [operational-ai-governance-lifecycle.md](operational-ai-governance-lifecycle.md) | Seven-stage operating loop + the three executive questions, mapped to evidence | Practitioner framework |
 

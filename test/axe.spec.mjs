@@ -12,7 +12,7 @@ import { resolve } from 'node:path';
    avoid engine-opinion churn gating merges. */
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 
-for (const file of ['index.html', 'console.html', 'advisor.html']) {
+for (const file of ['index.html', 'console.html', 'advisor.html', 'privacy-policy.html', 'terms.html']) {
   test(`axe: ${file} has no serious/critical accessibility violations`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: 'load' });

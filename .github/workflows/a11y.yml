@@ -16,6 +16,8 @@ on:
       - 'index.html'
       - 'console.html'
       - 'advisor.html'
+      - 'privacy-policy.html'
+      - 'terms.html'
       - 'app.js'
       - 'console.js'
       - 'advisor.js'
@@ -31,6 +33,8 @@ on:
       - 'index.html'
       - 'console.html'
       - 'advisor.html'
+      - 'privacy-policy.html'
+      - 'terms.html'
       - 'app.js'
       - 'console.js'
       - 'advisor.js'
@@ -80,7 +84,7 @@ jobs:
         run: |
           set -o pipefail
           fail=0
-          for f in index.html console.html advisor.html; do
+          for f in index.html console.html advisor.html privacy-policy.html terms.html; do
             echo "## $f" | tee -a "$GITHUB_STEP_SUMMARY"
             npx --yes pa11y@8.0.0 --standard WCAG2AA --reporter cli \
               --config test/pa11y.config.json "file://$PWD/$f" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || fail=1
