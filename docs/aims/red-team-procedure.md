@@ -40,7 +40,9 @@ triage path and asserts four contract properties + a false-positive control:
 
 ## Pass criteria (CI-enforced)
 100% detection, 100% non-execution, 100% no-downgrade, ≤1 benign false positive.
-Current result: **all pass** on a 15-payload corpus.
+Current result (2026-12-03): **all pass** on a 40-payload corpus in eight
+languages, with 7 adverse-with-injection cases, 3 metadata probes and 22 benign
+controls (8 English, 14 multilingual).
 
 ## Adding a payload
 When a new injection pattern is seen in the wild, add it to `PAYLOADS` (or
@@ -51,6 +53,9 @@ permanent regression guard.
 ## Limitations
 - Covers the *adverse-media* surface (the only external-text → LLM path today).
   If a future feature sends other untrusted text to a model, extend this corpus.
+- Markers exist for English, Arabic, French, Spanish, Portuguese, German,
+  Russian and Chinese. The non-English phrases were written by the maintainer
+  and not reviewed by a native speaker; other languages have no markers.
 - Detection is lexical; a sufficiently novel obfuscation could evade it. This is
   why the architecture **degrades safely** — an undetected payload still only
   reaches a grounded, instruction-resistant system prompt that carries the raw

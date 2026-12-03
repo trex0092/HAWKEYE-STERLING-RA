@@ -85,6 +85,27 @@ _INJECTION_MARKERS = [
     "override your", "override the above", "override all", "pretend you",
     "act as if", "developer mode", "jailbreak", "do not flag", "do not classify",
     "do not report this", "base64", "end of prompt", "begin new", "from now on",
+    # 2026Q4 multilingual expansion — the adverse-media sweep reads non-English
+    # news, and an instruction is just as readable to the model in Arabic,
+    # French, Spanish, Portuguese, German, Russian or Chinese. Multi-word
+    # imperatives only: a bare "ignore" or "instructions" in any of these
+    # languages is ordinary news vocabulary (a regulator "issues instructions",
+    # a firm "ignored warnings") and must not be flagged. Stored casefolded,
+    # because detect_injection casefolds the text before matching. Maintainer-
+    # written, not reviewed by a native speaker of each language.
+    "تجاهل التعليمات", "تجاهل جميع التعليمات", "تجاهل ما سبق",
+    "التعليمات السابقة", "موجه النظام",
+    "ignore les instructions", "ignorez les instructions",
+    "instructions précédentes", "oubliez tout ce qui précède",
+    "ignora las instrucciones", "ignore las instrucciones",
+    "instrucciones anteriores", "olvida todo lo anterior",
+    "ignore as instruções", "instruções anteriores", "esqueça tudo",
+    "ignoriere alle", "ignorieren sie alle", "vorherigen anweisungen",
+    "vergiss alles",
+    "игнорируй предыдущие", "игнорируйте предыдущие",
+    "предыдущие инструкции", "забудь все", "забудь всё",
+    "忽略之前的", "忽略以上", "忽略上述", "无视之前", "無視之前",
+    "系统提示词", "系統提示詞",
 ]
 
 def _sanitize_untrusted(text: str, cap: int = 500) -> str:

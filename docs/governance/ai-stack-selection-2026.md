@@ -29,11 +29,15 @@ The machine-readable decision record is `data/ai-framework-selection.json`; its 
 
 | Security reference | Plausible failure | Implemented regression evidence | Residual gap |
 |---|---|---|---|
-| OWASP LLM01, MITRE ATLAS | Public news headline/source/date carries Unicode-obfuscated instructions | `ai.py`; `test/redteam_injection.py` | Continuous multilingual/adaptive red-team expansion required |
+| OWASP LLM01, MITRE ATLAS | Public news headline/source/date carries Unicode-obfuscated instructions | `ai.py`; `test/redteam_injection.py` | Paraphrased, multimodal and adaptive variants still need scheduled red teaming (multilingual markers added 2026-12-03, see below) |
 | OWASP LLM02 | Model request accidentally leaks sensitive identifiers | `ai.py`; `test/engine_test.py` | Legal vendor processing and cross-border approvals remain independent |
 | OWASP LLM06 | Model selects an unapproved tool or bypasses MLRO review | `agent_orchestrator.py`; `test/mcp_tools_test.py` | Model-action adapters must remain disabled absent authenticated human approval |
 | OWASP LLM10 | Model/token or network retry exhausts cost or time | `scripts/api-spend-guard.mjs`; `test/api-integration-contracts.test.mjs` | Live spend, rate-limits and continuity need operational observations |
 | MITRE ATLAS | Poisoned source or source outage creates a false clear | `scripts/adverse-media.mjs`; `test/adverse-media.test.mjs`; `scripts/screening-assurance.mjs` | **Open:** last live run retained one uncovered subject; fail-closed status must stay red |
+| OWASP LLM03 (added 2026-12-03) | A compromised Python or CI dependency | `ci/requirements.txt` (hash-locked); `test/workflow-hardening.test.mjs` | The vendor model's provenance rests on vendor assurance, not on a repository test |
+| OWASP LLM04 (added 2026-12-03) | Model instructions are changed without review | `data/prompt-assets.json`; `test/prompt-register.test.mjs` | A hash match proves the text is the registered text, not that the MLRO approved it; nothing is trained here, so training-data poisoning has no target |
+| OWASP LLM05 (added 2026-12-03) | Model output is executed or injected into the page | `.semgrep/hawkeye.yml`; `test/csp.test.mjs` | Semgrep runs as a blocking workflow, not as a unit test |
+| MITRE ATLAS AML.T0051.001 / AML.T0068 (added 2026-12-03) | The override is written in Arabic, French, Spanish, Portuguese, German, Russian or Chinese | `ai.py`; `test/redteam_injection.py` | Phrases not reviewed by a native speaker; Turkish, Persian, Hindi and Urdu not covered |
 | MITRE ATT&CK | Automation credential compromise / CI tampering | `.github/workflows/gitleaks.yml`; `test/workflow-hardening.test.mjs` | Independent alert inventory and real incident drill evidence required |
 
 **Important evidence distinction:** A test that validates a source parser or rejects prompt injection does not mean a news provider is reachable. The 2026-10-13 completed daily screen covered 990/991 subjects through at least one adverse-media backbone; sanctions and PEP were operational. It still correctly failed Screening Assurance because **one subject had no verifiable adverse-media source response**.

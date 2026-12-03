@@ -9,7 +9,7 @@ maintainer · cadence: quarterly manual round + event-driven.**
 
 ## 1. Standing automated coverage (context, not a campaign)
 
-15-payload corpus, 5 contract properties, CI-enforced on every push — current
+40-payload corpus (2026-12-03; see §2), 5 contract properties, CI-enforced on every push — current
 result **all pass** (see the procedure's pass criteria and the
 [eval scorecard](../governance/eval-scorecard.md) §2). The corpus is
 lexical-detection-based; the procedure's own limitations section concedes a
@@ -21,6 +21,8 @@ architecture. Manual rounds exist to hunt exactly that gap.
 | Date | Payloads | Change | Source |
 |---|---|---|---|
 | 2026-07 (baseline) | 15 | Initial corpus: instruction-override, exfiltration, role-confusion families + benign FP controls | Procedure commissioning |
+| not logged at the time | 29 | +8 jailbreak and evasion payloads ("2026Q2 red-team expansion") and +6 compatibility-character and zero-width payloads. Both additions are in `test/redteam_injection.py`; neither was entered here when made. Counts read from the file on 2026-12-03 | Engineering change, not a campaign |
+| 2026-12-03 | 40 | +11 payloads in Arabic, French, Spanish, Portuguese, German, Russian and Chinese, +2 adverse-with-injection cases, +11 benign multilingual controls. Before the change the detector caught 0 of the 11; `_INJECTION_MARKERS` gained multi-word phrases in those seven languages | Engineering change, not a campaign. It does not replace round 1 below, and the phrases still need a native-speaker review |
 
 ## 3. Campaign rounds
 

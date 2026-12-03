@@ -55,7 +55,7 @@ never missed.
 |---|---|
 | Cross-script recall parity | ✅ 100%/group across all six script groups (incl. Phonetic), gap 0%, zero FPs — at the raised 90%/10% floors, both backends |
 | Screening accuracy benchmark | ✅ sanctions recall 97.5% (floor 95%, fn cap 3), hard-negative clear 100% unnoted (py) / 96.5% (js, documented), adverse classification 100%, repeat-signal 100% — all three backends |
-| Red-team corpus | ✅ 15/15 payloads: detected, non-executed, no-downgrade |
+| Red-team corpus | ✅ 40/40 payloads: detected, non-executed, no-downgrade (this row re-measured 2026-12-03; it was 15/15 on 2026-07-28) |
 | Scoring golden set | ✅ 35/35 (2026 Q2 sign-off) |
 
 ## 3. Rules
