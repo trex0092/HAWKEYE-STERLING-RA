@@ -79,11 +79,13 @@
       "checkedAt": "2026-12-03",
       "changedAt": "2026-12-01",
       "contentAsOf": "2026-12-03",
-      "status": 200,
+      "status": "error",
       "prevHash": "419f548eeb4bca0aca9e7126b410ae1696a00342342de0ef780ac31dd708a84d",
       "fp": 2,
       "count": 23381,
-      "errStreak": 0
+      "errStreak": 1,
+      "error": "This operation was aborted",
+      "errorStreak": 1
     }
   }
 }

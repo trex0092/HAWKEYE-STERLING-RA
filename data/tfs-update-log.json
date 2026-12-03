@@ -3747,10 +3747,16 @@
       "detectedAt": "2026-12-03T04:49:34.312Z",
       "prevCount": 19630,
       "newCount": 19631,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47038081432,
+        "startedAt": "2026-12-03T04:49:38Z"
+      },
+      "status": "complete",
       "chainPrev": "bcf56e27d618cb2e89239f5ec0e9c46350294d6a6a36b34bc12d383a74560a69",
-      "chainHash": "40556f75d9205480f4620fc287375d3f80ed6da4e1ba8572e8483a9be189b349"
+      "chainHash": "40556f75d9205480f4620fc287375d3f80ed6da4e1ba8572e8483a9be189b349",
+      "latencyHours": 0,
+      "resolutionHash": "f3776c696e88e27c27921063704df8bf61cb2d728a4b6e845eff5b3d685cc356"
     },
     {
       "id": "ofac-sdn-alt",
@@ -3760,10 +3766,16 @@
       "detectedAt": "2026-12-03T04:49:34.312Z",
       "prevCount": 20258,
       "newCount": 20259,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47038081432,
+        "startedAt": "2026-12-03T04:49:38Z"
+      },
+      "status": "complete",
       "chainPrev": "40556f75d9205480f4620fc287375d3f80ed6da4e1ba8572e8483a9be189b349",
-      "chainHash": "25675d1772d85f729320e1d02935c6002510b66ea53422c11a4fc0456b2c5173"
+      "chainHash": "25675d1772d85f729320e1d02935c6002510b66ea53422c11a4fc0456b2c5173",
+      "latencyHours": 0,
+      "resolutionHash": "e6565b3d1ae4578c14cadcc2700ab40b9c5cf8f9f0a63574dc88cc52183c8e2c"
     },
     {
       "id": "ofac-consolidated",
@@ -3773,10 +3785,16 @@
       "detectedAt": "2026-12-03T04:49:34.312Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47038081432,
+        "startedAt": "2026-12-03T04:49:38Z"
+      },
+      "status": "complete",
       "chainPrev": "25675d1772d85f729320e1d02935c6002510b66ea53422c11a4fc0456b2c5173",
-      "chainHash": "34bd2aa1360115f39958fae34204e80d8eb5d8d96f11d35528af2bd45d13fd15"
+      "chainHash": "34bd2aa1360115f39958fae34204e80d8eb5d8d96f11d35528af2bd45d13fd15",
+      "latencyHours": 0,
+      "resolutionHash": "07469fd1757e518428d5cae89657d46418b754026712f5a6a350a280991f48b1"
     }
   ]
 }
