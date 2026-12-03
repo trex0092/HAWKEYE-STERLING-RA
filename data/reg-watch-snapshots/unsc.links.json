@@ -60,12 +60,20 @@
   "h": "https://www.un.org/securitycouncil/en/subsidiary/msc"
  },
  {
-  "t": "Programme of Work",
+  "t": "Provisional Programme of Work",
+  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/monthly_pow2026-12.pdf"
+ },
+ {
+  "t": "Interactive Calendar",
   "h": "https://www.un.org/securitycouncil/en/content/programme-work"
  },
  {
-  "t": "Current Month",
-  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/monthly_pow2026-12.pdf"
+  "t": "Monthly Forecast",
+  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/monthly_forecast.pdf"
+ },
+ {
+  "t": "Subsidiary Bodies Tentative and Provisional Programme",
+  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/powcttee_e.pdf"
  },
  {
   "t": "Previous Monthly Programmes",
@@ -74,18 +82,6 @@
  {
   "t": "Previous Monthly Forecasts",
   "h": "https://www.un.org/securitycouncil/en/content/previous-monthly-forecasts"
- },
- {
-  "t": "Current Monthly Forecast",
-  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/monthly_forecast.pdf"
- },
- {
-  "t": "Subsidiary Bodies Tentative and Provisional Programme",
-  "h": "https://main.un.org/securitycouncil/sites/default/files/2026/powcttee_e.pdf"
- },
- {
-  "t": "Subsidiary Bodies Tentative and Provisional Programme",
-  "h": "https://www.un.org/securitycouncil/sites/default/files/2026/powcttee_e.pdf"
  },
  {
   "t": "SC Reporting and Mandate Cycles",
@@ -332,10 +328,6 @@
   "h": "https://www.un.org/en/sc/1540/"
  },
  {
-  "t": "Non-Proliferation Committee (1540 Committee)",
-  "h": "https://www.un.org/zh/sc/1540/"
- },
- {
   "t": "Working Group on Peacekeeping Operations",
   "h": "https://www.un.org/securitycouncil/en/subsidiary/wgpko"
  },
@@ -354,14 +346,6 @@
  {
   "t": "Research Tools",
   "h": "https://www.un.org/securitycouncil/en/content/research-tools"
- },
- {
-  "t": "Monthly Newsletter",
-  "h": "https://www.un.org/securitycouncil/en/content/monthly-newsletter"
- },
- {
-  "t": "Annual Highlights",
-  "h": "https://www.un.org/securitycouncil/en/content/annual-highlights"
  },
  {
   "t": "Research and Analysis",
@@ -406,6 +390,18 @@
  {
   "t": "Subsidiary Organs Chairs and Vice-Chairs Dashboard",
   "h": "https://www.un.org/securitycouncil/en/content/repertoire/research-tools/chairs"
+ },
+ {
+  "t": "Annual Highlights",
+  "h": "https://www.un.org/securitycouncil/en/content/annual-highlights"
+ },
+ {
+  "t": "Monthly Highlights",
+  "h": "https://main.un.org/securitycouncil/en/content/monthly-highlights"
+ },
+ {
+  "t": "Monthly Newsletter",
+  "h": "https://www.un.org/securitycouncil/en/content/monthly-newsletter"
  },
  {
   "t": "About the Repertoire",

@@ -128,12 +128,16 @@
   "h": "https://ofac.treasury.gov/contact-ofac"
  },
  {
-  "t": "Iran-related Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261123"
+  "t": "Iran-related Designation",
+  "h": "https://ofac.treasury.gov/recent-actions/20261202"
  },
  {
   "t": "Sanctions List Updates",
   "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
+ },
+ {
+  "t": "Iran-related Designations",
+  "h": "https://ofac.treasury.gov/recent-actions/20261123"
  },
  {
   "t": "Iran Designations; Issuance of Cuba Frequently Asked Questions",
@@ -168,16 +172,8 @@
   "h": "https://ofac.treasury.gov/recent-actions/20261104"
  },
  {
-  "t": "Issuance of Amended Iran-related General License",
-  "h": "https://ofac.treasury.gov/recent-actions/20261029"
- },
- {
-  "t": "General Licenses",
-  "h": "https://ofac.treasury.gov/recent-actions/general-licenses"
- },
- {
   "t": "Current page 1",
-  "h": "https://ofac.treasury.gov/recent-actions?page=0"
+  "h": "https://ofac.treasury.gov/recent-actions?_=1796282961428&page=0"
  },
  {
   "t": "All Recent Actions",
@@ -186,6 +182,10 @@
  {
   "t": "Enforcement Actions",
   "h": "https://ofac.treasury.gov/recent-actions/enforcement-actions"
+ },
+ {
+  "t": "General Licenses",
+  "h": "https://ofac.treasury.gov/recent-actions/general-licenses"
  },
  {
   "t": "Miscellaneous",
