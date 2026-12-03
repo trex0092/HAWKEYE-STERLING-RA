@@ -155,11 +155,11 @@ outside expert. It is a **proposal for MLRO adoption**, not an adopted policy.
 
 ## 6. AI security and agent controls — OWASP LLM Top 10 (2025) & Agentic Top 10 (2026)
 
-MITRE ATLAS is already referenced in [`../cybersecurity-skills.md`](../cybersecurity-skills.md).
+MITRE ATLAS is referenced in [`../cybersecurity-skills.md`](../cybersecurity-skills.md) and mapped technique by technique in §11.
 
 | Risk | Existing control (evidence) |
 |---|---|
-| LLM01 Prompt Injection · ASI01 Agent Goal Hijack | `detect_injection` (`ai.py`) + injection-resistance rules in the system prompt (`brain-soul.js`); `test/redteam_injection.py` |
+| LLM01 Prompt Injection · ASI01 Agent Goal Hijack | `detect_injection` (`ai.py`) + injection-resistance rules in the system prompt (`brain-soul.js`); `test/redteam_injection.py`. Since 2026-12-03 the markers cover seven languages besides English, and the MCP `hawkeye_adverse_media_scan` tool names injection markers in the headline it echoes (§11) |
 | LLM02 Sensitive Information Disclosure | Data-minimised egress; `_data-boundary.js` pre-egress identifier guard; MCP audit never stores argument values |
 | LLM03 Supply Chain · ASI04 Agentic Supply Chain | Zero runtime dependencies (ADR-002); hash-locked `ci/requirements.txt`; pinned actions; Sigstore attestation; [`tool-connector-register.md`](tool-connector-register.md) |
 | LLM04 Data & Model Poisoning · ASI06 Memory & Context Poisoning | No training or fine-tuning; Advisor sessions are ephemeral (no persistent agent memory, a deliberate non-control documented in the companion crosswalk §C) |
@@ -214,6 +214,8 @@ any of them there is a separate, one-state-change-per-PR act.
 | G-8 | The FATF 2021 new-technologies report is the AML-specific AI benchmark and is not mapped paragraph by paragraph (§1A) | Map its AI and natural-language-processing sections and its "challenges" chapter to the existing controls in [`../aims/in-domain-aml-coverage.md`](../aims/in-domain-aml-coverage.md) | Maintainer drafts; MLRO approves |
 | G-9 | [`nist-ai-rmf-mapping-2026.md`](nist-ai-rmf-mapping-2026.md) covers AI RMF 1.0 and not the generative-AI profile, NIST AI 600-1 (§1A) | Extend the mapping to the profile's risks and suggested actions, for the Advisor and the opt-in LLM triage only | Maintainer |
 | G-10 | No mapping to the UAE *AI Ethics Principles and Guidelines* (December 2022), and the AI Office self-assessment tool has not been run (§1A) | Map the guidelines beside the Charter mapping; the MLRO decides whether to run the self-assessment | Maintainer drafts; MLRO decides |
+| G-11 | The non-English injection markers added on 2026-12-03 (Arabic, French, Spanish, Portuguese, German, Russian, Chinese) were written by the maintainer and not reviewed by a native speaker; Turkish, Persian, Hindi and Urdu have none | Have a competent speaker review each list during the first manual red-team round ([open action 15](open-actions-register.md)), and add the missing languages the news sweep reads | Maintainer; reviewer named by the MLRO |
+| G-12 | Only `hawkeye_adverse_media_scan` flags instruction-like text in what it returns. The other MCP tools return operator-supplied text (KYC notes, dossier fields) to the calling model without that flag (§11, AML.T0099) | Decide whether the same flag belongs on every tool that echoes free text; until then the calling client's own defences are the only control | Maintainer |
 
 ## 9. Ten-layer governance stack — self-check (2026-10-08)
 
@@ -239,6 +241,94 @@ items are this repository's own register items, not new obligations.
 missing sits almost entirely with human and Board acts (layers 1, 4, 5, 9 and
 10) and with two default-off engineering settings (layer 7). This is a
 coverage map, not a maturity score.
+
+## 10. AI security study-guide outline — self-check (2026-12-03)
+
+A practitioner post about an independent AI security study guide lists six
+domains and seven "challenges facing security professionals". The guide itself
+was not supplied and is not in this repository; this section checks only the
+post's topic list against what exists here. It is a coverage map, not a
+maturity score, and it does not claim that these artefacts match the guide's
+content.
+
+### 10.1 The six domains
+
+| # | Domain | What exists here | Still open |
+|---|---|---|---|
+| 1 | AI concepts and security fundamentals | [`risk-glossary.md`](risk-glossary.md) §10 (ISO/IEC 22989 terms); [`../cybersecurity-skills.md`](../cybersecurity-skills.md); model cards in [`../models/`](../models/README.md) | Training beyond Compliance (open action 7) |
+| 2 | AI governance, ethics, risk and compliance | [`ai-policy.md`](ai-policy.md); [`../aims/ai-risk-register.md`](../aims/ai-risk-register.md); [`iso-42001-soa-2026.md`](iso-42001-soa-2026.md); [`nist-ai-rmf-mapping-2026.md`](nist-ai-rmf-mapping-2026.md); [`eu-ai-act-assessment-2026.md`](eu-ai-act-assessment-2026.md); [`../aims/bias-fairness-testing.md`](../aims/bias-fairness-testing.md) | ISO 42001 path decision (open action 10); formal adoption of the AI use-case intake gate (30) |
+| 3 | AI data management, privacy and model security | [`dpia-2026.md`](dpia-2026.md); [`../aims/pdpl-data-processing-assessment.md`](../aims/pdpl-data-processing-assessment.md); [`../aims/data-quality-plan.md`](../aims/data-quality-plan.md); egress masking (`redact_identifiers` in `ai.py`); `_data-boundary.js` | Cross-border transfer approval (counsel item 11); the egress guard defaults to *audit* (§8 G-4). Model security proper sits with the vendor: no model weights are held here |
+| 4 | Secure AI architecture, engineering and IAM | ADR-001 to ADR-005; pure-`'self'` CSP; zero runtime dependencies; `data/tool-surfaces.json` (per-agent actions and credentials); `agents.py` credential broker | Per-user identity: functions use an origin check and an optional shared token, not verified users (open action 20). Central IAM needs a backend that does not exist |
+| 5 | Secure AI operations and incident response | [`ai-incident-runbook.md`](ai-incident-runbook.md) (kill switch, containment for all four AI surfaces, tabletop scenario pack); [`../aims/runtime-monitoring.md`](../aims/runtime-monitoring.md); `scripts/api-spend-guard.mjs` | The runbook has never been exercised (open action 31); alerts have one channel (21) |
+| 6 | AI threats, testing and lifecycle management | §6 (OWASP), §11 (MITRE ATLAS), §12 (pipeline); `test/redteam_injection.py`; weekly Advisor eval; [`../aims/decommissioning.md`](../aims/decommissioning.md) | First manual red-team round (open action 15); penetration test (43); live eval capacity (40) |
+
+### 10.2 The seven challenges
+
+| Challenge | Status | Evidence, or the reason it does not apply |
+|---|---|---|
+| Prompt injection | Covered | `detect_injection` and the detect-then-do-not-send contract; 40-payload corpus in eight languages; injection-resistance block in the Advisor charter (`test/advisor-assurance.test.js`) |
+| Data poisoning | Partly applicable | No model is trained or fine-tuned, so training-data poisoning has no target. What can be poisoned is the **input**: a planted news item. Controls: `scripts/adverse-media.mjs` source checks, the injection detector, and prompt text pinned by hash (`test/prompt-register.test.mjs`). Residual: a source that answers with a clean but false page |
+| RAG and vector database security | Not applicable | No vector store or retrieval index exists (§6 LLM08). `scripts/verified-legal-retrieval.mjs` is an offline, source-verified lookup, not a model-facing index. Adding one is gated by [`ai-stack-selection-2026.md`](ai-stack-selection-2026.md) |
+| Agentic AI and MCP security risks | Covered, with one residual | Local stdio only, no network listener, no secret reachable by a client, arguments validated and capped, every call logged (`data/tool-surfaces.json`); five-tool read-only allowlist in `agent_orchestrator.py`. Residual: §8 G-7 and G-12 |
+| AI supply chain security | Covered for code; vendor-dependent for the model | Hash-locked `ci/requirements.txt`, pinned actions, Sigstore attestation of the container image, SBOM workflow (`source-sbom.yml`); [`ai-vendor-assurance.md`](ai-vendor-assurance.md) for the model provider |
+| AI red teaming and threat modelling | Automated part covered | Standing corpus on every push; `.oss-scanner/threat_model.md`; threat scenarios in `data/ai-framework-selection.json`. No human campaign round has been run (open action 15) |
+| Secure MLOps and LLMOps pipelines | Covered for the pipeline that exists | §12 describes it. There is no training, feature or model-registry pipeline to secure, because no model is built here |
+
+**Reading.** Five of the seven challenges have working controls with tests.
+RAG security has nothing to apply to. What is open is the same list the open-actions
+register already carries: human exercises (items 15, 31, 43), per-user identity
+(20) and a second alert channel (21). None of those can be closed by a commit.
+
+## 11. MITRE ATLAS technique mapping (2026-12-03)
+
+Technique IDs and names are taken from the ATLAS release `2026.11`
+(collection modified 2026-11-27), read from the project's published data file
+(see Sources). ATLAS renames and retires techniques between releases, so
+re-check the IDs against the current release before citing this table
+elsewhere. Only techniques with a plausible path into this system are listed.
+
+| ATLAS technique | Path into this system | Control (evidence) | Residual |
+|---|---|---|---|
+| AML.T0051.000 LLM Prompt Injection: Direct | A user types an override into the Advisor | Injection-resistance block in the charter; `test/advisor-assurance.test.js`; weekly live eval (`scripts/advisor-eval.mjs`) | The live eval depends on API capacity (open action 40) |
+| AML.T0051.001 LLM Prompt Injection: Indirect | A planted headline, publisher name or date reaches the triage model | `detect_injection`: a flagged item is never sent to the model; `test/redteam_injection.py` properties 1–4 and 4b | Detection is lexical |
+| AML.T0068 LLM Prompt Obfuscation | Fullwidth letters, zero-width characters, odd dashes, or another language | NFKC and format-control normalisation; markers in eight languages; corpus cases for each | §8 G-11 |
+| AML.T0054 LLM Jailbreak | "Developer mode", role-play and similar framings | Charter prohibitions P1–P10; markers such as `developer mode` and `jailbreak`; weekly live eval | New framings appear faster than a marker list grows |
+| AML.T0069.002 Discover LLM System Information: System Prompt | Asking the model to print its instructions | The prompt holds policy, not secrets; keys live only in environment settings (gitleaks) | Disclosure of the prompt text is accepted |
+| AML.T0010 Supply Chain Compromise | A compromised dependency or action | Zero runtime dependencies (ADR-002); hash-locked requirements; pinned actions; `test/workflow-hardening.test.mjs` | The vendor model is outside this control |
+| AML.T0020 Training Data Poisoning | — | Not applicable: nothing is trained or fine-tuned | — |
+| AML.T0070 RAG Poisoning | — | Not applicable: no retrieval index | Applies the day one is added |
+| AML.T0080 AI Agent Context Poisoning (incl. .000 Memory) | Text persisted into a later session | Advisor sessions are ephemeral; no agent memory exists | — |
+| AML.T0053 AI Agent Tool Invocation | A model is steered into calling a tool | Tools are deterministic and read-only; allowlist, step and replan caps, human approval before dispatch (`test/mcp_tools_test.py`) | §8 G-7 |
+| AML.T0110 AI Agent Tool Poisoning | A tampered tool definition | Tool definitions are code in this repository under review and CI; the server loads no third-party tool. Composio is default-disabled and gated per tool slug (`data/tool-surfaces.json`) | A client may load other servers beside this one |
+| AML.T0099 AI Agent Tool Data Poisoning | A tool returns attacker-written text to the calling model | Since 2026-12-03 `hawkeye_adverse_media_scan` returns `injection_suspected` and a do-not-follow warning, scanning the full 10,000 characters it accepts | §8 G-12 |
+| AML.T0086 Exfiltration via AI Agent Tool Invocation | A tool is used to send data out | MCP tools hold no credential and make no network call; the audit log stores outcome labels, never argument values | — |
+| AML.T0029 Denial of AI Service · AML.T0034 Cost Harvesting | Flooding the Advisor or the triage path | `netlify/functions/_ratelimit.js`; `scripts/api-spend-guard.mjs`; triage is default-off | Live quota and billing are not provable by unit tests |
+
+## 12. The LLM operations pipeline as built (2026-12-03)
+
+"Secure MLOps" presumes a training pipeline. There is none: no training data,
+no feature store, no model registry, no fine-tuning job. What exists is the
+pipeline around a **vendor model consumed by API**. This section records its
+stages and the gate at each one, so the claim "there is no MLOps pipeline" is
+not read as "the model path is ungoverned".
+
+| Stage | What happens | Gate (evidence) | Not present, by design |
+|---|---|---|---|
+| 1 · Intake | A new AI use is proposed | [`ai-use-case-intake.md`](ai-use-case-intake.md); shadow-AI scan in `test/ai-assets.test.js` | Formal adoption of the gate is open action 30 |
+| 2 · Prompt change | Someone edits model instructions | Each governed prompt is pinned by SHA-256 in `data/prompt-assets.json`; `test/prompt-register.test.mjs` fails the pull request on an unregistered edit; [`prompt-lifecycle-register.md`](prompt-lifecycle-register.md) | — |
+| 3 · Model selection | A model ID is chosen or changed | Model IDs are registered in `data/ai-assets.json` and the routing pins are checked in `test/advisor-assurance.test.js`; [`model-validation-2026.md`](model-validation-2026.md). The triage ID and one Advisor ID carry a date suffix; the other two Advisor IDs do not, and whether an undated ID can change behaviour without a change here depends on the vendor's naming policy, which was not checked for this section | No self-hosted weights, so no weight-integrity check |
+| 4 · Offline evaluation | Every push | Injection red team, cross-script bias eval, screening benchmark, Advisor guardrails with a mocked model (CI) | — |
+| 5 · Live evaluation | Scheduled | Advisor eval weekly (Monday 08:09 UTC); Advisor bias eval quarterly; reports attached to the run | Capacity is open action 40 |
+| 6 · Release | A version bump merges | `auto-release.yml` waits on the protected `release` environment; the container image's build provenance is attested (`publish-container.yml`) and re-verified weekly (`attestation-verify.yml`) | — |
+| 7 · Runtime guard | Each call | Egress identifier masking; untrusted-text wrapping; rate limit; spend guard; output validator in *audit* mode | Block mode is a pending decision (§8 G-4) |
+| 8 · Monitoring | Each run | [`../aims/runtime-monitoring.md`](../aims/runtime-monitoring.md); [`../aims/population-stability-monitoring.md`](../aims/population-stability-monitoring.md) for the deterministic scoring population | No learned-model drift metric, because no learned model scores anything ([ADR-001](adr-001-deterministic-vs-learned.md)) |
+| 9 · Incident and rollback | Something fails | Kill switch and containment per surface in [`ai-incident-runbook.md`](ai-incident-runbook.md) | Never exercised (open action 31) |
+| 10 · Retirement | A surface is withdrawn | [`../aims/decommissioning.md`](../aims/decommissioning.md) | — |
+
+A reversal of ADR-001 (a learned model scoring customers) or a fine-tuned
+model would create a real training pipeline. Either one makes this section
+insufficient and needs data lineage, a model registry and training-data
+integrity controls before it ships.
 
 ## Sources
 
@@ -282,4 +372,6 @@ Primary or official sources where available. Secondary sources are marked.
 - Australia, Guidance for AI Adoption — Department of Industry, Science and Resources, <https://www.industry.gov.au/publications/voluntary-ai-safety-standard>.
 - India AI Governance Guidelines — Press Information Bureau, <https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf>.
 - Canada Bill C-27 — Parliament of Canada LEGISinfo, <https://www.parl.ca/legisinfo/en/bill/44-1/c-27>; death on the order paper from the Schwartz Reisman Institute (secondary), <https://srinstitute.utoronto.ca/news/whats-next-for-aida>.
+- MITRE ATLAS release `2026.11` — MITRE ATLAS data repository, <https://github.com/mitre-atlas/atlas-data> (file `dist/v6/ATLAS-2026.11.yaml`, read 2026-12-03).
+- Prompting material for §§10–12: a practitioner post supplied by the operator on 2026-12-03 describing an independent, AI-generated AI security study guide (the post itself says it is not an official ISC2 publication). Only the post's topic list was used; the guide was not available and nothing is quoted from it.
 - Prompting material: practitioner infographics supplied by the operator on 2026-10-08 ("The 6 Rulebooks of AI Governance"; "AI Governance Frameworks"; an EU AI Act Article 69 commentary; a transaction-monitoring workflow; a vendor evidence-by-design graphic). They were used to choose scope only. Every fact above is taken from the sources listed, not from the infographics, and no vendor product is endorsed.

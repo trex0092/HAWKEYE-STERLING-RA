@@ -151,7 +151,7 @@
         "test/redteam_injection.py"
       ],
       "status": "repo-regression",
-      "remaining": "Other languages, multimodal and adaptive attack variants require scheduled red teaming."
+      "remaining": "Markers now cover English plus seven other languages (2026-12-03); languages outside that set, paraphrased, multimodal and adaptive attack variants still require scheduled red teaming."
     },
     {
       "id": "owasp-llm02-sensitive-information",
@@ -187,6 +187,39 @@
       "remaining": "Live provider quota and actual invoicing cannot be certified by unit tests."
     },
     {
+      "id": "owasp-llm03-supply-chain",
+      "framework": "owasp-llm-top10",
+      "surface": "Python engine and CI toolchain dependencies",
+      "control": "ci/requirements.txt",
+      "tests": [
+        "test/workflow-hardening.test.mjs"
+      ],
+      "status": "repo-regression",
+      "remaining": "The model itself is a vendor service; its provenance rests on vendor assurance evidence, not on anything this repository can test."
+    },
+    {
+      "id": "owasp-llm04-data-model-poisoning",
+      "framework": "owasp-llm-top10",
+      "surface": "governed prompt text (no training or fine-tuning data exists)",
+      "control": "data/prompt-assets.json",
+      "tests": [
+        "test/prompt-register.test.mjs"
+      ],
+      "status": "repo-regression",
+      "remaining": "A hash match proves the prompt text is the registered text, not that the registered text was approved by the MLRO; vendor-side model poisoning is outside repository control."
+    },
+    {
+      "id": "owasp-llm05-improper-output-handling",
+      "framework": "owasp-llm-top10",
+      "surface": "model output rendered in the browser",
+      "control": ".semgrep/hawkeye.yml",
+      "tests": [
+        "test/csp.test.mjs"
+      ],
+      "status": "repo-regression",
+      "remaining": "The Semgrep bans run as a blocking workflow, not as a unit test; the CSP test proves the page policy, not the correctness of rendered advice."
+    },
+    {
       "id": "mitre-atlas-news-poisoning",
       "framework": "mitre-atlas",
       "surface": "attacker-controlled public news data",
@@ -197,6 +230,17 @@
       ],
       "status": "repo-regression",
       "remaining": "Independent news provider availability is degraded; source integrity does not prove subject coverage."
+    },
+    {
+      "id": "mitre-atlas-multilingual-prompt-obfuscation",
+      "framework": "mitre-atlas",
+      "surface": "non-English adverse-media title/publisher/date (AML.T0051.001 indirect injection, AML.T0068 prompt obfuscation)",
+      "control": "ai.py",
+      "tests": [
+        "test/redteam_injection.py"
+      ],
+      "status": "repo-regression",
+      "remaining": "Marker phrases in Arabic, French, Spanish, Portuguese, German, Russian and Chinese were written by the maintainer and not reviewed by a native speaker; Turkish, Persian, Hindi and Urdu are not covered."
     },
     {
       "id": "mitre-attack-credential-exposure",
