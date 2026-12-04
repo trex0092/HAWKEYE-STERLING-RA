@@ -30,7 +30,7 @@
       "contentAsOf": "2026-12-04",
       "status": 200,
       "prevHash": "8a9d28812faae18ecb74b740b1afe3cb99c776671d030838563cc80e7fcaced0",
-      "via": "web.archive.org snapshot 20261204065940"
+      "via": "web.archive.org save-page-now 20261204065940"
     },
     "uae-eocn": {
       "hash": "3fb4feea5d90986bf8dbf3cef45a931c1fabfc5e85c50eb87e79b972f41d4ade",
@@ -201,23 +201,23 @@
       "fp": 2
     },
     "rjc": {
-      "hash": "c77409bf96ae5e01a7cc0fab430c4f1ad3ec14846203b79e71717301d11cfcdb",
-      "bytes": 108488,
+      "hash": "847ebb1c3da2554c014b68c49a82cae3b29d58e1c6131362b26c1370214e12c1",
+      "bytes": 108498,
       "checkedAt": "2026-12-04",
       "changedAt": "2026-12-04",
       "contentAsOf": "2026-12-04",
       "status": 200,
-      "prevHash": "afdd1b491d69bba963eec9af4b7716ccdc12475443e4da352658de1570e89836",
+      "prevHash": "c77409bf96ae5e01a7cc0fab430c4f1ad3ec14846203b79e71717301d11cfcdb",
       "fp": 2
     },
     "eu-ai-act": {
-      "hash": "671b6cb6ecb4faebf7c358f544b3f7fd0cee575ae56a4d8357501cc883a20eb8",
-      "bytes": 18248,
+      "hash": "b83b29d55d2bf06ef96a0a3ca056ed69323f31cf96bbe57844827bc349881f6a",
+      "bytes": 18257,
       "checkedAt": "2026-12-04",
-      "changedAt": "2026-12-03",
+      "changedAt": "2026-12-04",
       "contentAsOf": "2026-12-04",
       "status": 200,
-      "prevHash": "edeaaec6549d629ac6d27554287ba49f42a7743bc5f28279706d2e88f4cc7e7f",
+      "prevHash": "671b6cb6ecb4faebf7c358f544b3f7fd0cee575ae56a4d8357501cc883a20eb8",
       "fp": 2
     }
   }
