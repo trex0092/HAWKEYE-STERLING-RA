@@ -2,25 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "un-consolidated",
-      "list": "UN Security Council — Consolidated list (XML)",
-      "change": "list changed",
-      "publicationDate": "2026-07-31",
-      "detectedAt": "2026-07-31T08:06:31.822Z",
-      "prevCount": 1011,
-      "newCount": 1011,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 30615144240,
-        "startedAt": "2026-07-31T08:06:37Z"
-      },
-      "status": "complete",
-      "chainPrev": "1577a82abdc06ac3509124a2c2232cc85a676ce1661c2ba104bda5c033d5263b",
-      "chainHash": "c082b07af6144f457cf65590fb0417e4fb64b0b7315baa7c23c1493df9a32440",
-      "latencyHours": 0,
-      "resolutionHash": "762bcffdbe4e61bdcd78fd55f2085f7bebdfa9f45591ef3aa3c9e96a1e827565"
-    },
-    {
       "id": "ofac-sdn",
       "list": "US OFAC — SDN list (CSV)",
       "change": "list changed",
@@ -3795,6 +3776,19 @@
       "chainHash": "34bd2aa1360115f39958fae34204e80d8eb5d8d96f11d35528af2bd45d13fd15",
       "latencyHours": 0,
       "resolutionHash": "07469fd1757e518428d5cae89657d46418b754026712f5a6a350a280991f48b1"
+    },
+    {
+      "id": "fr-dgt",
+      "list": "France — Registre national des gels (DGT)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-04T05:51:24.649Z",
+      "prevCount": 23381,
+      "newCount": 23384,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "34bd2aa1360115f39958fae34204e80d8eb5d8d96f11d35528af2bd45d13fd15",
+      "chainHash": "bbbbe4791225139b58e4df1fe227a8a2ccc8d64d0975850edbe141e36ad74b24"
     }
   ]
 }

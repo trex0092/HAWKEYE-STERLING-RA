@@ -817,5 +817,12 @@
     "bytes": 2839,
     "updated": "2026-12-03",
     "recordedAt": "2026-12-03T04:49:44.911Z"
+  },
+  {
+    "file": "sanctions-state-2026-12-04-a749ad37e0047ff5.json",
+    "sha256": "a749ad37e0047ff5a34babb2d625efd17e2aadd20ba8051110b3c01637fbe2f0",
+    "bytes": 2839,
+    "updated": "2026-12-04",
+    "recordedAt": "2026-12-04T05:51:34.982Z"
   }
 ]
