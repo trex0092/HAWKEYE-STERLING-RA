@@ -22,7 +22,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261204065958",
       "error": "HTTP 403",
-      "errorStreak": 1
+      "errorStreak": 2
     },
     "uae-namlcftc": {
       "hash": "974234e337221e78a0a19a718f70910d559f55213a571374ff5ce8acb2bd4f7f",
@@ -82,7 +82,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261204065815",
       "error": "HTTP 403",
-      "errorStreak": 1
+      "errorStreak": 2
     },
     "wolfsberg": {
       "hash": "953666f3803a6b5a8f259d8a7fe32c63e3d77d2d84f61375378ded9d7989a20a",
@@ -125,7 +125,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261204065827",
       "error": "HTTP 403",
-      "errorStreak": 1
+      "errorStreak": 2
     },
     "ofac": {
       "hash": "ba24c08f7810e16ab92ad15343ec93ba83fbbf2d760fc6c2229be75f601387b8",
@@ -207,13 +207,13 @@
       "fp": 2
     },
     "rjc": {
-      "hash": "c84f4c67253074590cd477e5a20df51d9b3e48dec31f3322d27017575627e163",
+      "hash": "6f0d1ea9a7c0889ec3f4314086a1e6e6315aa701e8794fe871fb54591ab73244",
       "bytes": 108498,
       "checkedAt": "2026-12-05",
       "changedAt": "2026-12-05",
       "contentAsOf": "2026-12-05",
       "status": 200,
-      "prevHash": "847ebb1c3da2554c014b68c49a82cae3b29d58e1c6131362b26c1370214e12c1",
+      "prevHash": "c84f4c67253074590cd477e5a20df51d9b3e48dec31f3322d27017575627e163",
       "fp": 2
     },
     "eu-ai-act": {
