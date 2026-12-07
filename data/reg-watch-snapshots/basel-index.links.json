@@ -1,18 +1,38 @@
 [
  {
+  "t": "2026 Results",
+  "h": "https://index.baselgovernance.org/results"
+ },
+ {
   "t": "Subscription",
   "h": "https://index.baselgovernance.org/subscription"
+ },
+ {
+  "t": "News and Insights",
+  "h": "https://index.baselgovernance.org/news"
+ },
+ {
+  "t": "Register or subscribe",
+  "h": "https://index.baselgovernance.org/subscription"
+ },
+ {
+  "t": "See the 2026 results →",
+  "h": "https://index.baselgovernance.org/results"
  },
  {
   "t": "Register now",
   "h": "https://index.baselgovernance.org/events/basel-aml-index-2026-launch"
  },
  {
-  "t": "Explore methodology",
-  "h": "https://index.baselgovernance.org/methodology"
+  "t": "See the 2026 results",
+  "h": "https://index.baselgovernance.org/results"
  },
  {
-  "t": "View subscription options",
+  "t": "Download the report",
+  "h": "https://index.baselgovernance.org/api/assets/e65576cd-3a48-412b-9eb1-e69c43fd06ed/Basel%20AML%20Index%202026.pdf"
+ },
+ {
+  "t": "See subscriptions for businesses",
   "h": "https://index.baselgovernance.org/subscription"
  },
  {
@@ -20,16 +40,80 @@
   "h": "https://index.baselgovernance.org/register/free"
  },
  {
-  "t": "Browse all news",
+  "t": "Subscribe to Expert Edition",
+  "h": "https://index.baselgovernance.org/register?plan=expert"
+ },
+ {
+  "t": "Subscribe to Expert Edition Plus",
+  "h": "https://index.baselgovernance.org/register?plan=expert_plus"
+ },
+ {
+  "t": "See subscriptions",
+  "h": "https://index.baselgovernance.org/subscription"
+ },
+ {
+  "t": "The Economist",
+  "h": "https://www.economist.com/finance-and-economics/2020/08/22/can-dubai-enter-the-premier-league-of-financial-centres"
+ },
+ {
+  "t": "Global Corruption Index",
+  "h": "https://risk-indexes.com/global-corruption-index/"
+ },
+ {
+  "t": "Swiss Finance Institute",
+  "h": "https://www.sfi.ch/en/"
+ },
+ {
+  "t": "methodology for identifying high- risk third countries.",
+  "h": "https://ec.europa.eu/info/sites/info/files/business_economy_euro/banking_and_finance/documents/200507-anti-money-laundering-terrorism-financing-action-plan-methodology_en.pdf"
+ },
+ {
+  "t": "All news and insights",
   "h": "https://index.baselgovernance.org/news"
  },
  {
-  "t": "International Centre for Asset Recovery (ICAR)",
-  "h": "https://baselgovernance.org/asset-recovery"
+  "t": "News 2 November 2026 Keeping pace with financial crime: Basel AML Index sharpens risk assessment data for 2026 Read more",
+  "h": "https://baselgovernance.org/resources/news/basel-aml-index-2026-updates"
+ },
+ {
+  "t": "Blog 11 December 2025 Elizabeth Andersen: Foreword to the Basel AML Index report Read more",
+  "h": "https://baselgovernance.org/resources/news/elizabeth-andersen-foreword-to-the-basel-aml-index-report"
+ },
+ {
+  "t": "Blog 8 December 2025 Key findings of the Basel AML Index 2025 Read more",
+  "h": "https://baselgovernance.org/resources/news/key-findings"
+ },
+ {
+  "t": "Blog 8 December 2025 Streamlining the risk-based approach to anti-money laundering compliance Read more",
+  "h": "https://baselgovernance.org/resources/news/streamlining-the-risk-based-approach-to-anti-money-laundering-compliance"
+ },
+ {
+  "t": "Blog 8 December 2025 Assessing national risks related to virtual assets Read more",
+  "h": "https://baselgovernance.org/resources/news/assessing-national-risks-related-to-virtual-assets"
+ },
+ {
+  "t": "News 8 December 2025 Basel AML Index 2025 reveals uneven progress in the global fight against financial crime Read more",
+  "h": "https://baselgovernance.org/resources/news/basel-aml-index-2025-reveals-uneven-progress-global-fight-against-financial-crime"
+ },
+ {
+  "t": "News 3 November 2025 Identifying lower and higher risk jurisdictions for money laundering: Basel AML Index re-thinks risk levels Read more",
+  "h": "https://baselgovernance.org/resources/news/identifying-lower-and-higher-risk-jurisdictions-for-money-laundering-basel-aml-index-re-thinks-risk-levels-2860"
+ },
+ {
+  "t": "Blog 20 February 2025 Anti-money laundering: what is success? Read more",
+  "h": "https://baselgovernance.org/resources/news/anti-money-laundering-what-is-success-2768"
  },
  {
   "t": "baselgovernance.org",
   "h": "https://baselgovernance.org/"
+ },
+ {
+  "t": "Subscriptions",
+  "h": "https://index.baselgovernance.org/subscription"
+ },
+ {
+  "t": "Subscribe to Newsletter",
+  "h": "https://baselgovernance.org/newsletter"
  },
  {
   "t": "Basel Institute on Governance",
