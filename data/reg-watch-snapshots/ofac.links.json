@@ -128,12 +128,16 @@
   "h": "https://ofac.treasury.gov/contact-ofac"
  },
  {
-  "t": "Iran-related Designation",
-  "h": "https://ofac.treasury.gov/recent-actions/20261202"
+  "t": "Designations Updates; Designations Removals",
+  "h": "https://ofac.treasury.gov/recent-actions/20261207"
  },
  {
   "t": "Sanctions List Updates",
   "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
+ },
+ {
+  "t": "Iran-related Designation",
+  "h": "https://ofac.treasury.gov/recent-actions/20261202"
  },
  {
   "t": "Iran-related Designations",
@@ -168,12 +172,8 @@
   "h": "https://ofac.treasury.gov/recent-actions/20261105"
  },
  {
-  "t": "Iran-related Designations; Updates to Certain Iran-related Listings; Publication of Iran-related OFAC Alert; Issuance of Amended Venezuela-related General License and Frequently Asked Question",
-  "h": "https://ofac.treasury.gov/recent-actions/20261104"
- },
- {
   "t": "Current page 1",
-  "h": "https://ofac.treasury.gov/recent-actions?page=0"
+  "h": "https://ofac.treasury.gov/recent-actions?tm=8721515238175&page=0"
  },
  {
   "t": "All Recent Actions",
