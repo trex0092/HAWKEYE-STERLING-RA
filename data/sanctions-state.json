@@ -2,37 +2,37 @@
   "updated": "2026-12-08",
   "sources": {
     "ofac-sdn": {
-      "hash": "d95ccff041a5366fa127b41727eee8c8035b5e8353e221b169ecaf1de0f8398c",
-      "bytes": 5656623,
+      "hash": "b07ca5f77abcac42c3754b35dd58438aff15687d423062f250f84d01da67113e",
+      "bytes": 5665873,
       "checkedAt": "2026-12-08",
-      "changedAt": "2026-12-07",
+      "changedAt": "2026-12-08",
       "contentAsOf": "2026-12-08",
       "status": 200,
-      "prevHash": "ce31903b19c461a7d0b1c1ba2981904e0852459f27e1f96437f2fb0e5b745dbd",
+      "prevHash": "d95ccff041a5366fa127b41727eee8c8035b5e8353e221b169ecaf1de0f8398c",
       "fp": 2,
-      "count": 19568,
+      "count": 19601,
       "errStreak": 0
     },
     "ofac-sdn-alt": {
-      "hash": "e9980de03d906a5f8f4b67097b99284cb6baa846ae637b6468cbfb9a1e497ee7",
-      "bytes": 1024421,
+      "hash": "87c0ad36fdaa6be8361d0a6dfe0c422a09e956ff9c8c3318e5d06ceee019ff8d",
+      "bytes": 1024910,
       "checkedAt": "2026-12-08",
-      "changedAt": "2026-12-07",
+      "changedAt": "2026-12-08",
       "contentAsOf": "2026-12-08",
       "status": 200,
-      "prevHash": "85d1c4d68d4d2e65fcdd618188018c131d6cfdc131cbf02b923fc2f78fa04fff",
+      "prevHash": "e9980de03d906a5f8f4b67097b99284cb6baa846ae637b6468cbfb9a1e497ee7",
       "fp": 2,
-      "count": 20217,
+      "count": 20228,
       "errStreak": 0
     },
     "ofac-consolidated": {
-      "hash": "7ca85920b7978a7b80e661c05071c0c681d10f7f5e9cd9bb17cd38a6e2d0e8f7",
+      "hash": "89db7865a3c051939762a9d3f9c5e396e63cf6c805f9a056502eb36f70e73c8a",
       "bytes": 355944,
       "checkedAt": "2026-12-08",
-      "changedAt": "2026-12-07",
+      "changedAt": "2026-12-08",
       "contentAsOf": "2026-12-08",
       "status": 200,
-      "prevHash": "6433c9273c9f16b0fedb0c27ba322d0d528cc4c9fe22599ecc2bf9d7a74a403d",
+      "prevHash": "7ca85920b7978a7b80e661c05071c0c681d10f7f5e9cd9bb17cd38a6e2d0e8f7",
       "fp": 2,
       "count": 442,
       "errStreak": 0
@@ -74,15 +74,15 @@
       "errStreak": 0
     },
     "fr-dgt": {
-      "hash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
-      "bytes": 583877,
+      "hash": "44cddeb2be0b72053c00775fa598312a24b49a02c1e2d51f2d13dc770568f78b",
+      "bytes": 583883,
       "checkedAt": "2026-12-08",
-      "changedAt": "2026-12-07",
+      "changedAt": "2026-12-08",
       "contentAsOf": "2026-12-08",
       "status": 200,
-      "prevHash": "76543109a81ead300a58f4bcbe2c94cd315908fab928affecf638d6674f91c29",
+      "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
       "fp": 2,
-      "count": 23377,
+      "count": 23379,
       "errStreak": 0
     }
   }

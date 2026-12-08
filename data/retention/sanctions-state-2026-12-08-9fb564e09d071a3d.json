@@ -1,0 +1,89 @@
+{
+  "updated": "2026-12-08",
+  "sources": {
+    "ofac-sdn": {
+      "hash": "b07ca5f77abcac42c3754b35dd58438aff15687d423062f250f84d01da67113e",
+      "bytes": 5665873,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-08",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "d95ccff041a5366fa127b41727eee8c8035b5e8353e221b169ecaf1de0f8398c",
+      "fp": 2,
+      "count": 19601,
+      "errStreak": 0
+    },
+    "ofac-sdn-alt": {
+      "hash": "87c0ad36fdaa6be8361d0a6dfe0c422a09e956ff9c8c3318e5d06ceee019ff8d",
+      "bytes": 1024910,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-08",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "e9980de03d906a5f8f4b67097b99284cb6baa846ae637b6468cbfb9a1e497ee7",
+      "fp": 2,
+      "count": 20228,
+      "errStreak": 0
+    },
+    "ofac-consolidated": {
+      "hash": "89db7865a3c051939762a9d3f9c5e396e63cf6c805f9a056502eb36f70e73c8a",
+      "bytes": 355944,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-08",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "7ca85920b7978a7b80e661c05071c0c681d10f7f5e9cd9bb17cd38a6e2d0e8f7",
+      "fp": 2,
+      "count": 442,
+      "errStreak": 0
+    },
+    "un-consolidated": {
+      "hash": "b1c12ff09ebbb5cb14f5c0a170be2a3ae5587ed8f9551754e4e0e3d625fdb1b7",
+      "bytes": 611969,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-11-25",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "8b546805eb4ebbac95e172aeab044efc406848e726bfd486772ae0004157a055",
+      "fp": 2,
+      "count": 1008,
+      "errStreak": 0
+    },
+    "uk-ofsi": {
+      "hash": "caf4ddf91b2eb7dc399a726ce72f8df01dfc63dff03c6b269c0620c104b54e40",
+      "bytes": 48393588,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-07",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "63cfae8e1a5e14f0969eeec2fb564fc1062578a9192c590c59ed547fcfedd794",
+      "fp": 2,
+      "count": 58996,
+      "errStreak": 0
+    },
+    "eu-fsf": {
+      "hash": "6d8969fc618c4cd2ea71d2f49f33c7ac2a85ab8ddcd52a84753d647142bc1951",
+      "bytes": 22364287,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-07",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "43f4208b29b3b7f59a98818eba32c39938cc3d931f7c8d2e44a5fa528c876ce8",
+      "fp": 2,
+      "count": 44906,
+      "errStreak": 0
+    },
+    "fr-dgt": {
+      "hash": "44cddeb2be0b72053c00775fa598312a24b49a02c1e2d51f2d13dc770568f78b",
+      "bytes": 583883,
+      "checkedAt": "2026-12-08",
+      "changedAt": "2026-12-08",
+      "contentAsOf": "2026-12-08",
+      "status": 200,
+      "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
+      "fp": 2,
+      "count": 23379,
+      "errStreak": 0
+    }
+  }
+}
