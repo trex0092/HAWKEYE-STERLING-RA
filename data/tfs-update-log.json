@@ -3690,10 +3690,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 19631,
       "newCount": 19568,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "bbbbe4791225139b58e4df1fe227a8a2ccc8d64d0975850edbe141e36ad74b24",
-      "chainHash": "6ff9b8b560a50ff755d30bd88a1af26badf3a7e48ac3ed1ef7c1efb51fab4539"
+      "chainHash": "6ff9b8b560a50ff755d30bd88a1af26badf3a7e48ac3ed1ef7c1efb51fab4539",
+      "latencyHours": 0,
+      "resolutionHash": "855a4ee3059112712b6afa5266e986aa6f9892026bb7612edde1a1852f45ff3e"
     },
     {
       "id": "ofac-sdn-alt",
@@ -3703,10 +3709,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 20259,
       "newCount": 20217,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "6ff9b8b560a50ff755d30bd88a1af26badf3a7e48ac3ed1ef7c1efb51fab4539",
-      "chainHash": "5e9c653572f9af0e10feb80b7dcb466eb5ae68f501d033477ce4732137e83dd6"
+      "chainHash": "5e9c653572f9af0e10feb80b7dcb466eb5ae68f501d033477ce4732137e83dd6",
+      "latencyHours": 0,
+      "resolutionHash": "9661e0b063884c3c34833aedcf34734e2d77ef6c8add9e3c0e1f3f757dd7f27d"
     },
     {
       "id": "ofac-consolidated",
@@ -3716,10 +3728,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "5e9c653572f9af0e10feb80b7dcb466eb5ae68f501d033477ce4732137e83dd6",
-      "chainHash": "cefa08bd0f443a7a785ba59d645512fa45fa57a3d957c7c64056ff375f937eea"
+      "chainHash": "cefa08bd0f443a7a785ba59d645512fa45fa57a3d957c7c64056ff375f937eea",
+      "latencyHours": 0,
+      "resolutionHash": "d5348f932823034cf8a5d90d8ed607e7d2fc305c1a8a00016c03e85a2787f833"
     },
     {
       "id": "uk-ofsi",
@@ -3729,10 +3747,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 58996,
       "newCount": 58996,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "cefa08bd0f443a7a785ba59d645512fa45fa57a3d957c7c64056ff375f937eea",
-      "chainHash": "45a975f1fa51c4c84d874446d69227e91a366c8f4de0c60e4d83a8560336ebfe"
+      "chainHash": "45a975f1fa51c4c84d874446d69227e91a366c8f4de0c60e4d83a8560336ebfe",
+      "latencyHours": 0,
+      "resolutionHash": "2d901d8763c95988101cb3208cff1a8f1ad6bea5e3128961549b54ca29563bcd"
     },
     {
       "id": "eu-fsf",
@@ -3742,10 +3766,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 44274,
       "newCount": 44906,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "45a975f1fa51c4c84d874446d69227e91a366c8f4de0c60e4d83a8560336ebfe",
-      "chainHash": "10b2084e00a2928c1a05e68d9138ed121e636f6073710631b28bf67c6a39360a"
+      "chainHash": "10b2084e00a2928c1a05e68d9138ed121e636f6073710631b28bf67c6a39360a",
+      "latencyHours": 0,
+      "resolutionHash": "a04512839f266b357096bb38c429897cac7c731c34f8ff16dc533470ca276e12"
     },
     {
       "id": "fr-dgt",
@@ -3755,10 +3785,16 @@
       "detectedAt": "2026-12-07T16:52:04.623Z",
       "prevCount": 23384,
       "newCount": 23377,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 47871727272,
+        "startedAt": "2026-12-07T16:52:09Z"
+      },
+      "status": "complete",
       "chainPrev": "10b2084e00a2928c1a05e68d9138ed121e636f6073710631b28bf67c6a39360a",
-      "chainHash": "5353f36deeffb5319b4ad8d5e18669c778cef8748c5be87645f1119bb87bcc98"
+      "chainHash": "5353f36deeffb5319b4ad8d5e18669c778cef8748c5be87645f1119bb87bcc98",
+      "latencyHours": 0,
+      "resolutionHash": "23cd06bb78c976b513ecc5e0bd318bc6c16dc1a6b495669fc991c81d1ed4c6ab"
     }
   ]
 }
