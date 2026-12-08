@@ -6,9 +6,9 @@
 #
 # Located under ci/ (NOT the repo root) so the static-site host does not auto-run
 # it during deploy. Kept current by Dependabot (pip ecosystem; see dependabot.yml).
-rapidfuzz==3.14.6
+rapidfuzz==3.14.7
 pdfplumber==0.11.11
 requests==2.34.2
-lxml==6.2.0
+lxml==6.2.1
 unicodedata2==18.0.0
-hypothesis==6.170.23   # property-based tests (test/fuzz_properties.py) — dev/test only
+hypothesis==6.170.28   # property-based tests (test/fuzz_properties.py) — dev/test only
