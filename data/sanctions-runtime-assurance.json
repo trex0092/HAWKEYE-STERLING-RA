@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T17:22:25.617Z",
-  "githubRunId": "47877752287",
-  "commit": "8bbf1a060065339e078cb36cf2ac3dd699bba628",
+  "generatedAt": "2026-12-08T05:08:38.388Z",
+  "githubRunId": "47991753271",
+  "commit": "f4aac4a411b4a5e1227bd0ca66c006fb647606f1",
   "screenedSubjects": 553,
   "sourceProjects": {
     "customer": {
@@ -34,6 +34,12 @@
         "partial": false
       },
       {
+        "id": "un-consolidated",
+        "name": "UN Security Council — Consolidated list (XML)",
+        "count": 3759,
+        "partial": false
+      },
+      {
         "id": "ofac-consolidated",
         "name": "US OFAC — Consolidated (non-SDN) list (XML)",
         "count": 1674,
@@ -46,21 +52,15 @@
         "partial": false
       },
       {
-        "id": "un-consolidated",
-        "name": "UN Security Council — Consolidated list (XML)",
-        "count": 3759,
+        "id": "fr-dgt",
+        "name": "France — Registre national des gels (DGT)",
+        "count": 23383,
         "partial": false
       },
       {
         "id": "eu-fsf",
         "name": "EU — Consolidated financial sanctions list (CSV)",
         "count": 31588,
-        "partial": false
-      },
-      {
-        "id": "fr-dgt",
-        "name": "France — Registre national des gels (DGT)",
-        "count": 23383,
         "partial": false
       }
     ],
