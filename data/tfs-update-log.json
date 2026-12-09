@@ -2,82 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-sdn",
-      "list": "US OFAC — SDN list (CSV)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-08-08T05:51:46.004Z",
-      "prevCount": 19190,
-      "newCount": 19200,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 31242630420,
-        "startedAt": "2026-08-08T05:51:49Z"
-      },
-      "status": "complete",
-      "chainPrev": "7f5d7242e3eaa59b0fc65dc0ad635c5c2831e06fad31d238c6e6840a9b0eeb00",
-      "chainHash": "e9d5468cc839e6aab024624fe65e94ddab091bfae1f9d94869977d37d4d86ed9",
-      "latencyHours": 0,
-      "resolutionHash": "43fb72c79894a76924caf60587fe8a23afe843608e3b635cb9652b490753a9ab"
-    },
-    {
-      "id": "ofac-sdn-alt",
-      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-08-08T05:51:46.004Z",
-      "prevCount": 20178,
-      "newCount": 20184,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 31242630420,
-        "startedAt": "2026-08-08T05:51:49Z"
-      },
-      "status": "complete",
-      "chainPrev": "e9d5468cc839e6aab024624fe65e94ddab091bfae1f9d94869977d37d4d86ed9",
-      "chainHash": "8caac495434f58f6439ce57154c938406477dbb3f92b46bf8b0dd0848bf2526c",
-      "latencyHours": 0,
-      "resolutionHash": "b09d5784eb394cfc9b83974a9badc7b065a6d955c3e0f220cd4ac1825b663cc4"
-    },
-    {
-      "id": "ofac-consolidated",
-      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-08-08T05:51:46.004Z",
-      "prevCount": 442,
-      "newCount": null,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 31242630420,
-        "startedAt": "2026-08-08T05:51:49Z"
-      },
-      "status": "complete",
-      "chainPrev": "8caac495434f58f6439ce57154c938406477dbb3f92b46bf8b0dd0848bf2526c",
-      "chainHash": "81354b3af273ec5df4338abc602da6adc178bbe1e3d7fcdb5d959a72a5a0b63b",
-      "latencyHours": 0,
-      "resolutionHash": "595b5cc5d961117decb87a353fccc7be57b8f1957182a058509fd747782e2de7"
-    },
-    {
-      "id": "un-consolidated",
-      "list": "UN Security Council — Consolidated list (XML)",
-      "change": "list changed",
-      "publicationDate": "2026-08-13",
-      "detectedAt": "2026-08-14T06:22:28.871Z",
-      "prevCount": 1011,
-      "newCount": 1011,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 31776062015,
-        "startedAt": "2026-08-14T06:22:32Z"
-      },
-      "status": "complete",
-      "chainPrev": "81354b3af273ec5df4338abc602da6adc178bbe1e3d7fcdb5d959a72a5a0b63b",
-      "chainHash": "cd4eb68daed1b928c754eb42f4b0117f5d2a2f85c9eb23e6738dcf79d087c5c5",
-      "latencyHours": 0,
-      "resolutionHash": "0f22ff5829f25edb08dc72e404d589311953ae0836fc83fa3efe2a98c582d35d"
-    },
-    {
       "id": "un-consolidated",
       "list": "UN Security Council — Consolidated list (XML)",
       "change": "list changed",
@@ -3795,6 +3719,58 @@
       "chainHash": "8890bf2b4cfdc54d9f9c42d36825f9f63e11da79a71fdfc342ea810c0bf50b15",
       "latencyHours": 0,
       "resolutionHash": "e00f56aabccc82cf52e48788a6eeec100279fa4461c563f807161c3985699ae3"
+    },
+    {
+      "id": "ofac-sdn",
+      "list": "US OFAC — SDN list (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-09T18:49:33.503Z",
+      "prevCount": 19601,
+      "newCount": 19634,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "8890bf2b4cfdc54d9f9c42d36825f9f63e11da79a71fdfc342ea810c0bf50b15",
+      "chainHash": "d19cbfec94a240148b69082401b1d24e69f28ca97a1be186d524d479a344a222"
+    },
+    {
+      "id": "ofac-sdn-alt",
+      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-09T18:49:33.503Z",
+      "prevCount": 20228,
+      "newCount": 20232,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "d19cbfec94a240148b69082401b1d24e69f28ca97a1be186d524d479a344a222",
+      "chainHash": "912324730a116930fcfcbec2bff619d96fa6b4abf86062bf39b88fe01c7067da"
+    },
+    {
+      "id": "ofac-consolidated",
+      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-09T18:49:33.503Z",
+      "prevCount": 442,
+      "newCount": null,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "912324730a116930fcfcbec2bff619d96fa6b4abf86062bf39b88fe01c7067da",
+      "chainHash": "141ed698913c86179598eddf84a4187f083a3612395b0a8873bd9a3845768d27"
+    },
+    {
+      "id": "uk-ofsi",
+      "list": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-09T18:49:33.503Z",
+      "prevCount": 58996,
+      "newCount": 58996,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "141ed698913c86179598eddf84a4187f083a3612395b0a8873bd9a3845768d27",
+      "chainHash": "55389a2465415eaf0f83533562cb3b7c04778565c1b6ba1b138070841e2fe48f"
     }
   ]
 }
