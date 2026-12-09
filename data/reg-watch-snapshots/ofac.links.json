@@ -128,12 +128,16 @@
   "h": "https://ofac.treasury.gov/contact-ofac"
  },
  {
-  "t": "Iran-related Designations; Counter Terrorism Designations and Designation Removal; Counter Narcotics and Russia-related Designations Removals",
-  "h": "https://ofac.treasury.gov/recent-actions/20261208"
+  "t": "Counter Terrorism and Counter Narcotics Designations",
+  "h": "https://ofac.treasury.gov/recent-actions/20261209"
  },
  {
   "t": "Sanctions List Updates",
   "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
+ },
+ {
+  "t": "Iran-related Designations; Counter Terrorism Designations and Designation Removal; Counter Narcotics and Russia-related Designations Removals",
+  "h": "https://ofac.treasury.gov/recent-actions/20261208"
  },
  {
   "t": "Designations Updates; Designations Removals",
@@ -168,12 +172,8 @@
   "h": "https://ofac.treasury.gov/recent-actions/20261109"
  },
  {
-  "t": "Iran-related Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261106"
- },
- {
   "t": "Current page 1",
-  "h": "https://ofac.treasury.gov/recent-actions?pulse_nocache=1796788989994-3&page=0"
+  "h": "https://ofac.treasury.gov/recent-actions?pulse_nocache=1796850481213-0&page=0"
  },
  {
   "t": "All Recent Actions",
