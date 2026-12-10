@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T09:01:52.783Z",
-  "githubRunId": "48509975780",
+  "generatedAt": "2026-12-10T21:07:19.132Z",
+  "githubRunId": "48647555804",
   "commit": "f4aac4a411b4a5e1227bd0ca66c006fb647606f1",
   "screenedSubjects": 552,
   "sourceProjects": {
@@ -23,14 +23,28 @@
   ],
   "operational": true,
   "reasons": [],
-  "warnings": [],
+  "warnings": [
+    "one or more supplementary sanctions sources were unavailable or partial"
+  ],
   "evidence": {
     "screenedSubjects": 552,
     "loadedSources": [
       {
+        "id": "uk-ofsi",
+        "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
+        "count": 58803,
+        "partial": false
+      },
+      {
         "id": "ofac-consolidated",
         "name": "US OFAC — Consolidated (non-SDN) list (XML)",
         "count": 1674,
+        "partial": false
+      },
+      {
+        "id": "ofac-sdn",
+        "name": "US OFAC — SDN list (CSV)",
+        "count": 19616,
         "partial": false
       },
       {
@@ -40,27 +54,9 @@
         "partial": false
       },
       {
-        "id": "ofac-sdn",
-        "name": "US OFAC — SDN list (CSV)",
-        "count": 19614,
-        "partial": false
-      },
-      {
-        "id": "uk-ofsi",
-        "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
-        "count": 58803,
-        "partial": false
-      },
-      {
         "id": "eu-fsf",
         "name": "EU — Consolidated financial sanctions list (CSV)",
-        "count": 31588,
-        "partial": false
-      },
-      {
-        "id": "fr-dgt",
-        "name": "France — Registre national des gels (DGT)",
-        "count": 23385,
+        "count": 31569,
         "partial": false
       }
     ],
@@ -82,6 +78,8 @@
       }
     },
     "servedByFallback": [],
-    "notes": []
+    "notes": [
+      "France — Registre national des gels (DGT) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)) - coverage degraded"
+    ]
   }
 }
