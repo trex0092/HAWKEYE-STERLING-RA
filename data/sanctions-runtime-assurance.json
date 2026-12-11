@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-11T02:31:01.391Z",
-  "githubRunId": "48698599435",
+  "generatedAt": "2026-12-11T22:13:13.579Z",
+  "githubRunId": "48886744264",
   "commit": "f4aac4a411b4a5e1227bd0ca66c006fb647606f1",
   "screenedSubjects": 552,
   "sourceProjects": {
@@ -32,7 +32,7 @@
       {
         "id": "uk-ofsi",
         "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
-        "count": 58803,
+        "count": 58838,
         "partial": false
       },
       {
