@@ -861,6 +861,13 @@
     "recordedAt": "2026-12-10T20:45:45.848Z"
   },
   {
+    "file": "sanctions-state-2026-12-11-2a77cde4bb80335d.json",
+    "sha256": "2a77cde4bb80335d4bb05f344c2758c6f5b267f2d643d1701c84354fde032eff",
+    "bytes": 3020,
+    "updated": "2026-12-11",
+    "recordedAt": "2026-12-11T21:53:18.671Z"
+  },
+  {
     "file": "sanctions-state-2026-12-11-adbbb4cfccc8e8b2.json",
     "sha256": "adbbb4cfccc8e8b2d858ef052b04bfc564205e8b5cd505c2048c0e11c94a4744",
     "bytes": 3020,
