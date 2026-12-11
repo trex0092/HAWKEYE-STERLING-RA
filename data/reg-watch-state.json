@@ -22,7 +22,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183618",
       "error": "HTTP 403",
-      "errorStreak": 5
+      "errorStreak": 6
     },
     "uae-namlcftc": {
       "hash": "974234e337221e78a0a19a718f70910d559f55213a571374ff5ce8acb2bd4f7f",
@@ -34,7 +34,7 @@
       "prevHash": "8a9d28812faae18ecb74b740b1afe3cb99c776671d030838563cc80e7fcaced0",
       "via": "web.archive.org save-page-now 20261208183635",
       "error": "HTTP 403",
-      "errorStreak": 5
+      "errorStreak": 6
     },
     "uae-eocn": {
       "hash": "3fb4feea5d90986bf8dbf3cef45a931c1fabfc5e85c50eb87e79b972f41d4ade",
@@ -64,13 +64,13 @@
       "fp": 2
     },
     "uae-jewellery": {
-      "hash": "a7745a0ddccb3dd3dc676bb6f6176380d8db0fa29f538c5c2a3367b10ddcc88c",
-      "bytes": 11345,
+      "hash": "fb7ab126163c56a697707723b5c15dbcd3357a08cae380912bf82af9b0146734",
+      "bytes": 11526,
       "checkedAt": "2026-12-11",
       "changedAt": "2026-12-11",
       "contentAsOf": "2026-12-11",
       "status": 200,
-      "prevHash": "a89356d76a72e7a377db92866b935d7bd75413712909eb88a1ce14d96965734b",
+      "prevHash": "a7745a0ddccb3dd3dc676bb6f6176380d8db0fa29f538c5c2a3367b10ddcc88c",
       "fp": 2
     },
     "fatf-guidance": {
@@ -84,7 +84,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183549",
       "error": "HTTP 403",
-      "errorStreak": 5
+      "errorStreak": 6
     },
     "wolfsberg": {
       "hash": "953666f3803a6b5a8f259d8a7fe32c63e3d77d2d84f61375378ded9d7989a20a",
@@ -127,7 +127,7 @@
       "fp": 2,
       "via": "web.archive.org snapshot 20261207211555",
       "error": "HTTP 403",
-      "errorStreak": 5
+      "errorStreak": 6
     },
     "ofac": {
       "hash": "89e1d0e8ab2f0ce8357fadd55c94dfdc8cfcfe5773bb42003863c3b285fb6996",
@@ -170,13 +170,13 @@
       "fp": 2
     },
     "egmont": {
-      "hash": "1f6f6c6194d59932945005f4eb0bed6712e44655d2d7bf230e1cabe4592b6949",
-      "bytes": 5118,
+      "hash": "fec9bcdc5f3eb17c506c17e6049f468d31d9f8d0159cabc272ea146f01c6a13c",
+      "bytes": 5155,
       "checkedAt": "2026-12-11",
-      "changedAt": "2026-12-09",
+      "changedAt": "2026-12-11",
       "contentAsOf": "2026-12-11",
       "status": 200,
-      "prevHash": "bedf5e4cbd8ee12ac9b8eff68d89e63db0dd9232184e30576b85d3c269d5893c",
+      "prevHash": "1f6f6c6194d59932945005f4eb0bed6712e44655d2d7bf230e1cabe4592b6949",
       "fp": 2
     },
     "basel-index": {
@@ -209,23 +209,23 @@
       "fp": 2
     },
     "rjc": {
-      "hash": "8e789b8adbf3ab0582858d5ca5a554f88199faf2e9e5d80ebc2062456b251563",
-      "bytes": 108783,
+      "hash": "e50f799ab32c1f4891a93808c6842dd5d73122f7c9c8d5420c5efdebb3c05da4",
+      "bytes": 108823,
       "checkedAt": "2026-12-11",
-      "changedAt": "2026-12-10",
+      "changedAt": "2026-12-11",
       "contentAsOf": "2026-12-11",
       "status": 200,
-      "prevHash": "71ab68ac2b9f74de9c29b82cc41c0034fd805b37fc40691d43c9ac6ae3ff371e",
+      "prevHash": "8e789b8adbf3ab0582858d5ca5a554f88199faf2e9e5d80ebc2062456b251563",
       "fp": 2
     },
     "eu-ai-act": {
-      "hash": "12f94fe3ab9acf7c1794c98d17b8669555c54922c70c71a3dee91cc9951eeda2",
-      "bytes": 18202,
+      "hash": "a0ca5cd122020f362249b41975d767aae6f84a4df50112d4a75103f0e53a5933",
+      "bytes": 18194,
       "checkedAt": "2026-12-11",
-      "changedAt": "2026-12-09",
+      "changedAt": "2026-12-11",
       "contentAsOf": "2026-12-11",
       "status": 200,
-      "prevHash": "b83b29d55d2bf06ef96a0a3ca056ed69323f31cf96bbe57844827bc349881f6a",
+      "prevHash": "12f94fe3ab9acf7c1794c98d17b8669555c54922c70c71a3dee91cc9951eeda2",
       "fp": 2
     }
   }
