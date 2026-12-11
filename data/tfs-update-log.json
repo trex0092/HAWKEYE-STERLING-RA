@@ -2,25 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-sdn-alt",
-      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-08-21T05:41:26.736Z",
-      "prevCount": 20184,
-      "newCount": 20195,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 32451477853,
-        "startedAt": "2026-08-21T05:41:30Z"
-      },
-      "status": "complete",
-      "chainPrev": "3d13e31b3c5cd2548238c6c979c7af8a6abd2afaa4d7761ada90eb36a8d57bbc",
-      "chainHash": "54d0d4b0ac1e9346aeeb11bb4c06099866ef6ac17155c07ff3ec26e97388b567",
-      "latencyHours": 0,
-      "resolutionHash": "350e1c8f9bdb9c7badb5ab2ce28d81c7b9058e40e14be403675813cbe3fd359a"
-    },
-    {
       "id": "ofac-consolidated",
       "list": "US OFAC — Consolidated (non-SDN) list (XML)",
       "change": "list changed",
@@ -3728,10 +3709,16 @@
       "detectedAt": "2026-12-10T20:45:31.896Z",
       "prevCount": 19634,
       "newCount": 19636,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 48643619812,
+        "startedAt": "2026-12-10T20:45:36Z"
+      },
+      "status": "complete",
       "chainPrev": "f8002d96ee5faddc74f5dc99f3666b0fe2828088ca01a4c7e444742624c08406",
-      "chainHash": "99ca532a908ca05da2d4b09dc6ff003aec83c89b4d311d3a1b1f4900d850180e"
+      "chainHash": "99ca532a908ca05da2d4b09dc6ff003aec83c89b4d311d3a1b1f4900d850180e",
+      "latencyHours": 0,
+      "resolutionHash": "9e3bbfa2c480841e463b1bbbebe4aa373dad94166b0cef5d5357e7eb8a5390ce"
     },
     {
       "id": "ofac-sdn-alt",
@@ -3741,10 +3728,16 @@
       "detectedAt": "2026-12-10T20:45:31.896Z",
       "prevCount": 20232,
       "newCount": 20233,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 48643619812,
+        "startedAt": "2026-12-10T20:45:36Z"
+      },
+      "status": "complete",
       "chainPrev": "99ca532a908ca05da2d4b09dc6ff003aec83c89b4d311d3a1b1f4900d850180e",
-      "chainHash": "f8239073e708eb58f9d46facec5520675c8c30aa6496d322dd7f4213d20e1d48"
+      "chainHash": "f8239073e708eb58f9d46facec5520675c8c30aa6496d322dd7f4213d20e1d48",
+      "latencyHours": 0,
+      "resolutionHash": "227966b160e30b1908e4cd366aedf4f218d22349a0a821d762c787249c80695a"
     },
     {
       "id": "ofac-consolidated",
@@ -3754,10 +3747,16 @@
       "detectedAt": "2026-12-10T20:45:31.896Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 48643619812,
+        "startedAt": "2026-12-10T20:45:36Z"
+      },
+      "status": "complete",
       "chainPrev": "f8239073e708eb58f9d46facec5520675c8c30aa6496d322dd7f4213d20e1d48",
-      "chainHash": "535f2f197e157f9d4500db72a44ce986bc93bde2e6ab71da12ada1eeac1ac712"
+      "chainHash": "535f2f197e157f9d4500db72a44ce986bc93bde2e6ab71da12ada1eeac1ac712",
+      "latencyHours": 0,
+      "resolutionHash": "19f8bc08697ce3eac50c3f6d5933947bee5a6f6411f97b7d8529c362f6f5ba75"
     },
     {
       "id": "eu-fsf",
@@ -3767,10 +3766,29 @@
       "detectedAt": "2026-12-10T20:45:31.896Z",
       "prevCount": 44906,
       "newCount": 44874,
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 48643619812,
+        "startedAt": "2026-12-10T20:45:36Z"
+      },
+      "status": "complete",
+      "chainPrev": "535f2f197e157f9d4500db72a44ce986bc93bde2e6ab71da12ada1eeac1ac712",
+      "chainHash": "7ad27c32e0d61abb514698d761f3da47d35589fee5598e1250ce65c58f8f1d61",
+      "latencyHours": 0,
+      "resolutionHash": "adfd36b07950037c53d8fbeb99d58f7e6114fe66f22d4f09f9674424a0bd221f"
+    },
+    {
+      "id": "un-consolidated",
+      "list": "UN Security Council — Consolidated list (XML)",
+      "change": "list changed",
+      "publicationDate": "2026-12-11",
+      "detectedAt": "2026-12-11T02:30:26.470Z",
+      "prevCount": 1008,
+      "newCount": 1008,
       "rescreen": null,
       "status": "pending-rescreen",
-      "chainPrev": "535f2f197e157f9d4500db72a44ce986bc93bde2e6ab71da12ada1eeac1ac712",
-      "chainHash": "7ad27c32e0d61abb514698d761f3da47d35589fee5598e1250ce65c58f8f1d61"
+      "chainPrev": "7ad27c32e0d61abb514698d761f3da47d35589fee5598e1250ce65c58f8f1d61",
+      "chainHash": "26b8cba56a0f647c1d3add079999f992903d96b4c6639afe4fa561e9340b9bc7"
     }
   ]
 }
