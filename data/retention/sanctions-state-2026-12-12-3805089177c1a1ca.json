@@ -1,0 +1,91 @@
+{
+  "updated": "2026-12-12",
+  "sources": {
+    "ofac-sdn": {
+      "hash": "b620f42de4843407bb0b2fe050b50a534545e034b14cbcf2597f173eefa8f5c3",
+      "bytes": 5679624,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-10",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "b39d46d4309f21829ab7d0eee8c9298d24034f0ed28570ffe60e565933691332",
+      "fp": 2,
+      "count": 19636,
+      "errStreak": 0
+    },
+    "ofac-sdn-alt": {
+      "hash": "2798dff33e0956d02fc12682bc2265b9ff7066712ea931572345ab30fbfa9ff3",
+      "bytes": 1025182,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-10",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "feab2c0fb76c4119c756f493da4c9307b14a59d35f47d919f7313588f0ef95c2",
+      "fp": 2,
+      "count": 20233,
+      "errStreak": 0
+    },
+    "ofac-consolidated": {
+      "hash": "97e3ccfb6f8568c0308977913a96f6ec33cb03c8e144967008b98c7fd1a02084",
+      "bytes": 355944,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-10",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "5ea633510c3eea5e2b725f897551ec6008ed0bfb569a3b38430a5a1ae423747f",
+      "fp": 2,
+      "count": 442,
+      "errStreak": 0
+    },
+    "un-consolidated": {
+      "hash": "d77ffbd7e5a786f89f80a6e7abf4943aaf2aa5c6dd221e60166fb61fc99d947c",
+      "bytes": 613077,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-11",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "e17d88edd7f55634f3042a989b567ebf31092d0f565358ff5ee9a4c7a017e90d",
+      "fp": 2,
+      "count": 1008,
+      "errStreak": 0
+    },
+    "uk-ofsi": {
+      "hash": "ba85b5fc743e1fd45d40ec50b5509cc4c1e387a62b9ebc28a7755900169b66dc",
+      "bytes": 48433448,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-11",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "5aacd30be3ca2ebca7310c9d1e759b73e5903449f16836c959492107a05a02bf",
+      "fp": 2,
+      "count": 59031,
+      "errStreak": 0
+    },
+    "eu-fsf": {
+      "hash": "57760e5118e77013dc8e08f46bf3cc958ae9bc2e5988dcef45a3094ee1a1e241",
+      "bytes": 22312096,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-10",
+      "contentAsOf": "2026-12-12",
+      "status": 200,
+      "prevHash": "6d8969fc618c4cd2ea71d2f49f33c7ac2a85ab8ddcd52a84753d647142bc1951",
+      "fp": 2,
+      "count": 44874,
+      "errStreak": 0
+    },
+    "fr-dgt": {
+      "hash": "44cddeb2be0b72053c00775fa598312a24b49a02c1e2d51f2d13dc770568f78b",
+      "bytes": 583883,
+      "checkedAt": "2026-12-12",
+      "changedAt": "2026-12-08",
+      "contentAsOf": "2026-12-09",
+      "status": "error",
+      "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
+      "fp": 2,
+      "count": 23379,
+      "errStreak": 6,
+      "error": "fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)",
+      "errorStreak": 6
+    }
+  }
+}
