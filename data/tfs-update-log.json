@@ -6,82 +6,6 @@
       "list": "US OFAC — SDN a.k.a. list (alt.csv)",
       "change": "list changed",
       "publicationDate": null,
-      "detectedAt": "2026-08-27T16:23:50.494Z",
-      "prevCount": 20145,
-      "newCount": 20148,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33093002275,
-        "startedAt": "2026-08-27T16:23:55Z"
-      },
-      "status": "complete",
-      "chainPrev": "8f5c987267b87bfcbc74d884e0d60dc5445d1411e5f23fee3c2339a76c9cc1af",
-      "chainHash": "21f17ac3ddcc72ae62b33a920a33b32de7e422c82244e7383aa95cee9ab4ff3c",
-      "latencyHours": 0,
-      "resolutionHash": "50019f09a7b764869c67b47f664e59a7aaabefa265c21c8f99a1660e206f9765"
-    },
-    {
-      "id": "ofac-sdn",
-      "list": "US OFAC — SDN list (CSV)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-08-28T17:21:51.141Z",
-      "prevCount": 19320,
-      "newCount": 19322,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33194331703,
-        "startedAt": "2026-08-28T17:21:56Z"
-      },
-      "status": "complete",
-      "chainPrev": "21f17ac3ddcc72ae62b33a920a33b32de7e422c82244e7383aa95cee9ab4ff3c",
-      "chainHash": "2276cc532989a86c2d921bf9581dad6b30fb65035767fd5aaa2344b0f77886bb",
-      "latencyHours": 0,
-      "resolutionHash": "3016086705d6532280f1f3d453145bb1ee6715d4aad49bb1e68ff860e49e2314"
-    },
-    {
-      "id": "un-consolidated",
-      "list": "UN Security Council — Consolidated list (XML)",
-      "change": "list changed",
-      "publicationDate": "2026-08-27",
-      "detectedAt": "2026-08-28T17:21:51.141Z",
-      "prevCount": 1011,
-      "newCount": 1011,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33194331703,
-        "startedAt": "2026-08-28T17:21:56Z"
-      },
-      "status": "complete",
-      "chainPrev": "2276cc532989a86c2d921bf9581dad6b30fb65035767fd5aaa2344b0f77886bb",
-      "chainHash": "fdad49c32eb03f63a700a4d4491c5264322cf035074452fcc3103e5213b065b2",
-      "latencyHours": 0,
-      "resolutionHash": "770abddcf5721d627a19cd45b3ebe3f97966b09d848f7e4a1691e5d8786ae505"
-    },
-    {
-      "id": "ofac-sdn",
-      "list": "US OFAC — SDN list (CSV)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-09-04T09:31:44.309Z",
-      "prevCount": 19322,
-      "newCount": 19327,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33858796310,
-        "startedAt": "2026-09-04T09:31:49Z"
-      },
-      "status": "complete",
-      "chainPrev": "fdad49c32eb03f63a700a4d4491c5264322cf035074452fcc3103e5213b065b2",
-      "chainHash": "6481c2a62ca9641734e94d554bcd4f3de9436b571f328ef15667d725aa97e20c",
-      "latencyHours": 0,
-      "resolutionHash": "73800f458e9405129d98f45cc0b06a20e6b866c4032bfa8fd7427d6351ad79b6"
-    },
-    {
-      "id": "ofac-sdn-alt",
-      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
-      "change": "list changed",
-      "publicationDate": null,
       "detectedAt": "2026-09-04T09:31:44.309Z",
       "prevCount": 20148,
       "newCount": 20145,
@@ -3747,10 +3671,16 @@
       "detectedAt": "2026-12-16T01:01:54.670Z",
       "prevCount": 19636,
       "newCount": 19644,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 49688974812,
+        "startedAt": "2026-12-16T01:01:57Z"
+      },
+      "status": "complete",
       "chainPrev": "1cd8a6597a6cc2226b6f2be73a1ce6a8fa4247275e522029bc4a294c1c855c54",
-      "chainHash": "b64c4132a970f4ed9f52fb4903316caa63e7232388715c3709a9825c8c1083fe"
+      "chainHash": "b64c4132a970f4ed9f52fb4903316caa63e7232388715c3709a9825c8c1083fe",
+      "latencyHours": 0,
+      "resolutionHash": "3fbfad0548d9f96f385d4b9f013cd8b343f65e5e821b43bcaeba82b6fb593bd7"
     },
     {
       "id": "ofac-consolidated",
@@ -3760,10 +3690,16 @@
       "detectedAt": "2026-12-16T01:01:54.670Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 49688974812,
+        "startedAt": "2026-12-16T01:01:57Z"
+      },
+      "status": "complete",
       "chainPrev": "b64c4132a970f4ed9f52fb4903316caa63e7232388715c3709a9825c8c1083fe",
-      "chainHash": "52546f534df305c7219189b06d47623082608d7a56b73ecaa53cf30fc3fbb9c7"
+      "chainHash": "52546f534df305c7219189b06d47623082608d7a56b73ecaa53cf30fc3fbb9c7",
+      "latencyHours": 0,
+      "resolutionHash": "6369c9a0232d2280026f956bffa3cd31f3af5e4060860ee056e61b79a19c20c2"
     },
     {
       "id": "uk-ofsi",
@@ -3773,10 +3709,68 @@
       "detectedAt": "2026-12-16T01:01:54.670Z",
       "prevCount": 59043,
       "newCount": 59083,
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 49688974812,
+        "startedAt": "2026-12-16T01:01:57Z"
+      },
+      "status": "complete",
+      "chainPrev": "52546f534df305c7219189b06d47623082608d7a56b73ecaa53cf30fc3fbb9c7",
+      "chainHash": "449898c0c6b96593b8e188168dbc7d54c9ece20ba41fe4a990ecceacf63ddc3a",
+      "latencyHours": 0,
+      "resolutionHash": "a2817a8145e9a1dcb4b4ebd0e68f9d64f9d79762677fe56bc50f0f73de72b3ff"
+    },
+    {
+      "id": "ofac-sdn",
+      "list": "US OFAC — SDN list (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-16T15:55:12.978Z",
+      "prevCount": 19644,
+      "newCount": 19619,
       "rescreen": null,
       "status": "pending-rescreen",
-      "chainPrev": "52546f534df305c7219189b06d47623082608d7a56b73ecaa53cf30fc3fbb9c7",
-      "chainHash": "449898c0c6b96593b8e188168dbc7d54c9ece20ba41fe4a990ecceacf63ddc3a"
+      "chainPrev": "449898c0c6b96593b8e188168dbc7d54c9ece20ba41fe4a990ecceacf63ddc3a",
+      "chainHash": "7b8b2aed4054ccf0aeb42513f50d4425995847708f206b2ed161e6776ed7c248"
+    },
+    {
+      "id": "ofac-sdn-alt",
+      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-16T15:55:12.978Z",
+      "prevCount": 20233,
+      "newCount": 20230,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "7b8b2aed4054ccf0aeb42513f50d4425995847708f206b2ed161e6776ed7c248",
+      "chainHash": "2bf4bc2a594882b5ad49e6362ac0acbf534466149b94df4c797c4fa2a17c7f17"
+    },
+    {
+      "id": "ofac-consolidated",
+      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-16T15:55:12.978Z",
+      "prevCount": 442,
+      "newCount": null,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "2bf4bc2a594882b5ad49e6362ac0acbf534466149b94df4c797c4fa2a17c7f17",
+      "chainHash": "a4f74829abf9e1a2d95883a9913919ad1016ea398a9ef9d39d3ed21e94c6d199"
+    },
+    {
+      "id": "uk-ofsi",
+      "list": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-16T15:55:12.978Z",
+      "prevCount": 59083,
+      "newCount": 59081,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "a4f74829abf9e1a2d95883a9913919ad1016ea398a9ef9d39d3ed21e94c6d199",
+      "chainHash": "0d8e871a6e03a2a1421c99a0374abbfa4b78e2f8848b6fa2cf9349e4bd583014"
     }
   ]
 }
