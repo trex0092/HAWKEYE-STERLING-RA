@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T07:31:15.868Z",
-  "githubRunId": "49488569506",
-  "commit": "f4aac4a411b4a5e1227bd0ca66c006fb647606f1",
+  "generatedAt": "2026-12-16T01:26:11.525Z",
+  "githubRunId": "49692572420",
+  "commit": "683ffc4d89118c5d4aa3c11bbf72f663b33176a3",
   "screenedSubjects": 552,
   "sourceProjects": {
     "customer": {
@@ -32,7 +32,7 @@
       {
         "id": "uk-ofsi",
         "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
-        "count": 58850,
+        "count": 58890,
         "partial": false
       },
       {
@@ -50,7 +50,7 @@
       {
         "id": "ofac-sdn",
         "name": "US OFAC — SDN list (CSV)",
-        "count": 19616,
+        "count": 19624,
         "partial": false
       },
       {
