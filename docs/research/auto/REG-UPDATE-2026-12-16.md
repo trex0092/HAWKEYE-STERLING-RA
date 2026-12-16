@@ -5,12 +5,6 @@
 ### Dubai Gold & Jewellery Group / DMCC (sector)
 _AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://www.dmcc.ae/_
 
-### Responsible Minerals Initiative (RMI)
-_AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://www.responsiblemineralsinitiative.org/news/_
-
-### LBMA — Responsible Sourcing
-_AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://www.lbma.org.uk/responsible-sourcing_
-
 ### US OFAC — Recent Actions
 _AI analysis skipped (API USD budget evidence unavailable). MLRO must inspect the primary source manually: https://ofac.treasury.gov/recent-actions_
 
