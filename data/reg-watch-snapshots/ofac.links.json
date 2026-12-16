@@ -128,6 +128,14 @@
   "h": "https://ofac.treasury.gov/contact-ofac"
  },
  {
+  "t": "Cyber-related Designations",
+  "h": "https://ofac.treasury.gov/recent-actions/20261215"
+ },
+ {
+  "t": "Sanctions List Updates",
+  "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
+ },
+ {
   "t": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post",
   "h": "https://ofac.treasury.gov/recent-actions/20261214"
  },
@@ -138,10 +146,6 @@
  {
   "t": "Counter Terrorism Designations and Designation Update; Issuance of Amended Venezuela-related General License and Frequently Asked Question",
   "h": "https://ofac.treasury.gov/recent-actions/20261210"
- },
- {
-  "t": "Sanctions List Updates",
-  "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
  },
  {
   "t": "Counter Terrorism and Counter Narcotics Designations",
@@ -172,12 +176,8 @@
   "h": "https://ofac.treasury.gov/recent-actions/20261119"
  },
  {
-  "t": "Counter Terrorism Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261118"
- },
- {
   "t": "Current page 1",
-  "h": "https://ofac.treasury.gov/recent-actions?cb=1797299632446307855&page=0"
+  "h": "https://ofac.treasury.gov/recent-actions?pulse_nocache=1797387752063-0&page=0"
  },
  {
   "t": "All Recent Actions",
