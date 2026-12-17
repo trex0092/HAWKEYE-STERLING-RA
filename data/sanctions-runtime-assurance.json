@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T16:11:27.720Z",
-  "githubRunId": "49842458619",
+  "generatedAt": "2026-12-17T03:29:21.342Z",
+  "githubRunId": "49967903887",
   "commit": "683ffc4d89118c5d4aa3c11bbf72f663b33176a3",
   "screenedSubjects": 552,
   "sourceProjects": {
@@ -36,12 +36,6 @@
         "partial": false
       },
       {
-        "id": "un-consolidated",
-        "name": "UN Security Council — Consolidated list (XML)",
-        "count": 3775,
-        "partial": false
-      },
-      {
         "id": "ofac-consolidated",
         "name": "US OFAC — Consolidated (non-SDN) list (XML)",
         "count": 1674,
@@ -54,9 +48,15 @@
         "partial": false
       },
       {
+        "id": "un-consolidated",
+        "name": "UN Security Council — Consolidated list (XML)",
+        "count": 3775,
+        "partial": false
+      },
+      {
         "id": "eu-fsf",
         "name": "EU — Consolidated financial sanctions list (CSV)",
-        "count": 31569,
+        "count": 34715,
         "partial": false
       }
     ],
