@@ -67,13 +67,13 @@
       "checkedAt": "2026-12-17",
       "changedAt": "2026-12-10",
       "contentAsOf": "2026-12-16",
-      "status": 500,
+      "status": "error",
       "prevHash": "6d8969fc618c4cd2ea71d2f49f33c7ac2a85ab8ddcd52a84753d647142bc1951",
       "fp": 2,
       "count": 44874,
-      "errStreak": 1,
-      "error": "HTTP 500",
-      "errorStreak": 1
+      "errStreak": 2,
+      "error": "fetch failed <- ECONNREFUSED: connect ECONNREFUSED 54.185.253.63:443",
+      "errorStreak": 2
     },
     "fr-dgt": {
       "hash": "44cddeb2be0b72053c00775fa598312a24b49a02c1e2d51f2d13dc770568f78b",
@@ -85,9 +85,9 @@
       "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
       "fp": 2,
       "count": 23379,
-      "errStreak": 14,
+      "errStreak": 15,
       "error": "fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)",
-      "errorStreak": 14
+      "errorStreak": 15
     }
   }
 }
