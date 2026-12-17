@@ -11,7 +11,7 @@
       "prevHash": "c36ed20da8df5a5dcac1a5f2ab93b355c6537adb112b4d723a960883053493a1",
       "fp": 2,
       "error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)",
-      "errorStreak": 1
+      "errorStreak": 2
     },
     "uae-fiu": {
       "hash": "dfc6e528eba777ed7830d1c144a879eaba8fdbf891b83d5b5b982025e191fea6",
@@ -24,7 +24,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183618",
       "error": "HTTP 403",
-      "errorStreak": 15
+      "errorStreak": 16
     },
     "uae-namlcftc": {
       "hash": "974234e337221e78a0a19a718f70910d559f55213a571374ff5ce8acb2bd4f7f",
@@ -36,7 +36,7 @@
       "prevHash": "8a9d28812faae18ecb74b740b1afe3cb99c776671d030838563cc80e7fcaced0",
       "via": "web.archive.org save-page-now 20261208183635",
       "error": "HTTP 403",
-      "errorStreak": 15
+      "errorStreak": 16
     },
     "uae-eocn": {
       "hash": "3fb4feea5d90986bf8dbf3cef45a931c1fabfc5e85c50eb87e79b972f41d4ade",
@@ -86,7 +86,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183549",
       "error": "HTTP 403",
-      "errorStreak": 15
+      "errorStreak": 16
     },
     "wolfsberg": {
       "hash": "953666f3803a6b5a8f259d8a7fe32c63e3d77d2d84f61375378ded9d7989a20a",
@@ -104,18 +104,20 @@
       "checkedAt": "2026-12-17",
       "changedAt": "2026-12-16",
       "contentAsOf": "2026-12-17",
-      "status": 200,
+      "status": "error",
       "prevHash": "9dbe9b076219b85ddf580fba7510098df7cdef1df3ef9fef767e6f6b83353c1a",
-      "fp": 2
+      "fp": 2,
+      "error": "fetch failed (CERT_HAS_EXPIRED)",
+      "errorStreak": 1
     },
     "lbma": {
-      "hash": "f9166f12dddd0a98ffb4ae5ab57dd3126ce1bb27cfb6334bb6408ce7432c98ae",
-      "bytes": 18849,
+      "hash": "9dbe9b076219b85ddf580fba7510098df7cdef1df3ef9fef767e6f6b83353c1a",
+      "bytes": 80,
       "checkedAt": "2026-12-17",
-      "changedAt": "2026-12-16",
+      "changedAt": "2026-12-17",
       "contentAsOf": "2026-12-17",
       "status": 200,
-      "prevHash": "9dbe9b076219b85ddf580fba7510098df7cdef1df3ef9fef767e6f6b83353c1a",
+      "prevHash": "f9166f12dddd0a98ffb4ae5ab57dd3126ce1bb27cfb6334bb6408ce7432c98ae",
       "fp": 2
     },
     "oecd": {
@@ -129,7 +131,7 @@
       "fp": 2,
       "via": "web.archive.org snapshot 20261207211555",
       "error": "HTTP 403",
-      "errorStreak": 15
+      "errorStreak": 16
     },
     "ofac": {
       "hash": "2529ecd630f4e16effaa2fc98cb50dedc2cb6f28d2ebdeb3b5d5fa267047ba71",
@@ -142,13 +144,13 @@
       "fp": 2
     },
     "unsc": {
-      "hash": "fc305f8124a28919879565589927168c9cfc00caf36c68f1d3d8b20bd3da38bb",
-      "bytes": 22764,
+      "hash": "ecb57829b649d09c2fa0f63c5e0a3d58dffa113b346aa00c8574101f10e7cb79",
+      "bytes": 22714,
       "checkedAt": "2026-12-17",
-      "changedAt": "2026-12-10",
+      "changedAt": "2026-12-17",
       "contentAsOf": "2026-12-17",
       "status": 200,
-      "prevHash": "632259e0f6b66a8baf995ac7902519cdf1f0846a27cf288918f06973a42641a3",
+      "prevHash": "fc305f8124a28919879565589927168c9cfc00caf36c68f1d3d8b20bd3da38bb",
       "fp": 2
     },
     "eu-sanctions": {
@@ -211,23 +213,23 @@
       "fp": 2
     },
     "rjc": {
-      "hash": "abc38758a36664f9c19ea2323684d03c061ddb36ef31641f457dbc1320d97c9e",
+      "hash": "3345bbf02331423670143cd62c4a1e6309688f7afe536ea6b5790262f0a61415",
       "bytes": 109034,
       "checkedAt": "2026-12-17",
-      "changedAt": "2026-12-16",
+      "changedAt": "2026-12-17",
       "contentAsOf": "2026-12-17",
       "status": 200,
-      "prevHash": "cb839eac1dad826078fd5f89237c2552181412e953a14db06d8d675bb31b09a0",
+      "prevHash": "abc38758a36664f9c19ea2323684d03c061ddb36ef31641f457dbc1320d97c9e",
       "fp": 2
     },
     "eu-ai-act": {
-      "hash": "a0ca5cd122020f362249b41975d767aae6f84a4df50112d4a75103f0e53a5933",
-      "bytes": 18194,
+      "hash": "f7eb4cf9bcedc07bea5da36154b4c9d3b21504a86ecfa6ea0db9c0baf3305bbf",
+      "bytes": 18190,
       "checkedAt": "2026-12-17",
-      "changedAt": "2026-12-11",
+      "changedAt": "2026-12-17",
       "contentAsOf": "2026-12-17",
       "status": 200,
-      "prevHash": "12f94fe3ab9acf7c1794c98d17b8669555c54922c70c71a3dee91cc9951eeda2",
+      "prevHash": "a0ca5cd122020f362249b41975d767aae6f84a4df50112d4a75103f0e53a5933",
       "fp": 2
     }
   }
