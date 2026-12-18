@@ -71,9 +71,9 @@
       "prevHash": "6d8969fc618c4cd2ea71d2f49f33c7ac2a85ab8ddcd52a84753d647142bc1951",
       "fp": 2,
       "count": 44874,
-      "errStreak": 3,
-      "error": "fetch failed <- ECONNREFUSED: connect ECONNREFUSED 54.185.253.63:443",
-      "errorStreak": 3
+      "errStreak": 4,
+      "error": "the endpoint requires a sign-in: redirected to the login page ecas.ec.europa.eu/cas/login (307 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+2 cookie) -> 303 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+1 cookie) -> 307 ecas.ec.europa.eu",
+      "errorStreak": 4
     },
     "fr-dgt": {
       "hash": "44cddeb2be0b72053c00775fa598312a24b49a02c1e2d51f2d13dc770568f78b",
@@ -85,9 +85,9 @@
       "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
       "fp": 2,
       "count": 23379,
-      "errStreak": 16,
+      "errStreak": 17,
       "error": "fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)",
-      "errorStreak": 16
+      "errorStreak": 17
     }
   }
 }
