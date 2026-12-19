@@ -13,7 +13,7 @@
  },
  {
   "t": "Introductory Document",
-  "h": "https://ofac.treasury.gov/media/935656/download?inline="
+  "h": "https://ofac.treasury.gov/system/files/2026-06/20260601_ofac_intro.pdf"
  },
  {
   "t": "Video Overview",
@@ -29,7 +29,7 @@
  },
  {
   "t": "Specially Designated Nationals (SDN) List",
-  "h": "https://ofac.treasury.gov/specially-designated-nationals-and-blocked-persons-list-sdn-human-readable-lists"
+  "h": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
  },
  {
   "t": "Consolidated Sanctions List (Non-SDN Lists)",
@@ -81,11 +81,7 @@
  },
  {
   "t": "Specially Designated Nationals List (SDN List)",
-  "h": "https://ofac.treasury.gov/specially-designated-nationals-and-blocked-persons-list-sdn-human-readable-lists"
- },
- {
-  "t": "Consolidated Sanctions List (Non-SDN Lists)",
-  "h": "https://ofac.treasury.gov/consolidated-sanctions-list-non-sdn-lists"
+  "h": "https://sanctionslist.ofac.treas.gov/Home/SdnList"
  },
  {
   "t": "Additional Sanctions Lists",
@@ -128,72 +124,28 @@
   "h": "https://ofac.treasury.gov/contact-ofac"
  },
  {
-  "t": "Venezuela-related Designation Removal",
-  "h": "https://ofac.treasury.gov/recent-actions/20261217"
- },
- {
-  "t": "Sanctions List Updates",
-  "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates"
- },
- {
-  "t": "Counter Narcotics Designations; Counter Narcotics and North Korea Designations Removals",
-  "h": "https://ofac.treasury.gov/recent-actions/20261216"
- },
- {
-  "t": "Cyber-related Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261215"
- },
- {
-  "t": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post",
-  "h": "https://ofac.treasury.gov/recent-actions/20261214"
- },
- {
-  "t": "General Licenses",
-  "h": "https://ofac.treasury.gov/recent-actions/general-licenses"
- },
- {
-  "t": "Counter Terrorism Designations and Designation Update; Issuance of Amended Venezuela-related General License and Frequently Asked Question",
-  "h": "https://ofac.treasury.gov/recent-actions/20261210"
- },
- {
-  "t": "Counter Terrorism and Counter Narcotics Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261209"
- },
- {
-  "t": "Iran-related Designations; Counter Terrorism Designations and Designation Removal; Counter Narcotics and Russia-related Designations Removals",
-  "h": "https://ofac.treasury.gov/recent-actions/20261208"
- },
- {
-  "t": "Designations Updates; Designations Removals",
-  "h": "https://ofac.treasury.gov/recent-actions/20261207"
- },
- {
-  "t": "Iran-related Designation",
-  "h": "https://ofac.treasury.gov/recent-actions/20261202"
- },
- {
-  "t": "Iran-related Designations",
-  "h": "https://ofac.treasury.gov/recent-actions/20261123"
- },
- {
-  "t": "Current page 1",
-  "h": "https://ofac.treasury.gov/recent-actions?pulse_nocache=1797598229112-3&page=0"
- },
- {
   "t": "All Recent Actions",
-  "h": "https://ofac.treasury.gov/recent-actions"
+  "h": "https://ofac.treasury.gov/recent-actions/"
  },
  {
   "t": "Enforcement Actions",
-  "h": "https://ofac.treasury.gov/recent-actions/enforcement-actions"
+  "h": "https://ofac.treasury.gov/recent-actions/enforcement-actions/"
+ },
+ {
+  "t": "General Licenses",
+  "h": "https://ofac.treasury.gov/recent-actions/general-licenses/"
  },
  {
   "t": "Miscellaneous",
-  "h": "https://ofac.treasury.gov/recent-actions/miscellaneous"
+  "h": "https://ofac.treasury.gov/recent-actions/miscellaneous/"
  },
  {
   "t": "Regulations and Guidance",
-  "h": "https://ofac.treasury.gov/recent-actions/regulations-and-guidance"
+  "h": "https://ofac.treasury.gov/recent-actions/regulations-and-guidance/"
+ },
+ {
+  "t": "Sanctions List Updates",
+  "h": "https://ofac.treasury.gov/recent-actions/sanctions-list-updates/"
  },
  {
   "t": "Sign up for OFAC Recent Actions e-mail updates",
