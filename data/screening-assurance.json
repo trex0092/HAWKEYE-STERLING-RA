@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T01:14:44.147Z",
+  "generatedAt": "2026-12-19T02:19:17.688Z",
   "run": {
     "date": "2026-12-19",
-    "githubRunId": "50415313127",
+    "githubRunId": "50423265076",
     "commit": "683ffc4d89118c5d4aa3c11bbf72f663b33176a3",
     "screenedSubjects": 552
   },
@@ -13,11 +13,7 @@
     "assured": false,
     "reasons": [
       "sanctions runtime is degraded",
-      "primary sanctions source not complete against its floor: eu-fsf",
-      "MLRO-followed sanctions source not complete against its floor: ca-sema",
-      "adverse-media backbone not evidenced: Google News RSS",
-      "adverse-media backbone failures: googleNews=552",
-      "adverse-media subjects with reduced source redundancy: 552"
+      "primary sanctions source not complete against its floor: eu-fsf"
     ],
     "evidence": {
       "sanctionsFloors": [
@@ -55,17 +51,17 @@
       "followedSupplements": [
         {
           "id": "ca-sema",
-          "observed": 0,
+          "observed": 9642,
           "minimum": 2500,
-          "complete": false,
+          "complete": true,
           "coveredByAcceptedCopy": ""
         },
         {
           "id": "ch-seco",
-          "observed": 0,
+          "observed": 48186,
           "minimum": 500,
-          "complete": false,
-          "coveredByAcceptedCopy": "ch-seco-opensanctions",
+          "complete": true,
+          "coveredByAcceptedCopy": "",
           "acceptedCopy": "ch-seco-opensanctions",
           "acceptedCopyObserved": 24783,
           "acceptedCopyMinimum": 3000
@@ -86,9 +82,9 @@
         }
       ],
       "fallbackSourcesUsed": [],
-      "adverseMediaPartialSubjects": 552,
+      "adverseMediaPartialSubjects": 0,
       "adverseMediaBackboneFailures": {
-        "googleNews": 552,
+        "googleNews": 0,
         "gdelt": 0,
         "bing": 0,
         "yahoo": 0
@@ -102,9 +98,7 @@
       "reasons": [
         "required sanctions sources missing: eu-fsf"
       ],
-      "warnings": [
-        "MLRO-followed sanctions source ch-seco did not load complete from its official download - covered by the accepted copy ch-seco-opensanctions (24783/3000 minimum names)"
-      ],
+      "warnings": [],
       "evidence": {
         "screenedSubjects": 552,
         "loadedSources": [
@@ -121,9 +115,9 @@
             "partial": false
           },
           {
-            "id": "idb-debarment",
-            "name": "IDB — Dataset of Sanctioned Firms & Individuals (MDB cross-debarment)",
-            "count": 2064,
+            "id": "ofac-consolidated",
+            "name": "US OFAC — Consolidated (non-SDN) list (XML)",
+            "count": 1674,
             "partial": false
           },
           {
@@ -133,9 +127,9 @@
             "partial": false
           },
           {
-            "id": "ofac-consolidated",
-            "name": "US OFAC — Consolidated (non-SDN) list (XML)",
-            "count": 1674,
+            "id": "idb-debarment",
+            "name": "IDB — Dataset of Sanctioned Firms & Individuals (MDB cross-debarment)",
+            "count": 2064,
             "partial": false
           },
           {
@@ -151,9 +145,9 @@
             "partial": false
           },
           {
-            "id": "nz-terror",
-            "name": "New Zealand — Designated Terrorist Entities",
-            "count": 132,
+            "id": "ca-sema",
+            "name": "Canada — Consolidated Autonomous Sanctions (SEMA, XML)",
+            "count": 9642,
             "partial": false
           },
           {
@@ -163,9 +157,9 @@
             "partial": false
           },
           {
-            "id": "us-csl",
-            "name": "US Trade.gov — Consolidated Screening List (11 export-control + sanctions lists)",
-            "count": 13421,
+            "id": "nz-terror",
+            "name": "New Zealand — Designated Terrorist Entities",
+            "count": 132,
             "partial": false
           },
           {
@@ -175,15 +169,21 @@
             "partial": false
           },
           {
-            "id": "nl-terror",
-            "name": "Netherlands — National Sanctions List Terrorism (ODS)",
-            "count": 109,
+            "id": "us-csl",
+            "name": "US Trade.gov — Consolidated Screening List (11 export-control + sanctions lists)",
+            "count": 13421,
             "partial": false
           },
           {
             "id": "lk-ca-1373",
             "name": "Sri Lanka — Competent Authority UNSCR 1373 National Designations (individuals)",
             "count": 206,
+            "partial": false
+          },
+          {
+            "id": "nl-terror",
+            "name": "Netherlands — National Sanctions List Terrorism (ODS)",
+            "count": 109,
             "partial": false
           },
           {
@@ -199,51 +199,15 @@
             "partial": false
           },
           {
-            "id": "tr-masak",
-            "name": "Turkey — MASAK asset-freeze lists (Law 6415/7262)",
-            "count": 2676,
-            "partial": false
-          },
-          {
             "id": "tr-wanted",
             "name": "Türkiye — Ministry of Interior Terrorist Wanted List",
             "count": 2546,
             "partial": false
           },
           {
-            "id": "qa-nctc",
-            "name": "Qatar — NCTC Unified Sanction List (JSON)",
-            "count": 2273,
-            "partial": false
-          },
-          {
-            "id": "eg-mlcu",
-            "name": "Egypt — MLCU Domestic Terrorist Lists",
-            "count": 14968,
-            "partial": false
-          },
-          {
-            "id": "jo-amlu",
-            "name": "Jordan — AMLU National Sanctions List",
-            "count": 112,
-            "partial": false
-          },
-          {
-            "id": "br-bcb-qgi",
-            "name": "Brazil — BCB Disqualified Persons (QGI, enforcement — not financial sanctions)",
-            "count": 308,
-            "partial": false
-          },
-          {
-            "id": "ar-repet",
-            "name": "Argentina — RePET (Registro Público de Personas y Entidades vinculadas al terrorismo)",
-            "count": 3385,
-            "partial": false
-          },
-          {
-            "id": "br-bcb-qgp",
-            "name": "Brazil — BCB Prohibited Entities (QGP, enforcement — not financial sanctions)",
-            "count": 2,
+            "id": "tr-masak",
+            "name": "Turkey — MASAK asset-freeze lists (Law 6415/7262)",
+            "count": 2676,
             "partial": false
           },
           {
@@ -253,15 +217,51 @@
             "partial": false
           },
           {
-            "id": "mx-sat-69b",
-            "name": "Mexico — SAT Art. 69-B EFOS list (tax-integrity signal, not sanctions)",
-            "count": 12256,
+            "id": "jo-amlu",
+            "name": "Jordan — AMLU National Sanctions List",
+            "count": 112,
+            "partial": false
+          },
+          {
+            "id": "eg-mlcu",
+            "name": "Egypt — MLCU Domestic Terrorist Lists",
+            "count": 14968,
+            "partial": false
+          },
+          {
+            "id": "qa-nctc",
+            "name": "Qatar — NCTC Unified Sanction List (JSON)",
+            "count": 2273,
+            "partial": false
+          },
+          {
+            "id": "br-bcb-qgi",
+            "name": "Brazil — BCB Disqualified Persons (QGI, enforcement — not financial sanctions)",
+            "count": 308,
+            "partial": false
+          },
+          {
+            "id": "br-bcb-qgp",
+            "name": "Brazil — BCB Prohibited Entities (QGP, enforcement — not financial sanctions)",
+            "count": 2,
+            "partial": false
+          },
+          {
+            "id": "ar-repet",
+            "name": "Argentina — RePET (Registro Público de Personas y Entidades vinculadas al terrorismo)",
+            "count": 3385,
             "partial": false
           },
           {
             "id": "ng-nigsac",
             "name": "Nigeria — NSC Sanctions List (NigSAC)",
             "count": 80,
+            "partial": false
+          },
+          {
+            "id": "mx-sat-69b",
+            "name": "Mexico — SAT Art. 69-B EFOS list (tax-integrity signal, not sanctions)",
+            "count": 12256,
             "partial": false
           },
           {
@@ -283,12 +283,6 @@
             "partial": false
           },
           {
-            "id": "tn-cnlct",
-            "name": "Tunisia — National Counter-Terrorism List (CNLCT)",
-            "count": 166,
-            "partial": false
-          },
-          {
             "id": "nz-mfat-russia",
             "name": "New Zealand — MFAT Russia Sanctions Register",
             "count": 4923,
@@ -301,21 +295,27 @@
             "partial": false
           },
           {
+            "id": "tn-cnlct",
+            "name": "Tunisia — National Counter-Terrorism List (CNLCT)",
+            "count": 166,
+            "partial": false
+          },
+          {
             "id": "az-fiu",
             "name": "Azerbaijan: FMS Domestic List (OpenSanctions)",
             "count": 70,
             "partial": false
           },
           {
-            "id": "my-moha",
-            "name": "Malaysia — MOHA Sanctions List",
-            "count": 164,
-            "partial": false
-          },
-          {
             "id": "sg-terrorists",
             "name": "Singapore — Targeted Financial Sanctions",
             "count": 43,
+            "partial": false
+          },
+          {
+            "id": "my-moha",
+            "name": "Malaysia — MOHA Sanctions List",
+            "count": 164,
             "partial": false
           },
           {
@@ -343,15 +343,15 @@
             "partial": false
           },
           {
-            "id": "in-mha",
-            "name": "India — MHA Banned Organizations",
-            "count": 383,
-            "partial": false
-          },
-          {
             "id": "th-designated",
             "name": "Thailand — Designated Persons List",
             "count": 784,
+            "partial": false
+          },
+          {
+            "id": "in-mha",
+            "name": "India — MHA Banned Organizations",
+            "count": 383,
             "partial": false
           },
           {
@@ -391,21 +391,27 @@
             "partial": false
           },
           {
-            "id": "idb-sanctions",
-            "name": "Inter-American Development Bank: Sanctioned Firms & Individuals (OpenSanctions mirror)",
-            "count": 1283,
-            "partial": false
-          },
-          {
             "id": "cz-mzv-national",
             "name": "Czechia — MFA National Sanctions List (Vnitrostátní sankční seznam, CSV)",
             "count": 34,
             "partial": false
           },
           {
-            "id": "pl-mswia-sanctions",
-            "name": "Poland — Ministry of the Interior and Administration (MSWiA): List of persons and entities subject to sanctions",
-            "count": 461,
+            "id": "idb-sanctions",
+            "name": "Inter-American Development Bank: Sanctioned Firms & Individuals (OpenSanctions mirror)",
+            "count": 1283,
+            "partial": false
+          },
+          {
+            "id": "md-sis-terror",
+            "name": "Moldova — SIS Anti-Terrorist Centre: List of persons, entities and groups involved in terrorist activity",
+            "count": 821,
+            "partial": false
+          },
+          {
+            "id": "ee-vm-belarus",
+            "name": "Estonia — MFA: Sanctions of the Government of the Republic in view of the situation in Belarus (entry bans)",
+            "count": 615,
             "partial": false
           },
           {
@@ -421,15 +427,9 @@
             "partial": false
           },
           {
-            "id": "ee-vm-belarus",
-            "name": "Estonia — MFA: Sanctions of the Government of the Republic in view of the situation in Belarus (entry bans)",
-            "count": 615,
-            "partial": false
-          },
-          {
-            "id": "ee-vm-russia-ukraine",
-            "name": "Estonia — MFA: Sanction to protect Estonia's security and interests and against the actions of the Russian Federation in Ukraine (asset freeze + entry ban)",
-            "count": 5,
+            "id": "pl-mswia-sanctions",
+            "name": "Poland — Ministry of the Interior and Administration (MSWiA): List of persons and entities subject to sanctions",
+            "count": 461,
             "partial": false
           },
           {
@@ -442,6 +442,12 @@
             "id": "ci-centif-1373",
             "name": "Côte d'Ivoire: CENTIF national list of persons designated as affiliated with terrorism (UNSCR 1373)",
             "count": 83,
+            "partial": false
+          },
+          {
+            "id": "ee-vm-russia-ukraine",
+            "name": "Estonia — MFA: Sanction to protect Estonia's security and interests and against the actions of the Russian Federation in Ukraine (asset freeze + entry ban)",
+            "count": 5,
             "partial": false
           },
           {
@@ -463,6 +469,12 @@
             "partial": false
           },
           {
+            "id": "ro-onpcsb-terror",
+            "name": "Romania — Government Decision No. 1.272/2005: List of Suspected Terrorists (ONPCSB)",
+            "count": 458,
+            "partial": false
+          },
+          {
             "id": "rs-apml-domestic",
             "name": "Serbia — APML Domestic List of Designated Persons",
             "count": 21,
@@ -475,27 +487,21 @@
             "partial": false
           },
           {
-            "id": "ro-onpcsb-terror",
-            "name": "Romania — Government Decision No. 1.272/2005: List of Suspected Terrorists (ONPCSB)",
-            "count": 458,
-            "partial": false
-          },
-          {
             "id": "ch-fiaa-pep-freezes",
             "name": "Switzerland — FDFA asset freezes of foreign politically exposed persons (FIAA)",
             "count": 70,
             "partial": false
           },
           {
-            "id": "pl-giif-art118",
-            "name": "Poland — GIIF list under art. 118 of the AML/CFT Act (Ministry of Finance)",
-            "count": 481,
-            "partial": false
-          },
-          {
             "id": "iq-aml-freeze",
             "name": "Iraq — AML/CFT Office Terrorist Fund Freezing Lists",
             "count": 14917,
+            "partial": false
+          },
+          {
+            "id": "pl-giif-art118",
+            "name": "Poland — GIIF list under art. 118 of the AML/CFT Act (Ministry of Finance)",
+            "count": 481,
             "partial": false
           },
           {
@@ -517,21 +523,15 @@
             "partial": false
           },
           {
-            "id": "il-mof-wmd",
-            "name": "Israel — Ministry of Finance WMD proliferation-financing designations",
-            "count": 547,
-            "partial": false
-          },
-          {
             "id": "lt-fntt-freezes",
             "name": "Lithuania — FNTT international financial sanctions (asset freezes)",
             "count": 21,
             "partial": false
           },
           {
-            "id": "ua-sfms-terrorists",
-            "name": "Ukraine — State Financial Monitoring Service list of terrorists",
-            "count": 3925,
+            "id": "il-mof-wmd",
+            "name": "Israel — Ministry of Finance WMD proliferation-financing designations",
+            "count": 547,
             "partial": false
           },
           {
@@ -541,9 +541,21 @@
             "partial": false
           },
           {
+            "id": "ua-sfms-terrorists",
+            "name": "Ukraine — State Financial Monitoring Service list of terrorists",
+            "count": 3925,
+            "partial": false
+          },
+          {
             "id": "us-state-klepto-hr-visa",
             "name": "US — State Department anti-kleptocracy and human-rights visa restrictions (s.7031(c))",
             "count": 528,
+            "partial": false
+          },
+          {
+            "id": "ch-seco",
+            "name": "Switzerland — SECO sanctions list (XML)",
+            "count": 48186,
             "partial": false
           },
           {
@@ -573,14 +585,11 @@
         "servedByFallback": [],
         "notes": [
           "Internal — Firm Watchlist has no entries - optional internal list, coverage unaffected",
-          "EU — Consolidated financial sanctions list (CSV) could not be loaded (the endpoint requires a sign-in: redirected to the login page ecas.ec.europa.eu/cas/login (307 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+3 cookie) -> 303 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+1 cookie) -> 307 ecas.ec.europa.eu) - this source now needs a personal download token: set the EU_FSF_TOKEN repository secret - coverage degraded",
           "Belgium — FOD Financiën consolidated financial sanctions (national additions) could not be loaded (fetch failed <- ECONNRESET: read ECONNRESET) - coverage degraded",
-          "Canada — Consolidated Autonomous Sanctions (SEMA, XML) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.international.gc.ca:443, timeout: 10000ms)) - coverage degraded",
-          "France — Registre national des gels (DGT) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)) - coverage degraded",
-          "Switzerland — SECO sanctions list (XML) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.sesam.search.admin.ch:443, timeout: 10000ms)) - fallback ch-seco-opensanctions loaded successfully; coverage preserved",
-          "Brazil — TCU Debarred Companies (Licitantes Inidôneos) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: contas.tcu.gov.br:443, timeout: 10000ms)) - coverage degraded",
-          "Brazil — TCU Disqualified Individuals (Inabilitados) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: contas.tcu.gov.br:443, timeout: 10000ms)) - coverage degraded",
-          "Moldova — SIS Anti-Terrorist Centre: List of persons, entities and groups involved in terrorist activity could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: antiteror.sis.md:443, timeout: 10000ms)) - coverage degraded"
+          "EU — Consolidated financial sanctions list (CSV) could not be loaded (the endpoint requires a sign-in: redirected to the login page ecas.ec.europa.eu/cas/login (307 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+3 cookie) -> 303 webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content (+1 cookie) -> 307 ecas.ec.europa.eu) - this source now needs a personal download token: set the EU_FSF_TOKEN repository secret - coverage degraded",
+          "Brazil — TCU Debarred Companies (Licitantes Inidôneos) could not be loaded (HTTP 404) - coverage degraded",
+          "Brazil — TCU Disqualified Individuals (Inabilitados) could not be loaded (HTTP 404) - coverage degraded",
+          "France — Registre national des gels (DGT) could not be loaded (fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)) - coverage degraded"
         ]
       }
     },
@@ -588,8 +597,6 @@
       "operational": true,
       "reasons": [],
       "warnings": [
-        "552 subjects had reduced adverse-media source redundancy",
-        "Google News unavailable for 552 subject(s)",
         "GDELT switched off for this run (GDELT_NEWS=0)",
         "Yahoo News switched off for this run (YAHOO_NEWS=0)"
       ],
@@ -599,6 +606,7 @@
         "matrixTotal": 83,
         "rotationCycleDays": 0,
         "globalBackbones": [
+          "Google News RSS",
           "Bing News"
         ],
         "disabledBackbones": [
@@ -606,13 +614,13 @@
           "Yahoo News"
         ],
         "backboneFailures": {
-          "googleNews": 552,
+          "googleNews": 0,
           "gdelt": 0,
           "bing": 0,
           "yahoo": 0
         },
         "errors": 0,
-        "partialSubjects": 552,
+        "partialSubjects": 0,
         "retryAttempted": 0,
         "retryRecovered": 0,
         "secondPassAttempted": 0,
@@ -639,7 +647,7 @@
         ],
         "partial": false,
         "harvestedAt": "2026-12-12T15:50:33.567Z",
-        "ageHours": 153.4,
+        "ageHours": 154.5,
         "floor": 5000,
         "dailyScreenActive": true,
         "dailyScreenCount": 423740,
