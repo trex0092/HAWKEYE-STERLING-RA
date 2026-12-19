@@ -2,63 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-consolidated",
-      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-09-05T08:58:40.625Z",
-      "prevCount": 442,
-      "newCount": null,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33956718747,
-        "startedAt": "2026-09-05T08:58:44Z"
-      },
-      "status": "complete",
-      "chainPrev": "7779cef409d491d923f07a95ae0a421b72c9166f4b95331be97f9606570d6ade",
-      "chainHash": "f37d59b2ea49afb50581f691075887e54e0bec71553b175179f7dd237e25d0d5",
-      "latencyHours": 0,
-      "resolutionHash": "ee2a2ae125bab402944b975aa00d00d66148293a9b6b05a369035fa035c2a479"
-    },
-    {
-      "id": "un-consolidated",
-      "list": "UN Security Council — Consolidated list (XML)",
-      "change": "list changed",
-      "publicationDate": "2026-09-04",
-      "detectedAt": "2026-09-05T08:58:40.625Z",
-      "prevCount": 1011,
-      "newCount": 1011,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 33956718747,
-        "startedAt": "2026-09-05T08:58:44Z"
-      },
-      "status": "complete",
-      "chainPrev": "f37d59b2ea49afb50581f691075887e54e0bec71553b175179f7dd237e25d0d5",
-      "chainHash": "7caf9ccd9a219eaebb032a0239eb50387a10bce13eac30d6bcf06bcb9fa951de",
-      "latencyHours": 0,
-      "resolutionHash": "1c0870c53467b774bc1cdcfd91bfc455b99f7d0815f246a9e5e14c786918cbef"
-    },
-    {
-      "id": "ofac-sdn",
-      "list": "US OFAC — SDN list (CSV)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-09-09T08:13:04.053Z",
-      "prevCount": 19330,
-      "newCount": 19366,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 34327914166,
-        "startedAt": "2026-09-09T08:13:09Z"
-      },
-      "status": "complete",
-      "chainPrev": "7caf9ccd9a219eaebb032a0239eb50387a10bce13eac30d6bcf06bcb9fa951de",
-      "chainHash": "ce36d8d20df7fc331bcd541e74c69ccbd7ed57ba6e131d701d1209d86a319918",
-      "latencyHours": 0,
-      "resolutionHash": "79b1469f5fc78f3b2b2a72befe1eae2de2641f82ad70c347a4eebcc4a92cdf3e"
-    },
-    {
       "id": "ofac-sdn-alt",
       "list": "US OFAC — SDN a.k.a. list (alt.csv)",
       "change": "list changed",
@@ -3777,6 +3720,45 @@
       "status": "pending-rescreen",
       "chainPrev": "4934fdbbcb4ebcbc97d7d1af189be4d186a47b81153d0801252a0accebef8c32",
       "chainHash": "403ca739a0e62a6fa0751f75b6a02f43fd927a7d1a7ab81c06905d733f119878"
+    },
+    {
+      "id": "ofac-sdn",
+      "list": "US OFAC — SDN list (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-19T01:09:26.373Z",
+      "prevCount": 19618,
+      "newCount": 19636,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "403ca739a0e62a6fa0751f75b6a02f43fd927a7d1a7ab81c06905d733f119878",
+      "chainHash": "8b4ce5046b761197808291e85dec82ee5dbaeb9a4d554f2816e0c2001ec7df26"
+    },
+    {
+      "id": "ofac-sdn-alt",
+      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-19T01:09:26.373Z",
+      "prevCount": 20230,
+      "newCount": 20246,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "8b4ce5046b761197808291e85dec82ee5dbaeb9a4d554f2816e0c2001ec7df26",
+      "chainHash": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2"
+    },
+    {
+      "id": "ofac-consolidated",
+      "list": "US OFAC — Consolidated (non-SDN) list (XML)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-19T01:09:26.373Z",
+      "prevCount": 442,
+      "newCount": null,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2",
+      "chainHash": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e"
     }
   ]
 }
