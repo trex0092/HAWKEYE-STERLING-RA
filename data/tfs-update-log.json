@@ -2,25 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-sdn-alt",
-      "list": "US OFAC — SDN a.k.a. list (alt.csv)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-09-09T08:13:04.053Z",
-      "prevCount": 20146,
-      "newCount": 20183,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 34327914166,
-        "startedAt": "2026-09-09T08:13:09Z"
-      },
-      "status": "complete",
-      "chainPrev": "ce36d8d20df7fc331bcd541e74c69ccbd7ed57ba6e131d701d1209d86a319918",
-      "chainHash": "8fc004b2a7b461343bb0b7093e6de7d8b385602b14fc0a7abc04a25e5df8442e",
-      "latencyHours": 0,
-      "resolutionHash": "fb0e4c8d5dfb7c42eda0524d3833b6f9b4574de06294e3716dac68679524c1a9"
-    },
-    {
       "id": "ofac-consolidated",
       "list": "US OFAC — Consolidated (non-SDN) list (XML)",
       "change": "list changed",
@@ -3759,6 +3740,19 @@
       "status": "pending-rescreen",
       "chainPrev": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2",
       "chainHash": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e"
+    },
+    {
+      "id": "eu-fsf",
+      "list": "EU — Consolidated financial sanctions list (CSV)",
+      "change": "list changed",
+      "publicationDate": null,
+      "detectedAt": "2026-12-21T12:52:15.556Z",
+      "prevCount": 44874,
+      "newCount": 51979,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e",
+      "chainHash": "0c35729c335a24c3430d935f581a8a0e227ce649dc57c5ffb3ec70c23175ecab"
     }
   ]
 }
