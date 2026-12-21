@@ -22,7 +22,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183618",
       "error": "HTTP 403",
-      "errorStreak": 23
+      "errorStreak": 24
     },
     "uae-namlcftc": {
       "hash": "974234e337221e78a0a19a718f70910d559f55213a571374ff5ce8acb2bd4f7f",
@@ -34,7 +34,7 @@
       "prevHash": "8a9d28812faae18ecb74b740b1afe3cb99c776671d030838563cc80e7fcaced0",
       "via": "web.archive.org save-page-now 20261208183635",
       "error": "HTTP 403",
-      "errorStreak": 23
+      "errorStreak": 24
     },
     "uae-eocn": {
       "hash": "3fb4feea5d90986bf8dbf3cef45a931c1fabfc5e85c50eb87e79b972f41d4ade",
@@ -84,7 +84,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183549",
       "error": "HTTP 403",
-      "errorStreak": 23
+      "errorStreak": 24
     },
     "wolfsberg": {
       "hash": "953666f3803a6b5a8f259d8a7fe32c63e3d77d2d84f61375378ded9d7989a20a",
@@ -92,9 +92,11 @@
       "checkedAt": "2026-12-21",
       "changedAt": "2026-11-13",
       "contentAsOf": "2026-12-21",
-      "status": 200,
+      "status": 502,
       "prevHash": "11746bff1c797708203dd5da591705036d94267c9f95f6e2b60c8b5843067043",
-      "fp": 2
+      "fp": 2,
+      "error": "HTTP 502",
+      "errorStreak": 1
     },
     "rmi": {
       "hash": "079349c455c655e84e59c69f5e53fcbafc45875af935db333199624bf6734eba",
@@ -127,7 +129,7 @@
       "fp": 2,
       "via": "web.archive.org snapshot 20261207211555",
       "error": "HTTP 403",
-      "errorStreak": 23
+      "errorStreak": 24
     },
     "ofac": {
       "hash": "aac47f846ba908d41f2ec66cfbe0a3c211709d40b67ad2adb6179741ec0e7edc",
@@ -209,13 +211,13 @@
       "fp": 2
     },
     "rjc": {
-      "hash": "f7d1f1a2f9f54272f3f8bfe287ad714e2b1bc1f6bb84e463ec10f709651261d6",
-      "bytes": 109093,
+      "hash": "75dd6e674a2ccada88aab6fb5964fedc0f882d6a53a25ce0fcf28cb8e9f7bd33",
+      "bytes": 109177,
       "checkedAt": "2026-12-21",
       "changedAt": "2026-12-21",
       "contentAsOf": "2026-12-21",
       "status": 200,
-      "prevHash": "ebb072a230064898eab556316a1115f8a0a8fef9d64424b7b249128c34eb443f",
+      "prevHash": "f7d1f1a2f9f54272f3f8bfe287ad714e2b1bc1f6bb84e463ec10f709651261d6",
       "fp": 2
     },
     "eu-ai-act": {
