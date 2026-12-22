@@ -131,6 +131,45 @@
       "human_oversight": "Human-in-the-loop. Labels are decision support attached to raw evidence; the MLRO reviews and records every screening decision.",
       "data_retention": "Transient API inference; the surface persists nothing server-side. See docs/aims/anthropic-dpa-execution-pack.md Schedule A and docs/governance/data-retention.md.",
       "status": "runtime configuration unverified from repository; default is OFF, while the third-party register records an owner attestation that LLM_TRIAGE=1 was enabled on 2026-07-16; DPA/runtime reconciliation remains open under item 36"
+    },
+    {
+      "id": "github-compliance-agents",
+      "name": "GitHub compliance agents (135 profiles)",
+      "classification": "Assistive generative-AI (read-only repository assistants, human-invoked)",
+      "agentic": true,
+      "autonomy": "Runs only when a person selects a profile. Each profile requests read and search tools only: no edit, command, web or connector access. It takes no compliance action and writes no record.",
+      "surface_file": ".github/agents/sanctions-tfs-analyst.agent.md",
+      "surface_dir": ".github/agents",
+      "ui": "GitHub: repository Agents tab",
+      "provider": "GitHub Copilot (GitHub-hosted; not called by any code in this repository)",
+      "models": [
+        {
+          "mode": "agent-session",
+          "model": "GitHub Copilot default",
+          "note": "No model is pinned in the profiles; GitHub selects it. The model in use cannot be verified from this repository."
+        }
+      ],
+      "personas": 135,
+      "risk_tier": "LOW",
+      "risk_tier_rationale": "Approved scope is public repository material only, with no customer, employee or case data, and no write tool. The tier holds only inside that scope: entering real data would be the shadow-AI event in risk R-21, and the ban on doing so rests on operator discipline, not on a technical block.",
+      "eu_ai_act_class": "Minimal risk. Internal research and drafting support over public files; a person makes every decision.",
+      "inputs": [
+        "The user's question",
+        "Files already public in this repository"
+      ],
+      "outputs": [
+        "An answer in the agent session with file citations. GitHub states that sessions are visible to anyone with access to the repository, and this repository is public."
+      ],
+      "controls": [
+        "Tools limited to read and search in every profile (test/prompt-register.test.mjs)",
+        "Automatic selection disabled; a person must choose the profile",
+        "Identical shared rules in every profile: no real customer or case data, no final decision, cite the file, no tipping-off (test/prompt-register.test.mjs)",
+        "Every profile fingerprinted in data/prompt-assets.json",
+        "Kill switch: disable the Copilot coding agent for this repository, or delete .github/agents"
+      ],
+      "human_oversight": "Human-in-the-loop. The MLRO makes and records every decision outside the agent session.",
+      "data_retention": "Session history is held by GitHub under the account's GitHub terms; the retention period is not verified in this repository. No case data may be entered.",
+      "status": "profiles available from the repository; MLRO ratification pending; not approved for customer, employee or case data; live behaviour in GitHub not yet evaluated"
     }
   ],
   "shadow_ai_note": "No AI surfaces exist in the suite beyond the three registered above (advisor, reg-draft, ai-triage). The RA scoring engine (index.html), the operations console (console.html), and all watcher scripts (fatf-watchdog, sanctions-watch/screen, regulatory-watch detection, expiry notifier) are deterministic and rules-based, not AI. The eval harnesses (scripts/advisor-eval.mjs, scripts/advisor-bias-eval.mjs) call the model API as assurance controls over the advisor surface and are listed in its controls, not as separate surfaces. Any new AI surface MUST be added to this register before deployment; test/ai-assets.test.js scans the codebase for model-API callers and fails CI on an unregistered surface."
