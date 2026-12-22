@@ -1589,6 +1589,11 @@ check('PEP checkpoint: the time budget leaves the pause runway before the job ti
       /backlog=1/.test(plan) && /backlog=0/.test(plan)
       && /!d\.partial/.test(plan) && /::error::no checkpoint/.test(plan)
       && /needs: plan\s*\n\s*if: needs\.plan\.outputs\.backlog == '1'/.test(shardWf));
+    check('PEP shard: only a labels-phase checkpoint is sharded; a sweep in progress is a no-op and an unreadable one fails',
+      /labels\)\s*\n\s*echo "backlog=1"/.test(plan)
+      && /holders\|positions\)\s*\n\s*echo "backlog=0"/.test(plan)
+      && /\*\)\s*\n\s*echo "::error::the checkpoint[^\n]*\n\s*exit 1/.test(plan)
+      && (plan.match(/backlog=1/g) || []).length === 1);
     /* The merge job holds contents: write only, so a dispatch from it 403s,
        turns the successful merge red and suppresses the watchdog refresh. */
     const mergeJob = shardWf.slice(shardWf.indexOf('  merge:'))

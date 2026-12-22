@@ -111,6 +111,34 @@ export function firstDivergence(repoBuf, liveBuf, { context = 40, cap = 160 } = 
   };
 }
 
+/* The one serve-time change that is not drift: since December 2026 Netlify adds
+ * this advertising comment to every HTML page it serves, straight after the
+ * charset tag. It is an HTML comment, so it runs nothing and shows nothing.
+ *
+ * The text is matched word for word. Only the campaign UUID may vary. A changed
+ * word, a second copy, any other position or any extra byte leaves the page
+ * different from the repo and the check stays red. */
+const NETLIFY_COMMENT_HEAD = '<meta charset="UTF-8">\n';
+const NETLIFY_COMMENT = new RegExp('^' + [
+  '<!-- This site is hosted on Netlify. Anyone can build and deploy a site',
+  '     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=UUID',
+  '     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->',
+  '',
+].join('\n').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  .replace('UUID', '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'));
+
+/** True when `live` is exactly `repo` plus that one Netlify comment. Pure. */
+export function isNetlifyCommentOnly(name, repo, live) {
+  if (path.extname(name) !== '.html') return false;
+  const text = live.toString('latin1');
+  const at = text.indexOf(NETLIFY_COMMENT_HEAD);
+  if (at < 0) return false;
+  const start = at + NETLIFY_COMMENT_HEAD.length;
+  const m = NETLIFY_COMMENT.exec(text.slice(start, start + 1024));
+  if (!m) return false;
+  return Buffer.concat([live.subarray(0, start), live.subarray(start + m[0].length)]).equals(repo);
+}
+
 /** Root-level assets the site publishes, discovered from disk. */
 export function discoverServedAssets(root = REPO_ROOT) {
   const roots = readdirSync(root, { withFileTypes: true })
@@ -360,9 +388,11 @@ export async function compare({ origin, graceSeconds = 86400, timeoutMs = 30000,
     const fetched = await fetchAsset(origin, name, timeoutMs);
     if (fetched.status === 'ok') {
       const liveHash = sha256(fetched.body);
-      const match = liveHash === repoHash;
+      const netlifyComment = liveHash !== repoHash && isNetlifyCommentOnly(name, repoBody, fetched.body);
+      const match = liveHash === repoHash || netlifyComment;
       results.push({
         name,
+        netlifyComment,
         status: match ? 'match' : 'differ',
         repoHash,
         liveHash,
@@ -438,7 +468,7 @@ async function main() {
     const mark = { match: 'ok    ', differ: 'STALE ', missing: 'ABSENT', error: 'ERROR ' }[r.status];
     const note =
       r.status === 'match'
-        ? r.repoHash.slice(0, 12)
+        ? r.repoHash.slice(0, 12) + (r.netlifyComment ? '  (+ Netlify hosting comment)' : '')
         : r.status === 'differ'
           ? `repo ${r.repoHash.slice(0, 12)} != live ${r.liveHash.slice(0, 12)}`
           : r.detail || '';
@@ -453,6 +483,10 @@ async function main() {
     console.log(`\n  ${r.name}: first divergence at byte ${e.at} (repo ${e.repoBytes} B, live ${e.liveBytes} B)`);
     console.log(`    repo: ${e.repo}`);
     console.log(`    live: ${e.live}`);
+  }
+  const commented = results.filter((r) => r.netlifyComment).map((r) => r.name);
+  if (commented.length) {
+    annotate(`::notice::Netlify adds its own hosting comment to ${commented.length} page(s): ${commented.join(', ')}. Every other byte matches the repo.`);
   }
   console.log('');
   console.log(`asset comparison: ${decision.verdict.toUpperCase()} — ${decision.reason}`);
