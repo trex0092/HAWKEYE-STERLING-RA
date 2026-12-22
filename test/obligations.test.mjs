@@ -83,16 +83,36 @@ for (const o of reg.obligations.filter((x) => x.calendar_duty)) {
   check('obligation "' + o.id + '" calendar_duty exists (' + o.calendar_duty + ')', dutyIds.has(o.calendar_duty));
 }
 
-/* ── 3. Honesty: a partial row must name the human act that closes it ───── */
+/* ── 3. Honesty: an unmet row must name the human act that closes it ────────
+   "pending" is included on purpose: until 22 Dec 2026 only "partial" was, and
+   the two duties furthest from done had no action tracking them at all. */
 const register = read('docs/governance/open-actions-register.md');
 const registerItems = new Set([...register.matchAll(/^\|\s*(\d+)\s*\|/gm)].map((m) => Number(m[1])));
 check('parsed the open-actions register (' + registerItems.size + ' items)', registerItems.size > 0);
 for (const o of reg.obligations) {
-  if (o.status !== 'partial') continue;
-  check('partial obligation "' + o.id + '" names an open-actions item', Number.isInteger(o.open_action));
+  if (o.status !== 'partial' && o.status !== 'pending') continue;
+  check(o.status + ' obligation "' + o.id + '" names an open-actions item', Number.isInteger(o.open_action));
   if (Number.isInteger(o.open_action)) {
-    check('partial obligation "' + o.id + '" references a live register item (' + o.open_action + ')', registerItems.has(o.open_action));
+    check(o.status + ' obligation "' + o.id + '" references a live register item (' + o.open_action + ')', registerItems.has(o.open_action));
   }
+}
+
+/* The business-wide risk assessment workpaper is public, so it must stay blank:
+   a filled cell would publish where the firm's controls are weak. */
+{
+  const wp = read('docs/governance/business-wide-risk-assessment-workpaper.md');
+  const cells = (line) => line.split('|').slice(1, -1).map((c) => c.trim());
+  const risks = wp.split('\n').filter((l) => /^\| [A-F]\d+ \|/.test(l)).map(cells);
+  check('workpaper has risk rows in all five domains and a separate PF section',
+    risks.length > 0 && ['A', 'B', 'C', 'D', 'E', 'F'].every((d) => risks.some((r) => r[0].startsWith(d))));
+  check('workpaper assesses PF on its own and covers all three pillars',
+    risks.every((r) => (r[0][0] === 'F') === (r[2] === 'PF')) && ['ML', 'TF', 'PF'].every((p) => risks.some((r) => r[2].includes(p))));
+  check('workpaper risk rows carry no score or rating (this repository is public)',
+    risks.every((r) => r.length === 9 && r.slice(5).every((c) => c === '☐')));
+  const answers = wp.split(/^## /m).filter((s) => /^[24567]\. /.test(s))
+    .flatMap((s) => s.split('\n').filter((l) => l.startsWith('|')).slice(2).map(cells));
+  check('workpaper sources, treatment, conclusion, approval and registration answers are blank',
+    answers.length > 0 && answers.every((r) => r.slice(1).every((c) => c === '☐')));
 }
 // A "met" row must not be waiting on anything.
 for (const o of reg.obligations.filter((x) => x.status === 'met')) {

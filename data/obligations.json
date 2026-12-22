@@ -287,11 +287,13 @@
         "docs/aims/ai-risk-register.md"
       ],
       "evidence": [
+        "docs/governance/business-wide-risk-assessment-workpaper.md",
         "docs/aims/management-review.md"
       ],
       "watch_source": "uae-moe",
       "status": "pending",
-      "note": "The repository holds the AI-system risk register (R-01…R-20), not the firm's business-wide assessment. The EWRA covers customers, products, channels and geographies the repository has no sight of; it is firm-side work.",
+      "open_action": 45,
+      "note": "The repository holds the AI-system risk register (R-01…R-20), not the firm's business-wide assessment. The EWRA covers customers, products, channels and geographies the repository has no sight of; it is firm-side work. A blank workpaper that follows the method is ready; it is not an assessment.",
       "source_citation": {
         "basis": "needs-source",
         "article": null,
@@ -459,11 +461,13 @@
         "data/compliance-calendar.json"
       ],
       "evidence": [
+        "docs/governance/business-wide-risk-assessment-workpaper.md",
         "docs/executive/regulatory-readiness.md"
       ],
       "watch_source": "uae-fiu",
       "status": "pending",
-      "note": "Registration and credential currency are firm-side facts the repository cannot observe. Add the renewal anniversary to the compliance calendar once the date is known.",
+      "open_action": 46,
+      "note": "Registration and credential currency are firm-side facts the repository cannot observe. Add the renewal anniversary to the compliance calendar once the date is known. The checks the MLRO must confirm are listed in section 7 of the workpaper.",
       "source_citation": {
         "basis": "needs-source",
         "article": null,
@@ -612,5 +616,5 @@
       }
     }
   ],
-  "coverage_note": "Every obligation names the Regulatory Watch source that would tell us it changed, or states why none applies. test/obligations.test.mjs verifies that each watch_source exists in data/reg-sources.json, each calendar_duty exists in data/compliance-calendar.json, every control and evidence path exists on disk, every partial row names an open-actions register item, and that no obligation cites a repealed instrument (FDL 20/2018, Cabinet Decision 10/2019) as an operative basis."
+  "coverage_note": "Every obligation names the Regulatory Watch source that would tell us it changed, or states why none applies. test/obligations.test.mjs verifies that each watch_source exists in data/reg-sources.json, each calendar_duty exists in data/compliance-calendar.json, every control and evidence path exists on disk, every partial or pending row names an open-actions register item, and that no obligation cites a repealed instrument (FDL 20/2018, Cabinet Decision 10/2019) as an operative basis."
 }

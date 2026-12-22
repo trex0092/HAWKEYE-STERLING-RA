@@ -43,13 +43,13 @@
 | OB-07 | Tipping-off prohibition | FDL 10/2025, Art. 25 | MLRO | ✅ met |
 | OB-08 | Record-keeping and production on request | FDL 10/2025 | MLRO | ✅ met |
 | OB-09 | MLRO appointment, independence and authority | FDL 10/2025 · CR 134/2025 | Board | 🟡 partial — item 4 |
-| OB-10 | Business-wide (enterprise) AML/CFT risk assessment | FDL 10/2025 · CR 134/2025 | MLRO | 🔴 pending — firm-side |
+| OB-10 | Business-wide (enterprise) AML/CFT risk assessment | FDL 10/2025 · CR 134/2025 | MLRO | 🔴 pending — item 45 |
 | OB-11 | Role-appropriate training and training records | FDL 10/2025 · CR 134/2025 | MLRO | 🟡 partial — item 7 |
 | OB-12 | Independent audit of the AML/CFT programme | FDL 10/2025 · CR 134/2025 | Internal Audit | 🟡 partial — item 8 |
 | OB-13 | DPMS cash-threshold reporting (AED 55,000, single or linked) | FDL 10/2025 · CR 134/2025 | MLRO | 🟡 partial — item 6 |
 | OB-14 | PDPL: lawful basis, minimisation, cross-border transfer | FDL 45/2021 | MLRO / DPO | 🟡 partial — item 11 |
 | OB-15 | Designation-list currency and change detection | CR 74/2020 | Compliance Eng. | ✅ met |
-| OB-16 | Supervisor and goAML registration currency | FDL 10/2025 | MLRO / firm | 🔴 pending — firm-side |
+| OB-16 | Supervisor and goAML registration currency | FDL 10/2025 | MLRO / firm | 🔴 pending — item 46 |
 | OB-20 | Assess and control **proliferation financing** as a standalone risk | FDL 10/2025, Art. 3(3) · CR 134/2025 | MLRO | 🟡 partial — item 18 |
 | OB-21 | Wire-transfer originator/beneficiary data at or above AED 3,500 | CR 134/2025 | MLRO | 🟡 partial — item 6 |
 
@@ -68,6 +68,8 @@
   partial row names the open-actions register item that closes it, and CI checks
   that item still exists.
 - **pending** — firm-side obligation the repository cannot discharge or evidence.
+  Every pending row also names the open-actions item that closes it, and CI
+  checks it.
 - **monitored** — not currently applicable; watched so that a change in
   applicability is detected rather than assumed.
 

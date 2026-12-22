@@ -85,7 +85,9 @@ The firm's business-wide assessment is **outstanding** (obligation OB-10,
 firm-side). The repository holds the method above, the AI-system risk register,
 and much of the input data — but the EWRA covers customers, products, channels
 and geographies that no repository control can observe on its own. Producing it
-is the MLRO's task with the business; this method is what it must follow.
+is the MLRO's task with the business; this method is what it must follow. A blank
+[workpaper](../governance/business-wide-risk-assessment-workpaper.md) is ready to copy into the
+firm's own storage (open-actions item 45).
 
 ## 8. Approval
 
