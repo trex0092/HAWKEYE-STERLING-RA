@@ -181,7 +181,10 @@ async function probeOne(s, timeoutMs = 90000) {
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
         accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.9,*/*;q=0.8',
         'accept-language': 'en-US,en;q=0.9',
+        ...(s.postJson ? { 'content-type': 'application/json' } : {}),
       },
+      /* A POST-only register is probed exactly as the screen fetches it. */
+      ...(s.postJson ? { method: 'POST', body: JSON.stringify(s.postJson) } : {}),
     });
     r.status = res.status;
     r.finalUrl = res.url || '';

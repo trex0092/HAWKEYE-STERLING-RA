@@ -1933,6 +1933,42 @@ check('EU FSF declares the French DGT register (all EU freezes, no sign-in) as i
   check('failed EU primary without its fallback loaded stays degraded (never silent)',
     bare.degraded === true && bare.unresolvedSources.includes('eu-fsf') && bare.notes.some(n => /coverage degraded/.test(n)));
 }
+{
+  /* A register that serves its list only to POST (Brazil TCU): postJson sends
+     exactly that constant body; a source without it must stay a plain GET. */
+  const { createServer } = await import('node:http');
+  const { mkdtempSync, writeFileSync: wf } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const seen = [];
+  const srv = createServer((req, res) => {
+    let body = '';
+    req.on('data', c => { body += c; });
+    req.on('end', () => {
+      seen.push(req.method + ' ' + req.url + ' ' + (req.headers['content-type'] || '-') + ' ' + body);
+      res.statusCode = req.method === 'POST' ? 200 : 405;
+      res.end(JSON.stringify([{ nome: 'ALFATEC SERVICOS LTDA', municipio: 'SANTA INES', uf: 'MA', numeroRegistro: '30.139.983/0001-02' }]));
+    });
+  });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const dir = mkdtempSync(join(tmpdir(), 'post-src-'));
+  wf(join(dir, 's.json'), JSON.stringify({ sources: [] }));
+  wf(join(dir, 'e.json'), JSON.stringify({ sources: [
+    { id: 'p', name: 'POST list', url: base + '/post', type: 'json', parser: 'json', postJson: {}, minNames: 1 },
+    { id: 'g', name: 'GET list', url: base + '/get', type: 'json', parser: 'json', minNames: 1 },
+  ] }));
+  const quiet = [console.log, console.warn, console.error];
+  console.log = console.warn = console.error = () => {};
+  let out;
+  try {
+    out = await loadSanctionsLists({ sourcesFile: join(dir, 's.json'), extraFile: join(dir, 'e.json'), listTimeoutMs: 5000 });
+  } finally { [console.log, console.warn, console.error] = quiet; srv.close(); }
+  check('postJson source is fetched by POST with its constant JSON body and screens names only',
+    seen.includes('POST /post application/json {}')
+      && out.lists.length === 1 && out.lists[0].id === 'p' && out.lists[0].names.join() === 'ALFATEC SERVICOS LTDA');
+  check('source without postJson stays a plain GET, and its refusal degrades the run',
+    seen.some(s => s.startsWith('GET /get - ')) && !seen.some(s => s.startsWith('POST /get')) && out.degraded === true);
+}
 
 check('SECO direct source declares its already-enabled SECO mirror as coverage fallback', (() => {
   const extra = JSON.parse(readFileSync(join(ROOT, 'data/sanctions-extra.json'), 'utf8'));
