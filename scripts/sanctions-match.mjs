@@ -1666,28 +1666,158 @@ export function nameVariants(norm, cap = 32) {
   return out;
 }
 
+/* ── Name forms — additive recall layer (screen.py name_forms parity) ────────
+   The recorded name is not always the name on the list. Measured on the
+   independent Cascade pairs: "Bar Trader (ex Crnogorka)" cleared against
+   CRNOGORKA, and "… Sp. z o.o." cleared against the same company with its legal
+   form spelled out. Each such shape yields one extra spelling, screened next to
+   the recorded one.
+
+   ADDITIVE BY CONSTRUCTION: screenName() keeps every hit the recorded name
+   produced, untouched, and only appends hits a form found on a designation the
+   recorded name missed. Those are capped at NAME_FORM_MAX_SCORE so they always
+   read as a POSSIBLE match, never a confirmed one.
+
+   The rules live in data/name-forms.json, read by both engines. FAIL LOUD on a
+   missing or malformed file, like the other matcher tables. */
+export const NAME_FORM_MAX_SCORE = 97;
+function loadNameForms() {
+  const path = new URL('../data/name-forms.json', import.meta.url);
+  const d = JSON.parse(readFileSync(path, 'utf8'));
+  for (const k of ['alias_markers', 'branch_words', 'vessel_prefixes', 'digraphs']) {
+    if (!Array.isArray(d[k]) || !d[k].length) throw new Error('name-forms file: empty ' + k);
+  }
+  for (const k of ['legal_forms', 'abbreviations', 'native_words', 'letters']) {
+    if (!d[k] || !Object.keys(d[k]).length) throw new Error('name-forms file: empty ' + k);
+  }
+  const alt = arr => [...arr].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))
+    .map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const phrases = new Map();   // first token -> [[tokens, replacement]], longest first
+  const add = (from, to) => {
+    const toks = from.split(' ');
+    if (!phrases.has(toks[0])) phrases.set(toks[0], []);
+    phrases.get(toks[0]).push([toks, to]);
+  };
+  for (const [short, spellings] of Object.entries(d.legal_forms)) for (const p of spellings) add(p, short);
+  for (const [k, v] of Object.entries(d.abbreviations)) add(k, v);
+  for (const arr of phrases.values()) arr.sort((a, b) => b[0].length - a[0].length);
+  return {
+    legalTokens: new Set(Object.keys(d.legal_forms).flatMap(k => k.split(' '))),
+    phrases, letters: d.letters, digraphs: d.digraphs, native: d.native_words,
+    scriptRe: new RegExp('[' + Object.keys(d.letters).join('') + ']'),
+    aliasRe: new RegExp('^(.+?)[ (\\[,;]+(?:' + alt(d.alias_markers) + ')[ .:-]+(.+)$', 'i'),
+    branchRe: new RegExp(',[^,]*[ ,](?:' + alt(d.branch_words) + ')(?![a-z]).*$', 'i'),
+    vesselRe: new RegExp('^(?:' + alt(d.vessel_prefixes) + ') +', 'i')
+  };
+}
+const NAME_FORMS = loadNameForms();
+
+function romanizeAlphabet(s) {
+  /* Strip accents first: Greek ά is ordinary alpha for this table. */
+  const plain = s.normalize('NFD').replace(/\p{Mn}+/gu, '').toLowerCase();
+  if (!NAME_FORMS.scriptRe.test(plain)) return s;
+  return plain.split(' ').map(w => {
+    const bare = w.replace(/[^\p{L}\p{N}]+/gu, '');
+    if (Object.hasOwn(NAME_FORMS.native, bare)) return NAME_FORMS.native[bare];
+    let x = w;
+    for (const [from, to] of NAME_FORMS.digraphs) x = x.split(from).join(to);
+    return [...x].map(c => (Object.hasOwn(NAME_FORMS.letters, c) ? NAME_FORMS.letters[c] : c)).join('');
+  }).join(' ');
+}
+
+function foldPhrases(norm) {
+  const toks = norm.replace(/(^| )no (?=[0-9])/g, '$1').split(' '), out = [];   // "No. 8" is "8"
+  for (let i = 0; i < toks.length;) {
+    const hit = (NAME_FORMS.phrases.get(toks[i]) || [])
+      .find(([p]) => p.every((t, j) => toks[i + j] === t));
+    if (hit) { out.push(hit[1]); i += hit[0].length; } else out.push(toks[i++]);
+  }
+  return out.join(' ');
+}
+
+/* The numbers in a name, arabic or roman, as one key. "WARTA 7" and "WARTA 1",
+   or "Mandvi Bay" and "Mandvi Bay II", are different vessels however close the
+   letters are, so a form hit must agree on them. */
+const ROMAN = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9', xi: '11', xii: '12' };
+export function nameNumbers(norm) {
+  return norm.split(' ').map(t => (Object.hasOwn(ROMAN, t) ? ROMAN[t] : t))
+    .filter(t => /^[0-9]+$/.test(t)).map(t => t.replace(/^0+(?=.)/, '')).sort().join(' ');
+}
+
+/* The names must still agree once every legal form and boilerplate word is set
+   aside: two Polish firms sharing "Kruszywa Sp. z o.o." are not one firm. */
+function formsAgree(a, b) {
+  const strip = n => n.split(' ')
+    .filter(t => (t.length > 1 || /[0-9]/.test(t)) && !NAME_FORMS.legalTokens.has(t) && !CORP_STOP.has(t)).join(' ');
+  return indelRatio(strip(a), strip(b)) >= SUBSET_TOKEN_SIM;
+}
+
+/* Extra spellings of a RAW name, as normalized keys, excluding its own key.
+   Empty for the great majority of names. */
+export function nameForms(raw) {
+  const s = foldApostropheVariants(raw).replace(/\s+/g, ' ').trim();
+  /* No real name is this long, and the patterns below are quadratic on hostile
+     input. The recorded name is still screened in full. */
+  if (!s || s.length > 500) return [];
+  const usable = n => n.length >= 4 && screenableTokens(n).length > 0;
+  const rom = romanizeAlphabet(s);
+  const parts = [rom];
+  const m = NAME_FORMS.aliasRe.exec(rom);
+  if (m) {
+    const right = m[2].split(/[)\]]/)[0];
+    /* Both halves must be names: "Fed Ex Corporation" is not two companies. */
+    if (usable(normalizeName(m[1])) && usable(normalizeName(right))) parts.push(m[1], right);
+  }
+  const base = normalizeName(s), out = [];
+  for (const part of parts) {
+    let p = part.replace(/ c\/o .*$/i, '').replace(NAME_FORMS.branchRe, '').trim();
+    /* Brackets and a trailing ", place" are the port of a vessel, but the
+       country of a company ("(Australia) Pty"), so only a vessel loses them. */
+    if (NAME_FORMS.vesselRe.test(p)) p = p.replace(NAME_FORMS.vesselRe, '').replace(/[,([].*$/, '');
+    p = p.replace(/([a-z\u00df-\u00f6\u00f8-\u00ff]{2})(?=[A-Z][a-z])/g, '$1 ');
+    const f = foldPhrases(normalizeName(p));
+    if (f !== base && usable(f) && !out.includes(f)) out.push(f);
+  }
+  return out;
+}
+
 /* Build a name index over the parsed lists for fast candidate lookup.
    lists: [{ id, name, names: [string] }] */
 export function buildIndex(lists) {
+  const index = buildCoreIndex(lists);
+  /* The designations' own extra spellings, in a separate index so entry counts
+     and every recorded-name result stay exactly what they were. */
+  const forms = [];
+  for (const L of (lists || [])) {
+    for (const raw of (L.names || [])) {
+      for (const f of nameForms(raw)) forms.push({ list: L.name, hitName: raw, norm: f });
+    }
+  }
+  index.forms = forms.length ? buildCoreIndex([], forms) : null;
+  return index;
+}
+
+function buildCoreIndex(lists, derived = []) {
   const exact = new Map();   // normName -> [{ list, hitName }]
   const token = new Map();   // sigToken -> number[] (entry indices)
   const entries = [];        // { norm, hitName, list }
-  for (const L of (lists || [])) {
-    for (const raw of (L.names || [])) {
-      const norm = normalizeName(raw);
-      if (!norm) continue;
-      const idx = entries.length;
-      entries.push({ norm, hitName: raw, list: L.name });
-      let ex = exact.get(norm);
-      if (!ex) exact.set(norm, ex = []);
-      ex.push({ list: L.name, hitName: raw });
-      for (const t of sigTokens(norm)) {
-        let arr = token.get(t);
-        if (!arr) token.set(t, arr = []);
-        arr.push(idx);
-      }
+  const addEntry = (norm, raw, list) => {
+    if (!norm) return;
+    const idx = entries.length;
+    entries.push({ norm, hitName: raw, list });
+    let ex = exact.get(norm);
+    if (!ex) exact.set(norm, ex = []);
+    ex.push({ list, hitName: raw });
+    for (const t of sigTokens(norm)) {
+      let arr = token.get(t);
+      if (!arr) token.set(t, arr = []);
+      arr.push(idx);
     }
+  };
+  for (const L of (lists || [])) {
+    for (const raw of (L.names || [])) addEntry(normalizeName(raw), raw, L.name);
   }
+  for (const d of derived) addEntry(d.norm, d.hitName, d.list);
   /* ── Fuzzy-blocking keys over the UNIQUE significant tokens ────────────────
      The exact-token candidate index above is blind to a subject whose every
      token carries an out-of-transliteration-group typo ("Vladimyr Putyn" vs
@@ -1820,6 +1950,41 @@ export function lostScriptLetters(name) {
    { name, topScore, band, recommendation, hitCount, lists[] }; recommendation
    is 'sanctions-match' (hits), 'review' (not auto-screenable) or 'clear'. */
 export function screenName(name, index, threshold = 85, phonetic = '1') {
+  const base = screenNameCore(name, index, threshold, phonetic);
+  if (!index || !index.entries.length) return base;
+  const forms = nameForms(name);
+  if (!forms.length && !index.forms) return base;
+  const baseLists = base.lists.filter(h => h.list !== MANUAL_REVIEW_LIST);
+  const seen = new Set(baseLists.map(h => h.hitName + '|' + h.list));
+  const extra = new Map();
+  const collect = (spelling, idx) => {
+    if (!idx) return;
+    const numbers = nameNumbers(normalizeName(spelling));
+    for (const h of screenNameCore(spelling, idx, threshold, phonetic).lists) {
+      const key = h.hitName + '|' + h.list;
+      if (h.list === MANUAL_REVIEW_LIST || seen.has(key)) continue;
+      /* A derived spelling is already an inference; do not stack the two weakest
+         gates on top of it. */
+      if (h.mechanism === 'subset' || h.mechanism === 'phonetic') continue;
+      const listed = idx === index.forms ? nameForms(h.hitName) : [normalizeName(h.hitName)];
+      if (!listed.some(n => nameNumbers(n) === numbers && formsAgree(normalizeName(spelling), n))) continue;
+      const score = Math.min(h.score, NAME_FORM_MAX_SCORE);
+      if (!extra.has(key) || score > extra.get(key).score) extra.set(key, { ...h, score, nameForm: true });
+    }
+  };
+  collect(name, index.forms);
+  for (const f of forms) { collect(f, index); collect(f, index.forms); }
+  if (!extra.size) return base;
+  const added = [...extra.values()].sort((a, b) => b.score - a.score).slice(0, 12);
+  const lists = [...baseLists, ...added].sort((a, b) => b.score - a.score);
+  const topScore = lists[0].score;
+  const weakOnly = lists.every(h => h.mechanism === 'subset' || h.mechanism === 'phonetic');
+  return { ...base, topScore, hitCount: lists.length, lists,
+    band: weakOnly ? 'medium' : topScore >= 98 ? 'critical' : 'high',
+    recommendation: weakOnly ? 'review' : 'sanctions-match' };
+}
+
+function screenNameCore(name, index, threshold, phonetic) {
   const rawName = String(name == null ? '' : name).trim();
   const norm = normalizeName(name);
   const empty = { name, topScore: 0, band: 'low', recommendation: 'clear', hitCount: 0, lists: [] };

@@ -898,5 +898,41 @@ check('normalizeName folds Ɖ to d (Ɖamir == Damir)', normalizeName('Ɖamir') =
   check('splitLbAliases: comma list with a trailing full stop',
     JSON.stringify(xm.splitLbAliases('Abu Misaab, Abu Ahmad, Abu Abdel Rahman.')) === JSON.stringify(['Abu Misaab', 'Abu Ahmad', 'Abu Abdel Rahman']));
 }
+/* ── Name forms: additive recall layer ─────────────────────────────────── */
+{
+  const nm = await import('../scripts/sanctions-match.mjs');
+  const idx = (...names) => nm.buildIndex([{ id: 't', name: 'T', names }]);
+  const hit = (subject, listed) => nm.screenName(subject, idx(listed)).lists.find(h => h.list === 'T');
+  for (const [subject, listed, why] of [
+    ['Bar Trader (ex Crnogorka)', 'Crnogorka', 'former name of the subject'],
+    ['Crnogorka', 'Bar Trader (ex Crnogorka)', 'former name of the designation'],
+    ['Sunrise Falcon LLC f/k/a Qorvane', 'QORVANE', 'f/k/a'],
+    ['Lazurna Wytwornia Sp. z o.o.', 'Lazurna Wytwornia spolka z ograniczona odpowiedzialnoscia', 'legal form written out'],
+    ['EtsDiallo', 'Ets Diallo', 'joined words'],
+    ['Delancourt Bros. Mfg. Co.', 'Delancourt Brothers Manufacturing Co.', 'abbreviations'],
+    ['\u10db\u10d6\u10d8\u10e3\u10e0\u10d8', 'MZIURI', 'Georgian script']
+  ]) {
+    const h = hit(subject, listed);
+    check('name form caught: ' + why, Boolean(h) && h.nameForm === true && h.score <= nm.NAME_FORM_MAX_SCORE);
+  }
+  for (const [subject, listed, why] of [
+    ['Barka NOGAT 12 (ex WARTA 7)', 'WARTA 1', 'a different hull number'],
+    ['MV Bahari Tamu (ex Gulf Sunbird)', 'MV Gulf Sunbird II', 'a different roman numeral'],
+    ['Nadwislanskie Kruszywa Sp. z o.o.', 'Nadodrzanskie Kruszywa Sp. z o.o.', 'only the legal form and trade in common']
+  ]) check('name form stays clear: ' + why, !hit(subject, listed));
+  check('name forms: "Fed Ex Corporation" is one company, not two', nm.nameForms('Fed Ex Corporation').length === 0);
+  check('name forms: an ordinary name has none', nm.nameForms('Vladimir Putin').length === 0 && nm.nameForms('').length === 0);
+  check('name forms: a hostile over-long name derives nothing', nm.nameForms('Alpha ex Bravo' + ','.repeat(20000)).length === 0);
+  const own = nm.screenName('Qorvane Minerals LLC', idx('Qorvane Minerals LLC'));
+  check('name forms never touch a recorded-name hit', own.topScore === 100 && !own.lists.some(h => h.nameForm));
+  const lost = nm.screenName('\u05e9\u05d7\u05e3 \u05d4\u05e6\u05e4\u05d5\u05df', idx('SHACHAF HATZAFON'));
+  check('a Hebrew name is still sent to manual review, not cleared', lost.recommendation === 'review');
+
+  const proof = await import('../scripts/live-recall-proof.mjs');
+  const planted = ['QORVANE MINERALS TRADING LLC', 'LAZURNA SHIPPING COMPANY', 'ZEPHYRINE, Karolus Anton'];
+  const rows = proof.measure([{ id: 't', name: 'T', names: planted }], 3);
+  check('live-recall proof counts every planted designation in every shape', rows.length === 5 && rows.every(r => r.caught === r.of && r.of >= 2));
+  check('live-recall proof reports a miss as a miss', proof.dropLetter('ABCDE XY') === 'ABDE XY' && proof.sample([1, 2, 3, 4], 2).join() === '1,3');
+}
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
