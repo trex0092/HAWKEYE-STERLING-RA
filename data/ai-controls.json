@@ -730,6 +730,14 @@
     {
       "action": 28,
       "rationale": "Arabic UI linguistic QA/localisation, outside the enterprise AI-governance control set."
+    },
+    {
+      "action": 45,
+      "rationale": "The firm's business-wide ML/TF/PF risk assessment, part of the wider AML programme and not an AI-specific governance control."
+    },
+    {
+      "action": 46,
+      "rationale": "Supervisor and goAML registration currency, a firm-side AML duty outside the enterprise AI-governance control set."
     }
   ]
 }
