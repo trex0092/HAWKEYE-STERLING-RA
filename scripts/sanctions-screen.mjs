@@ -1817,7 +1817,7 @@ async function fetchListBody(source, timeoutMs = 60000) {
     return readFileSync(source.file, 'utf8');
   }
   /* The URL comes from the in-repo sources config; still validate the scheme so a
-     tampered/extra source can only ever trigger an ordinary http(s) GET (never
+     tampered/extra source can only ever trigger an ordinary http(s) request (never
      file:, ftp:, etc.) before it reaches fetch. */
   let href = applySourceToken(source.url, source.tokenEnv).href;
   if (source.discover && source.discover.page) {
@@ -1878,9 +1878,17 @@ async function fetchListBody(source, timeoutMs = 60000) {
     const pagTimeout = Math.min(300000, Math.max(timeoutMs, pages * 1500));
     return withTimeout((signal) => fetchPaginatedJson(parsed.href, headers, source.paginate, signal, source.id), pagTimeout);
   }
+  /* Some registers answer their full list only to a POST with a JSON filter
+     body (Brazil TCU since December 2026; `{}` = no filter). Opt-in per source:
+     the body is a constant from the reviewed in-repo registry and never carries
+     subject data. */
+  const post = source.postJson && typeof source.postJson === 'object'
+    ? { method: 'POST', body: JSON.stringify(source.postJson) }
+    : null;
+  if (post) headers['content-type'] = 'application/json';
   const r = await fetchSourceResponse(
     parsed.href,
-    { redirect: 'follow', headers },
+    { redirect: 'follow', headers, ...post },
     timeoutMs,
     source.fetchAttempts || 2,
     source.id || source.name || 'sanctions source'
