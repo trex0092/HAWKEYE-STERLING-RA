@@ -30,6 +30,11 @@ caller and fails CI the moment a tool declaration appears while the register
 says tool-calling is off — so re-opening that path is a reviewed code change,
 never a quiet configuration flip.
 
+The 135 profiles in `.github/agents/` sit outside that claim: they run in GitHub's own agent
+service, not in this suite, and request only GitHub's built-in `read` and `search` tools over this
+repository. `test/prompt-register.test.mjs` fails if a profile asks for more. They are inventoried as
+`github-compliance-agents` in the [AI asset register](ai-asset-register.md).
+
 **One local MCP server ships; no application MCP client does.** `mcp_server.py` (2026-08-03,
 #377/#378) exposes the deterministic engine tools over **local stdio only** —
 stdlib JSON-RPC, no network listener, every argument validated and capped, and

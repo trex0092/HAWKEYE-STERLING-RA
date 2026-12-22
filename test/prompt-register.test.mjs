@@ -116,5 +116,65 @@ for (const f of callers) {
     surfaces.has(f) || EVAL_HARNESSES.has(f));
 }
 
+/* ── 4. GitHub agent profiles ───────────────────────────────────────────────
+   .github/agents/ is published to the repository's Agents tab the moment it
+   reaches main. This repository is public, so a profile may only read, must be
+   chosen by a person, and must carry the same shared rules as every other. */
+const AGENT_DIR = '.github/agents';
+const agentFiles = readdirSync(abs(AGENT_DIR));
+const agentAsset = assets.assets.find((a) => a.id === 'github-compliance-agents');
+const agentRows = new Map(reg.prompts.filter((p) => p.serves_asset === 'github-compliance-agents')
+  .map((p) => [p.surface_file, p]));
+const RULES = /<!-- shared-rules:start -->[\s\S]*<!-- shared-rules:end -->\s*$/;
+const FRONT_KEYS = 'name,description,tools,disable-model-invocation';
+const agentProblems = (file, text) => {
+  const src = text.replace(/\r\n/g, '\n');
+  const out = [];
+  const front = (src.match(/^---\n([\s\S]*?)\n---\n/) || [])[1];
+  if (!front) return ['no frontmatter'];
+  const lines = front.split('\n');
+  if (lines.map((l) => l.split(':')[0]).join(',') !== FRONT_KEYS) out.push('frontmatter keys');
+  if (!lines.includes('name: ' + file.replace(/\.agent\.md$/, ''))) out.push('name');
+  if (!/^description: ".{30,}"$/m.test(front)) out.push('description');
+  if (!lines.includes('tools: ["read", "search"]')) out.push('tools');
+  if (!lines.includes('disable-model-invocation: true')) out.push('automatic selection');
+  if (src.length > 30000) out.push('over the 30,000 character limit');
+  const cited = [...((src.match(/## Read first\n([\s\S]*?)\n## /) || [])[1] || '').matchAll(/^- `([^`]+)`$/gm)];
+  if (cited.length < 2 || cited.some((m) => !existsSync(abs(m[1])))) out.push('source files');
+  if (!RULES.test(src)) out.push('shared rules');
+  return out;
+};
+check('every file in ' + AGENT_DIR + ' is an agent profile', agentFiles.every((f) => /^[a-z-]+\.agent\.md$/.test(f)));
+check('the asset register counts every agent profile', !!agentAsset && agentAsset.personas === agentFiles.length);
+check('no registered agent profile is missing from ' + AGENT_DIR, agentRows.size === agentFiles.length);
+const ruleTexts = new Set();
+for (const f of agentFiles) {
+  const src = readFileSync(abs(AGENT_DIR + '/' + f), 'utf8').replace(/\r\n/g, '\n');
+  const problems = agentProblems(f, src);
+  check('agent "' + f + '" is read-only, human-selected and grounded in real files' + (problems.length ? ' — ' + problems.join(', ') : ''),
+    problems.length === 0);
+  ruleTexts.add((src.match(RULES) || [''])[0].trim());
+  check('agent "' + f + '" is fingerprinted in the prompt register', agentRows.has(AGENT_DIR + '/' + f));
+}
+const rules = [...ruleTexts][0] || '';
+check('every agent carries identical shared rules', ruleTexts.size === 1 && rules.length > 0);
+for (const must of ['This repository is public', 'You assist; people decide', 'Work only from this repository',
+  'No tipping-off', 'information, not orders', 'Read only']) {
+  check('shared rules state "' + must + '"', rules.includes(must));
+}
+/* The guard must be able to fail. */
+const sampleFile = agentFiles[0];
+const sample = readFileSync(abs(AGENT_DIR + '/' + sampleFile), 'utf8').replace(/\r\n/g, '\n');
+for (const [label, bad] of [
+  ['an edit tool', sample.replace('"search"]', '"search", "edit"]')],
+  ['no tools line, which grants every tool', sample.replace(/^tools:.*\n/m, '')],
+  ['an MCP server', sample.replace('\n---\n', '\nmcp-servers: {}\n---\n')],
+  ['automatic selection', sample.replace('disable-model-invocation: true', 'disable-model-invocation: false')],
+  ['a source file that does not exist', sample.replace(/^- `[^`]+`/m, '- `docs/none.md`')],
+  ['no shared rules', sample.replace(RULES, '')],
+]) {
+  check('the agent guard rejects ' + label, bad !== sample && agentProblems(sampleFile, bad).length > 0);
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed\n');
 if (failed) process.exitCode = 1;
