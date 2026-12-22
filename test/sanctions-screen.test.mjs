@@ -1850,11 +1850,12 @@ check('PEP checkpoint: an old complete artifact cannot erase a newly banked resu
   const wf = readFileSync(join(ROOT, '.github/workflows/pep-worldwide.yml'), 'utf8');
   const overlay = wf.slice(wf.indexOf('Overlay the previous artifact + any checkpoint'), wf.indexOf('Harvest the worldwide PEP list'));
   const persist = wf.slice(wf.indexOf('Persist the artifact + checkpoint'), wf.indexOf('Re-dispatch to resume'));
+  /* What the step DOES is run for real in test/runtime-priority.test.mjs. */
   return /PEP_BASELINE_ARTIFACT_SHA=/.test(overlay)
-    && /current_artifact_sha/.test(persist)
+    && /git show FETCH_HEAD:data\/pep-worldwide\.json/.test(persist)
     && /PEP_BASELINE_ARTIFACT_SHA/.test(persist)
-    && /current_artifact_sha\" != \"\$\{PEP_BASELINE_ARTIFACT_SHA:-\}/.test(persist)
-    && /a NEW complete artifact appeared during this link/.test(persist);
+    && /published a NEW complete artifact during this link/.test(persist)
+    && /resume == '1' && steps\.persist\.outputs\.superseded != '1'/.test(wf);
 })());
 check('PEP checkpoint: restore revalidates every URL-bound value — a poisoned checkpoint cannot steer queries', (() => {
   const st = pep.restoreCheckpoint({

@@ -145,6 +145,7 @@ jobs:
           fi
 
       - name: Persist the artifact + checkpoint (pep-worldwide-state branch)
+        id: persist
         # Runs on CANCELLATION too. A cancelled job SIGTERMs the harvest, which
         # banks its progress to a checkpoint on the way out; without this the
         # commit never happened and the whole link was thrown away (two cancelled
@@ -171,24 +172,32 @@ jobs:
           # screen with no PEP layer at all. Two rules, both about not undoing
           # someone else's finished work:
           #   * keep an artifact that appeared while we ran, when we have none;
-          #   * if that artifact is COMPLETE, our checkpoint is spent — drop it
-          #     instead of resurrecting a half-done harvest for the next run.
-          git fetch origin pep-worldwide-state --depth=1 2>/dev/null || true
-          if [ ! -e data/pep-worldwide.json ]; then
+          #   * if ANOTHER writer finished the list while we ran, take theirs
+          #     and drop our spent checkpoint.
+          # The second rule reads the artifact on the BRANCH, never our own. A
+          # link publishes its own person-complete list before the office-title
+          # pass, so on 22 Dec 2026 "our file changed and is complete" was true
+          # at a planned pause: the checkpoint was deleted, and the resume run
+          # started the whole harvest again from zero.
+          branch_read=
+          if git fetch origin pep-worldwide-state --depth=1 2>/dev/null; then branch_read=1; fi
+          if [ -n "$branch_read" ] && [ ! -e data/pep-worldwide.json ]; then
             git checkout FETCH_HEAD -- data/pep-worldwide.json 2>/dev/null || true
           fi
-          current_artifact_sha=""
-          if [ -e data/pep-worldwide.json ]; then
-            current_artifact_sha="$(sha256sum data/pep-worldwide.json | cut -d' ' -f1)"
-          fi
-          if [ -n "$current_artifact_sha" ]              && [ "$current_artifact_sha" != "${PEP_BASELINE_ARTIFACT_SHA:-}" ]              && node -e '
+          branch_artifact="$(mktemp)"
+          if [ -n "$branch_read" ] && [ -e data/pep-worldwide-checkpoint.json ] \
+             && git show FETCH_HEAD:data/pep-worldwide.json > "$branch_artifact" 2>/dev/null \
+             && [ "$(sha256sum "$branch_artifact" | cut -d' ' -f1)" != "${PEP_BASELINE_ARTIFACT_SHA:-}" ] \
+             && BRANCH_ARTIFACT="$branch_artifact" node -e '
             const fs = require("fs"), zlib = require("zlib");
-            const b = fs.readFileSync("data/pep-worldwide.json");
+            const b = fs.readFileSync(process.env.BRANCH_ARTIFACT);
             const d = JSON.parse((b[0] === 0x1f && b[1] === 0x8b) ? zlib.gunzipSync(b).toString("utf8") : b.toString("utf8"));
             process.exit(d && d.count > 0 && !d.partial ? 0 : 1);
           ' 2>/dev/null; then
-            echo "a NEW complete artifact appeared during this link — dropping the now-spent checkpoint"
+            echo "another writer published a NEW complete artifact during this link — keeping it and dropping the now-spent checkpoint"
+            cp "$branch_artifact" data/pep-worldwide.json
             rm -f data/pep-worldwide-checkpoint.json
+            echo "superseded=1" >> "$GITHUB_OUTPUT"
           fi
 
           if [ -n "$(git status --porcelain -- data/pep-worldwide.json data/pep-worldwide-checkpoint.json)" ]; then
@@ -243,7 +252,8 @@ jobs:
           fi
 
       - name: Re-dispatch to resume (time-budget pause)
-        if: steps.harvest.outputs.resume == '1'
+        # Nothing to resume once another writer has finished the list.
+        if: steps.harvest.outputs.resume == '1' && steps.persist.outputs.superseded != '1'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |

@@ -366,4 +366,51 @@ globalThis.fetch = async url => { const u = new URL(url); const json = body => (
       replacement.generatedAt === '2026-09-29T13:30:00.000Z' && replacement.operational === false);
   } finally { rmSync(work, { recursive: true, force: true }); }
 }
+/* The PEP persist step, run for real against a throwaway remote. On 22 Dec 2026
+   a planned pause published its own person-complete list, the step read that as
+   "somebody finished the harvest" and deleted the checkpoint, and the resume run
+   began again from zero. */
+{
+  const wfText = readFileSync(process.env.PEP_WORKFLOW_UNDER_TEST
+    || new URL('../.github/workflows/pep-worldwide.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const script = (wfText.split('      - name: Persist the artifact + checkpoint')[1] || '')
+    .split('\n        run: |\n')[1].split('\n\n      - name:')[0].replace(/^ {10}/gm, '');
+  const list = (tag, partial = false) => JSON.stringify({ count: 3, partial, tag });
+  const ART = 'data/pep-worldwide.json', CP = 'data/pep-worldwide-checkpoint.json';
+  const pausedLink = ({ ours, theirs }) => {
+    const box = mkdtempSync(join(tmpdir(), 'pep-persist-'));
+    const sh = (cwd, cmd, env = {}) => spawnSync('bash', ['-e', '-c', cmd], { cwd, encoding: 'utf8',
+      env: { ...process.env, GIT_CONFIG_GLOBAL: join(box, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1', ...env } });
+    const remote = join(box, 'remote.git'), work = join(box, 'work'), out = join(box, 'out');
+    writeFileSync(join(box, 'gitconfig'), '[user]\n\tname = t\n\temail = t@example.com\n[url "' + remote
+      + '"]\n\tinsteadOf = https://x-access-token:t@github.com/o/r.git\n');
+    writeFileSync(out, '');
+    const setup = sh(box, 'git init -q --bare remote.git; git init -q -b main work; cd work; git remote add origin "$REMOTE"; '
+      + 'mkdir data; printf %s "$OLD" > ' + ART + '; git add .; git commit -qm start; '
+      + 'git push -q origin main main:refs/heads/pep-worldwide-state; '
+      + 'if [ -n "$THEIRS" ]; then printf %s "$THEIRS" > ' + ART + '; git commit -qam other; git push -q origin HEAD:refs/heads/pep-worldwide-state; git reset -q --hard main~1; fi; '
+      + 'printf %s "$OURS" > ' + ART + '; printf paused > ' + CP,
+    { REMOTE: remote, OLD: list('old'), OURS: ours, THEIRS: theirs || '' });
+    const sha = sh(work, 'printf %s "$OLD" | sha256sum | cut -d" " -f1', { OLD: list('old') }).stdout.trim();
+    const run = sh(work, script, { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: out, PEP_BASELINE_ARTIFACT_SHA: sha });
+    const show = (f) => { const r = sh(work, 'git --git-dir="$REMOTE" show pep-worldwide-state:' + f, { REMOTE: remote }); return r.status === 0 ? r.stdout : null; };
+    const res = { ok: setup.status === 0 && run.status === 0, art: show(ART), cp: show(CP), superseded: /superseded=1/.test(readFileSync(out, 'utf8')) };
+    if (!res.ok) console.log(setup.stderr + run.stdout + run.stderr);
+    rmSync(box, { recursive: true, force: true });
+    return res;
+  };
+  const own = pausedLink({ ours: list('ours') });
+  check('PEP persist: a pause after publishing our own complete list KEEPS the checkpoint',
+    own.ok && own.cp === 'paused' && own.art === list('ours') && !own.superseded);
+  const idle = pausedLink({ ours: list('old') });
+  check('PEP persist: a pause with the list unchanged keeps the checkpoint',
+    idle.ok && idle.cp === 'paused' && idle.art === list('old') && !idle.superseded);
+  const beaten = pausedLink({ ours: list('ours', true), theirs: list('theirs') });
+  check('PEP persist: a list another writer finished meanwhile is kept and our checkpoint is dropped',
+    beaten.ok && beaten.cp === null && beaten.art === list('theirs') && beaten.superseded);
+  const partial = pausedLink({ ours: list('ours'), theirs: list('theirs', true) });
+  check('PEP persist: a PARTIAL list from another writer never costs us the checkpoint',
+    partial.ok && partial.cp === 'paused' && !partial.superseded);
+}
+
 console.log('runtime-priority: ' + checks + ' checks passed');
