@@ -6,11 +6,14 @@ const targets = [
   {id:'gdelt-doc-original', url:'https://api.gdeltproject.org/api/v2/doc/doc?query=international%20sanctions&mode=artlist&format=json&maxrecords=10', kind:'json'},
   {id:'wikidata-entity', url:'https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q48352&props=labels&languages=en&format=json', kind:'json'}
 ];
-// One spaced retry (GDELT asks for at most one request every 5 seconds), so a
-// single dropped connection is not reported as an unreachable provider.
-const fetchTwice = async (url, options) => {
-  try { const r = await fetch(url, options()); if (r.status !== 429 && r.status < 500) return r; } catch { /* second attempt below */ }
-  await new Promise(done => setTimeout(done, 6000));
+// Spaced retries: GDELT rate-limits shared runner addresses (HTTP 429) and drops
+// connections. A provider that still refuses after the last wait stays red.
+const WAITS_MS = [10000, 30000, 60000];
+const fetchPatiently = async (url, options) => {
+  for (const wait of WAITS_MS) {
+    try { const r = await fetch(url, options()); if (r.status !== 429 && r.status < 500) return r; } catch { /* next attempt */ }
+    await new Promise(done => setTimeout(done, wait));
+  }
   return fetch(url, options());
 };
 const result = {schemaVersion:1, diagnosticOnly:true, assurance:false, startedAt:new Date().toISOString(), gitSha:process.env.GITHUB_SHA||null, checks:[]};
@@ -18,7 +21,7 @@ for (const item of targets) {
   const start = Date.now();
   const entry = {id:item.id, url:item.url, checkedAt:new Date().toISOString(), httpStatus:null, responseKindVerified:false, ok:false, elapsedMs:null, errorCode:null};
   try {
-    const response = await fetchTwice(item.url,()=>({headers:{'User-Agent':'HawkeyeSterling-PublicSourceDiagnostic/1.0 (https://github.com/trex0092/HAWKEYE-STERLING-RA)','Accept':item.kind==='rss'?'application/rss+xml,application/xml':'application/json'},redirect:'error',signal:globalThis.AbortSignal.timeout(20000)}));
+    const response = await fetchPatiently(item.url,()=>({headers:{'User-Agent':'HawkeyeSterling-PublicSourceDiagnostic/1.0 (https://github.com/trex0092/HAWKEYE-STERLING-RA)','Accept':item.kind==='rss'?'application/rss+xml,application/xml':'application/json'},redirect:'error',signal:globalThis.AbortSignal.timeout(20000)}));
     entry.httpStatus=response.status;
     const body=await response.text();
     if(body.length>250000) throw new Error('response_too_large');
