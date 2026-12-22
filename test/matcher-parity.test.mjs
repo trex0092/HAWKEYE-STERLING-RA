@@ -45,8 +45,9 @@ import { spawnSync } from 'node:child_process'; // nosemgrep: hawkeye-no-child-p
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import {
-  normalizeName, sigTokens, lostScriptLetters, buildIndex, screenName, MANUAL_REVIEW_LIST
+  normalizeName, nameForms, sigTokens, lostScriptLetters, buildIndex, screenName, MANUAL_REVIEW_LIST
 } from '../scripts/sanctions-match.mjs';
+import { LOTS, parseCsv } from '../scripts/external-benchmark.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const corpus = JSON.parse(
@@ -231,6 +232,25 @@ if (benchPy) {
   check('no allowlisted divergence has silently started passing (the allowlist must shrink, never rot)',
     staleAllow.length === 0,
     `${staleAllow.join(', ')} now pass — remove them from KNOWN_DIVERGENCES`);
+}
+
+/* ── 4c. name forms: EXACT parity ────────────────────────────────────────────
+   Both engines derive extra spellings (former name, written-out legal form …)
+   from data/name-forms.json. Run over the external corpus, which is where those
+   shapes live; one engine deriving a form the other does not is a silent miss. */
+const formNames = [...new Set([...corpus.names, ...LOTS.flatMap((lot) => parseCsv(
+  readFileSync(join(ROOT, 'test/fixtures/external-benchmark', lot), 'utf8')).flatMap((r) => [r.name1, r.name2]))])];
+const formProbe = spawnSync(process.env.PYTHON || 'python3', [join(ROOT, 'scripts/matcher-parity-probe.py')],
+  { input: JSON.stringify({ names: formNames, pairs: [] }), encoding: 'utf8', cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
+const formPy = formProbe.status === 0 ? JSON.parse(formProbe.stdout).names : null;
+check('the name-form probe ran', Boolean(formPy), (formProbe.stderr || '').slice(0, 300));
+if (formPy) {
+  const formDiffs = formNames.filter((n) =>
+    JSON.stringify(formPy[n].forms.map((f) => f.toLowerCase())) !== JSON.stringify(nameForms(n)));
+  const withForms = formNames.filter((n) => nameForms(n).length).length;
+  check(`name forms agree on all ${formNames.length} names (${withForms} have at least one)`,
+    formDiffs.length === 0 && withForms > 100,
+    formDiffs.slice(0, 5).map((n) => `${JSON.stringify(n)}: py=${JSON.stringify(formPy[n].forms)} js=${JSON.stringify(nameForms(n))}`).join('\n      '));
 }
 
 /* ── 5. the corpus itself must keep covering both regression classes ─────── */

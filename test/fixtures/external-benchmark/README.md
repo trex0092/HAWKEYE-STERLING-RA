@@ -3,7 +3,8 @@
 An **independent** labelled corpus for the sanctions name matcher. The repo's own
 benchmark (`test/fixtures/screening-benchmark/`) was written alongside the
 matcher. These pairs were not: they measure the matcher against cases it was
-never tuned on.
+never tuned on. Since 2026-12-22 that is only partly true: the name-form rules
+(`data/name-forms.json`) were written after reading the pairs missed here.
 
 ## Source and licence
 
@@ -42,7 +43,8 @@ matcher raises a list hit.
 
 ## Floors
 
-`floors.json` pins the counts measured when the corpus was added (2026-10-02).
+`floors.json` pinned the counts measured when the corpus was added (2026-10-02)
+and was ratcheted up on 2026-12-22.
 Both floors ratchet up only, the same rule as the internal benchmark: a matcher
 change may not lose a true pair it caught, nor start flagging a non-match it
 cleared. The floors record where the engine stands today; they are not a quality

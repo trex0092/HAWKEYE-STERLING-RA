@@ -7469,6 +7469,23 @@ _clr_real, _clr_real_status = _clr.load(os.path.join(ROOT, "data"))
 check("reconcile: every committed list holds exactly the entries it declares",
       not [s for s in _clr_real_status if s["problem"]])
 
+# ── name forms: additive recall layer ───────────────────────────────────────
+_nf = lambda subj, listed: screen.screen_name(subj, {"T": [(screen.normalize(listed), listed)]})
+check("name forms: a former name reaches the designation, below confirmed",
+      [(h.get("name_form"), h["score"] <= screen.NAME_FORM_MAX_SCORE)
+       for h in _nf("Bar Trader (ex Crnogorka)", "Crnogorka")] == [(True, True)])
+check("name forms: a designation's own former name is reached",
+      bool(_nf("Crnogorka", "Bar Trader (ex Crnogorka)")))
+check("name forms: a different hull number stays clear",
+      not _nf("Barka NOGAT 12 (ex WARTA 7)", "WARTA 1"))
+check("name forms: a recorded-name hit is untouched",
+      [h.get("name_form") for h in _nf("Qorvane Minerals LLC", "Qorvane Minerals LLC")] == [None])
+check("name forms: a hostile over-long name derives nothing", screen.name_forms("," * 20000 + "a ex b") == [])
+_nf_list = [("CRNOGORKA", "Crnogorka (ex Bar Trader)")]
+screen.screen_name("Crnogorka", {"T": _nf_list})
+screen.release_entry_caches(_nf_list)
+check("name forms: releasing a list forgets its derived spellings", id(_nf_list) not in screen._FORM_ENTRIES_CACHE)
+
 if _fail:
     print(f"FAILED: {len(_fail)} check(s): {_fail}")
     sys.exit(1)

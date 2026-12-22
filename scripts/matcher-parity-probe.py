@@ -71,11 +71,12 @@ import screen  # noqa: E402  (must follow the stubs above)
 
 
 def probe(name):
-    """The four primitives the JS engine mirrors, for one raw subject name."""
+    """The primitives the JS engine mirrors, for one raw subject name."""
     norm = screen.normalize(name)
     return {
         "norm": norm,
         "lost": screen._lost_script_letters(name),
+        "forms": screen.name_forms(name),
         "core": screen.core_tokens(norm),
         "phon": [screen.phonetic_key(t) for t in screen.phonetic_tokens(norm)],
     }

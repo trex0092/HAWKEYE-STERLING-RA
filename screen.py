@@ -5006,6 +5006,10 @@ def release_entry_caches(entries):
     key = id(entries)
     _NORMS_CACHE.pop(key, None)
     _PHON_IDX_CACHE.pop(key, None)
+    derived = _FORM_ENTRIES_CACHE.pop(key, None)
+    if derived is not None:
+        _NORMS_CACHE.pop(id(derived[1]), None)
+        _PHON_IDX_CACHE.pop(id(derived[1]), None)
 
 
 # One-shot latch so the blocking-disabled notice is logged once per run, not once
@@ -5118,7 +5122,184 @@ def _phonetic_candidates(variant_profiles, entries):
         cand.update(i for i, c in counts.items() if c >= need)
     return cand
 
+# ── Name forms — additive recall layer (sanctions-match.mjs nameForms parity) ──
+# The recorded name is not always the name on the list: "Bar Trader (ex
+# Crnogorka)" cleared against CRNOGORKA. Each such shape yields one extra
+# spelling, screened next to the recorded one. The rules are data/name-forms.json,
+# read by both engines; see the JS engine for the reasoning behind each gate.
+# ADDITIVE BY CONSTRUCTION: every hit the recorded name produced is kept as it
+# was, and a form can only append a possible match, capped below "confirmed".
+NAME_FORMS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "data", "name-forms.json")
+NAME_FORM_MAX_SCORE = 97
+_ROMAN = {"II": "2", "III": "3", "IV": "4", "VI": "6", "VII": "7", "VIII": "8",
+          "IX": "9", "XI": "11", "XII": "12"}
+
+def _load_name_forms(path=NAME_FORMS_PATH):
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    for k in ("alias_markers", "branch_words", "vessel_prefixes", "digraphs",
+              "legal_forms", "abbreviations", "native_words", "letters"):
+        if not d.get(k):
+            raise ValueError(f"name-forms file: empty {k}")
+    def alt(arr):
+        return "|".join(re.escape(x) for x in sorted(arr, key=lambda x: (-len(x), x)))
+    phrases = {}
+    pairs = [(p, short) for short, spellings in d["legal_forms"].items() for p in spellings]
+    for src, dst in pairs + list(d["abbreviations"].items()):
+        toks = src.upper().split(" ")
+        phrases.setdefault(toks[0], []).append((toks, dst.upper()))
+    for arr in phrases.values():
+        arr.sort(key=lambda x: -len(x[0]))
+    return {
+        "phrases": phrases, "letters": d["letters"], "digraphs": d["digraphs"],
+        "native": d["native_words"],
+        "legal_tokens": {t for k in d["legal_forms"] for t in k.upper().split(" ")},
+        "alias_re": re.compile(r"^(.+?)[ (\[,;]+(?:" + alt(d["alias_markers"]) + r")[ .:-]+(.+)$", re.I | re.A),
+        "branch_re": re.compile(r",[^,]*[ ,](?:" + alt(d["branch_words"]) + r")(?![a-z]).*$", re.I | re.A),
+        "vessel_re": re.compile(r"^(?:" + alt(d["vessel_prefixes"]) + r") +", re.I | re.A),
+    }
+
+_NAME_FORMS = _load_name_forms()   # raises at import — never silently empty
+
+def _romanize_alphabet(s):
+    plain = "".join(c for c in unicodedata.normalize("NFD", s)
+                    if unicodedata.category(c) != "Mn").lower()
+    if not any(c in _NAME_FORMS["letters"] for c in plain):
+        return s
+    out = []
+    for w in plain.split(" "):
+        bare = "".join(c for c in w if unicodedata.category(c)[0] in ("L", "N"))
+        if bare in _NAME_FORMS["native"]:
+            out.append(_NAME_FORMS["native"][bare])
+            continue
+        for src, dst in _NAME_FORMS["digraphs"]:
+            w = w.replace(src, dst)
+        out.append("".join(_NAME_FORMS["letters"].get(c, c) for c in w))
+    return " ".join(out)
+
+def _fold_phrases(norm):
+    toks = re.sub(r"(^| )NO (?=[0-9])", r"\1", norm).split(" ")
+    out, i = [], 0
+    while i < len(toks):
+        for p, dst in _NAME_FORMS["phrases"].get(toks[i], ()):
+            if toks[i:i + len(p)] == p:
+                out.append(dst)
+                i += len(p)
+                break
+        else:
+            out.append(toks[i])
+            i += 1
+    return " ".join(out)
+
+def _form_usable(n):
+    return len(n) >= 4 and any(
+        len(t) >= 3 and not re.fullmatch(r"[0-9]+", t) and t not in STOPWORD_TOKENS
+        for t in n.split(" "))
+
+def name_forms(raw):
+    """Extra spellings of a RAW name, as match keys, excluding its own key.
+    Empty for the great majority of names."""
+    s = re.sub(r"\s+", " ", _fold_apostrophe_variants(raw)).strip()
+    # No real name is this long, and the patterns below are quadratic on hostile
+    # input. The recorded name is still screened in full.
+    if not s or len(s) > 500:
+        return []
+    rom = _romanize_alphabet(s)
+    parts = [rom]
+    m = _NAME_FORMS["alias_re"].match(rom)
+    if m:
+        right = re.split(r"[)\]]", m.group(2))[0]
+        # Both halves must be names: "Fed Ex Corporation" is not two companies.
+        if _form_usable(normalize(m.group(1))) and _form_usable(normalize(right)):
+            parts += [m.group(1), right]
+    base, out = normalize(s), []
+    for part in parts:
+        p = re.sub(r" c/o .*$", "", part, flags=re.I)
+        p = _NAME_FORMS["branch_re"].sub("", p).strip()
+        # A vessel's brackets are its port; a company's are often its country.
+        if _NAME_FORMS["vessel_re"].match(p):
+            p = re.sub(r"[,(\[].*$", "", _NAME_FORMS["vessel_re"].sub("", p, count=1))
+        p = re.sub("([a-z\u00df-\u00f6\u00f8-\u00ff]{2})(?=[A-Z][a-z])", r"\1 ", p)
+        f = _fold_phrases(normalize(p))
+        if f != base and _form_usable(f) and f not in out:
+            out.append(f)
+    return out
+
+def name_numbers(norm):
+    """The numbers in a key, arabic or roman: WARTA 7 is not WARTA 1."""
+    toks = [_ROMAN.get(t, t) for t in norm.split(" ")]
+    return " ".join(sorted(t.lstrip("0") or "0" for t in toks if re.fullmatch(r"[0-9]+", t)))
+
+def _indel(a, b):
+    """Normalized InDel similarity 0-100, identical to the JS indelRatio. Local
+    so the result does not depend on which fuzz backend is installed."""
+    if a == b:
+        return 100.0
+    if not a or not b:
+        return 0.0
+    prev = [0] * (len(b) + 1)
+    for ca in a:
+        cur = [0]
+        for j, cb in enumerate(b, 1):
+            cur.append(prev[j - 1] + 1 if ca == cb else max(prev[j], cur[-1]))
+        prev = cur
+    return 200.0 * prev[-1] / (len(a) + len(b))
+
+def _forms_agree(a, b):
+    """The names still agree with legal forms and boilerplate set aside."""
+    def strip(n):
+        return " ".join(t for t in n.split(" ")
+                        if (len(t) > 1 or re.search(r"[0-9]", t))
+                        and t not in _NAME_FORMS["legal_tokens"]
+                        and t not in STOPWORD_TOKENS)
+    return _indel(strip(a), strip(b)) >= 88   # the per-token bar both engines use
+
+_FORM_ENTRIES_CACHE = {}   # id(entries) -> (entries, derived, entry_count)
+
+def _form_entries(entries):
+    """The designations' own extra spellings. Same identity + length invariants
+    as _NORMS_CACHE."""
+    key = id(entries)
+    cached = _FORM_ENTRIES_CACHE.get(key)
+    if cached is None or cached[0] is not entries or cached[2] != len(entries):
+        derived = [(f, orig) for _en, orig in entries for f in name_forms(orig)]
+        cached = (entries, derived, len(entries))
+        _index_cache_store(_FORM_ENTRIES_CACHE, key, cached)
+    return cached[1]
+
 def screen_name(name, all_lists):
+    hits = _screen_name_core(name, all_lists)
+    forms = name_forms(name)
+    derived = {ln: d for ln, d in ((ln, _form_entries(e)) for ln, e in all_lists.items()) if d}
+    if not forms and not derived:
+        return hits
+    seen = {(h["list"], h["matched_entry"]) for h in hits}
+    extra = {}
+    passes = [(name, derived, True)]
+    for f in forms:
+        passes += [(f, all_lists, False), (f, derived, True)]
+    for spelling, lists, is_derived in passes:
+        if not lists:
+            continue
+        numbers = name_numbers(normalize(spelling))
+        for h in _screen_name_core(spelling, lists, shadow=False):
+            key = (h["list"], h["matched_entry"])
+            # Not on the two weakest gates: a derived spelling is already an
+            # inference.
+            subset_only = h["score"] < THRESHOLD and h["core_score"] < SHORT_ENTRY_THRESHOLD
+            if key in seen or h.get("phonetic") or subset_only:
+                continue
+            listed = name_forms(h["matched_entry"]) if is_derived else [normalize(h["matched_entry"])]
+            if not any(name_numbers(n) == numbers and _forms_agree(normalize(spelling), n)
+                       for n in listed):
+                continue
+            score = min(h["score"], NAME_FORM_MAX_SCORE)
+            if key not in extra or score > extra[key]["score"]:
+                extra[key] = {**h, "score": score, "name_form": True}
+    return sorted(hits + list(extra.values()), key=lambda x: -x["score"])
+
+def _screen_name_core(name, all_lists, shadow=True):
     n = normalize(name)
     if len(n) < 4: return []
     # Transliteration-aware recall: also screen Arabic/Turkish spelling variants
@@ -5248,7 +5429,9 @@ def screen_name(name, all_lists):
                             if pm:
                                 break
                 if pm:
-                    if phon_mode == "shadow":
+                    if phon_mode == "shadow" and not shadow:
+                        pass   # form pass: the recorded name already tallied
+                    elif phon_mode == "shadow":
                         _PHONETIC_SHADOW["count"] += 1
                         log(f'  PHONETIC-SHADOW: screened subject ~ "{orig}" [{list_name}] '
                             f"{pm} key match, fuzzy score {score} — no hit emitted (shadow mode)")
@@ -5258,7 +5441,7 @@ def screen_name(name, all_lists):
                                      "phonetic": True, "phonetic_shape": pm,
                                      "confidence": "WEAK (phonetic-only)",
                                      "match_context": match_context_for(orig)})
-                elif SHADOW_THRESHOLD_VALUE is not None and score >= SHADOW_THRESHOLD_VALUE:
+                elif shadow and SHADOW_THRESHOLD_VALUE is not None and score >= SHADOW_THRESHOLD_VALUE:
                     # Shadow challenger band [shadow, THRESHOLD): counted and
                     # logged as decision-log evidence — NEVER a hit, a case or
                     # a delta-state entry.

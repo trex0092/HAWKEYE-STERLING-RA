@@ -2,10 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "hawkeye:data/schemas/matcher-reference.schema.json",
   "title": "Matcher reference data (recall-relevant)",
-  "description": "Shared shape of the versioned matcher reference files: corporate-stopwords (tokens), translit-groups (groups of equivalent spellings) and source-credibility (tier lists). Each carries an integer version and a description; the lists hold non-empty strings.",
+  "description": "Shared shape of the versioned matcher reference files: corporate-stopwords (tokens), translit-groups (groups of equivalent spellings), source-credibility (tier lists) and name-forms (extra-spelling rules). Each carries an integer version and a description; the lists hold non-empty strings.",
   "x-hawkeye-validates": [
     "data/corporate-stopwords.json",
     "data/translit-groups.json",
+    "data/name-forms.json",
     "data/source-credibility.json"
   ],
   "type": "object",
