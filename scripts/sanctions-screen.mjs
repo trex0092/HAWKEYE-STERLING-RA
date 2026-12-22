@@ -382,6 +382,21 @@ export function parsePrincipals(task) {
   return people;
 }
 
+/* Entity keys held by more than one source record that has its own gid. */
+export function sharedEntityKeys(tasks) {
+  const counts = new Map();
+  for (const t of (Array.isArray(tasks) ? tasks : [])) {
+    const { key } = parseSubject(t);
+    if (key && String(t?.gid || '').trim()) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return new Set([...counts].filter(([, n]) => n > 1).map(([k]) => k));
+}
+
+/* How many screened entity records share their name with another record. */
+export function sameNameRecordCount(subjects) {
+  return (subjects || []).filter(s => /\|rec\|[^|]+$/.test(String((s && s.key) || ''))).length;
+}
+
 /* Active customers only (completed tasks are off-boarded / archived). Each active
    customer yields the legal entity PLUS every recorded principal (UBO / director /
    shareholder) as its own screening subject, so natural persons are screened, not
@@ -390,6 +405,7 @@ export function parsePrincipals(task) {
 export function parseSubjects(tasks) {
   const out = [];
   const seen = new Set();
+  const shared = sharedEntityKeys(tasks);
   for (const t of (Array.isArray(tasks) ? tasks : [])) {
     // NOTE (2026-09-24): do NOT filter on t.completed here. This function is
     // shared by both the Customer Database fetch and the HR - Employees fetch
@@ -404,18 +420,22 @@ export function parseSubjects(tasks) {
     // has zero live effect on customer screening: the Customer Database
     // currently has 0 completed tasks (checked via the Asana API).
     const s = parseSubject(t);
-    // Dedupe the legal ENTITY by normalized name, but do NOT skip the whole
-    // record on a collision: two distinct active customers can share a legal
-    // name (duplicate onboarding / same trade name), and the second one's
-    // principals (UBOs/directors) must still be screened — they are keyed by
-    // parent gid below, so they never collide. Only the duplicate entity row is
-    // suppressed; principals are always processed.
+    /* Records that share a legal name (duplicate onboarding, or two real
+       companies with one trade name) are EACH screened, under a key that
+       carries their own record gid. Neither is dropped, and neither inherits
+       the other's standing, case or whitelist decision. EVERY member of the
+       group is re-keyed, not just the later ones, so the result does not
+       depend on the order the source returns them in. The gid is the third
+       key segment, as for principals (screening-cases.mjs reads it there).
+       Without a gid the records cannot be told apart: fail closed. */
+    if (s.name && shared.has(s.key)) {
+      const gid = String(t?.gid || '').trim();
+      if (!gid) throw new Error('Records share a normalized entity name and one has no GID; source-record screening must be reconciled manually');
+      s.key += '|rec|' + gid;
+    }
+    /* Any collision left here (a record that follows a gid-less namesake, or a
+       repeated gid) would be silently omitted by the dedupe below. */
     if (s.name && seen.has(s.key) && String(t?.gid || '').trim()) {
-      /* Two approved Asana tasks with one folded legal name are distinct
-         source records. A name-only dedup silently omitted the second entity
-         while the population receipt counted only the survivors. Do not
-         transfer the first task's screening decision to another identity:
-         fail closed pending record-level reconciliation. */
       throw new Error('Distinct Customer Database records share a normalized entity name; source-record screening must be reconciled manually');
     }
     if (s.name && !seen.has(s.key)) {
@@ -990,6 +1010,8 @@ export function buildScreenReport(alerts, cleared, today, meta = {}) {
   if (meta.degraded) lines.push('> ⚠ The screening engine reported **degraded** coverage on this run — treat any "no match" as provisional and re-run.', '');
   if (meta.errored) lines.push('> ⚠ **' + meta.errored + '** subject(s) could not be screened this run (engine error/timeout) — their prior status was kept, not cleared.', '');
 
+  if (meta.sameNameRecords) lines.push('> ⚠ **' + meta.sameNameRecords + '** customer records share a legal name with another record. Each was screened separately; confirm whether they are duplicates.', '');
+
   if (!alerts.length) {
     lines.push('No **new** sanctions/watchlist matches.', '');
   } else {
@@ -1358,9 +1380,12 @@ export async function asanaPaged(projectGid, path, optFields, token, what, { sof
 
 /* Every raw task must be represented before expanding entities and principals.
    Positive screened-subject counts cannot certify a source whose malformed
-   rows or duplicate legal names were discarded by parseSubjects. The source
-   name and record counts are deliberately not logged, to protect identities. */
-export function requireCompleteSourceTaskInventory(tasks, what = 'Asana screening source') {
+   rows were discarded by parseSubjects. The source name and record counts are
+   deliberately not logged, to protect identities.
+   `allowSharedNames` is for the customer source only: parseSubjects screens
+   each same-name customer record under its own key, so nothing is omitted.
+   Employees stay strict: two same-name people are reconciled by a human. */
+export function requireCompleteSourceTaskInventory(tasks, what = 'Asana screening source', { allowSharedNames = false } = {}) {
   if (!Array.isArray(tasks) || !tasks.length) {
     throw new Error(what + ': empty or malformed screening task inventory');
   }
@@ -1376,7 +1401,7 @@ export function requireCompleteSourceTaskInventory(tasks, what = 'Asana screenin
       throw new Error(what + ': repeated task GID; project enumeration is not complete');
     }
     const key = normalizeName(name) || 'raw:' + name;
-    if (entityKeys.has(key)) {
+    if (entityKeys.has(key) && !allowSharedNames) {
       throw new Error(what + ': duplicate normalized task name; distinct legal identities need separate reviewed keys');
     }
     gids.add(gid);
@@ -1426,11 +1451,20 @@ export function selectEligibleCustomerTasks(tasks, riskAssessmentTasks) {
   return { eligible, stats };
 }
 
+/* A shared name no longer stops the run, so it must stay visible: annotate it.
+   Count only, never a name (public run log). */
+export function warnSameNameRecords(subjects, emit = console.log) {
+  const n = sameNameRecordCount(subjects);
+  if (n) emit('::warning title=Same-name customer records::' + n + ' customer records share a legal name with another record. '
+    + 'Each was screened separately; the MLRO should confirm whether they are duplicates.');
+  return subjects;
+}
+
 export async function fetchAsanaSubjects(projectGid, token, { riskAssessmentProjects = RISK_ASSESSMENT_PROJECT_GIDS } = {}) {
   const what = 'Asana customer source ' + projectGid;
   const all = requireCompleteSourceTaskInventory(
-    await asanaPaged(projectGid, '/tasks', 'gid,name,completed,notes,custom_fields.gid,custom_fields.text_value', token, what), what);
-  if (!riskAssessmentProjects.length) return parseSubjects(all);
+    await asanaPaged(projectGid, '/tasks', 'gid,name,completed,notes,custom_fields.gid,custom_fields.text_value', token, what), what, { allowSharedNames: true });
+  if (!riskAssessmentProjects.length) return warnSameNameRecords(parseSubjects(all));
   const ra = [];
   for (const gid of riskAssessmentProjects) {
     const raWhat = 'Asana risk assessment source ' + gid;
@@ -1445,7 +1479,7 @@ export async function fetchAsanaSubjects(projectGid, token, { riskAssessmentProj
   console.log('sanctions-screen: customer eligibility: ' + stats.total + ' customer task(s); '
     + stats.noDescription + ' skipped (blank or N/A description); '
     + stats.noRiskAssessment + ' skipped (no risk assessment); ' + stats.eligible + ' screened');
-  return parseSubjects(eligible);
+  return warnSameNameRecords(parseSubjects(eligible));
 }
 
 /* HR – Employees: every task IS a natural person (the task name is the
@@ -2741,7 +2775,8 @@ async function main() {
   const loadedListNames = ((screen.coverage && screen.coverage.lists) || [])
     .map(L => (L.name || '') + (L.partial ? ' (partial — alias file missing)' : '')).filter(Boolean);
   const meta = { screened: subjects.length, entities, individuals, degraded: screen.degraded, errored: screen.errored,
-    loadedLists: loadedListNames, failures: screen.notes || [] };
+    loadedLists: loadedListNames, failures: screen.notes || [],
+    sameNameRecords: sameNameRecordCount(subjects) };
   const report = buildScreenReport(alerts, cleared, today, meta);
   const changes = buildChangesArtifact(alerts, today);
 
@@ -2756,6 +2791,7 @@ async function main() {
       customer: { projectGid: CUSTOMER_PROJECT_GID, screenedSubjects: customerScreenCount },
       employee: { projectGid: EMPLOYEE_PROJECT_GID, screenedSubjects: employeeScreenCount },
     },
+    sameNameRecords: meta.sameNameRecords,
     newMatches: alerts.length, matchCount, clearedCount: cleared.length,
     degraded: screen.degraded,
     lists: ((screen.coverage && screen.coverage.lists) || []).map(L => ({
