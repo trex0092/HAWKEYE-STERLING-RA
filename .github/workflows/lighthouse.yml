@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - name: Run Lighthouse CI
         continue-on-error: true   # report scores; don't block PRs on infra flakiness
-        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13.9.0
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
