@@ -3652,10 +3652,16 @@
       "detectedAt": "2026-12-18T01:42:00.321Z",
       "prevCount": 19619,
       "newCount": 19618,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "0d8e871a6e03a2a1421c99a0374abbfa4b78e2f8848b6fa2cf9349e4bd583014",
-      "chainHash": "d69fb84234ce29f7cbddf644df7efdc2b1314934cc7613f89447597339ebbd13"
+      "chainHash": "d69fb84234ce29f7cbddf644df7efdc2b1314934cc7613f89447597339ebbd13",
+      "latencyHours": 106.1,
+      "resolutionHash": "bc96d3ed78762f0760ce351db395dc5b2808835a864dc4d410f5314d5f470edb"
     },
     {
       "id": "ofac-consolidated",
@@ -3665,10 +3671,16 @@
       "detectedAt": "2026-12-18T01:42:00.321Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "d69fb84234ce29f7cbddf644df7efdc2b1314934cc7613f89447597339ebbd13",
-      "chainHash": "4934fdbbcb4ebcbc97d7d1af189be4d186a47b81153d0801252a0accebef8c32"
+      "chainHash": "4934fdbbcb4ebcbc97d7d1af189be4d186a47b81153d0801252a0accebef8c32",
+      "latencyHours": 106.1,
+      "resolutionHash": "37091b58ed19824a51d9ca798d1018e96be5894c3b261f3595631bb3430a6b66"
     },
     {
       "id": "uk-ofsi",
@@ -3678,10 +3690,16 @@
       "detectedAt": "2026-12-18T01:42:00.321Z",
       "prevCount": 59081,
       "newCount": 59079,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "4934fdbbcb4ebcbc97d7d1af189be4d186a47b81153d0801252a0accebef8c32",
-      "chainHash": "403ca739a0e62a6fa0751f75b6a02f43fd927a7d1a7ab81c06905d733f119878"
+      "chainHash": "403ca739a0e62a6fa0751f75b6a02f43fd927a7d1a7ab81c06905d733f119878",
+      "latencyHours": 106.1,
+      "resolutionHash": "709b343802792b7f3c338e4e958d66b3406b26d02340663024b2ac9ec0f4506c"
     },
     {
       "id": "ofac-sdn",
@@ -3691,10 +3709,16 @@
       "detectedAt": "2026-12-19T01:09:26.373Z",
       "prevCount": 19618,
       "newCount": 19636,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "403ca739a0e62a6fa0751f75b6a02f43fd927a7d1a7ab81c06905d733f119878",
-      "chainHash": "8b4ce5046b761197808291e85dec82ee5dbaeb9a4d554f2816e0c2001ec7df26"
+      "chainHash": "8b4ce5046b761197808291e85dec82ee5dbaeb9a4d554f2816e0c2001ec7df26",
+      "latencyHours": 82.7,
+      "resolutionHash": "5a393543bad981e58ff7824546741d566b04061683cdfe03f1d0f60cb520a514"
     },
     {
       "id": "ofac-sdn-alt",
@@ -3704,10 +3728,16 @@
       "detectedAt": "2026-12-19T01:09:26.373Z",
       "prevCount": 20230,
       "newCount": 20246,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "8b4ce5046b761197808291e85dec82ee5dbaeb9a4d554f2816e0c2001ec7df26",
-      "chainHash": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2"
+      "chainHash": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2",
+      "latencyHours": 82.7,
+      "resolutionHash": "2e16cc7fd0958be2c4421f39c318d2fe3df3b9d37785e3fb3c8bdcfcd7c27754"
     },
     {
       "id": "ofac-consolidated",
@@ -3717,10 +3747,16 @@
       "detectedAt": "2026-12-19T01:09:26.373Z",
       "prevCount": 442,
       "newCount": null,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "cbdb6493a88ed251a8bcd4341d61f67224f0e88ec007447ea9730110c1b0f1c2",
-      "chainHash": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e"
+      "chainHash": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e",
+      "latencyHours": 82.7,
+      "resolutionHash": "a6161eef9da5aa6b6680729ac5cc364d1c1b4a4b1df09e79cfc9166d50deadc0"
     },
     {
       "id": "eu-fsf",
@@ -3730,10 +3766,16 @@
       "detectedAt": "2026-12-21T12:52:15.556Z",
       "prevCount": 44874,
       "newCount": 51979,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "dfbd93367641abc24d2783ecf49c0e5f24bcba40ec341fe2aebe24c368d1045e",
-      "chainHash": "0c35729c335a24c3430d935f581a8a0e227ce649dc57c5ffb3ec70c23175ecab"
+      "chainHash": "0c35729c335a24c3430d935f581a8a0e227ce649dc57c5ffb3ec70c23175ecab",
+      "latencyHours": 22.9,
+      "resolutionHash": "9516e0a4f76b73549f6792e442ba282455f15f0e904add02d2eea5993ac0606d"
     },
     {
       "id": "uk-ofsi",
@@ -3743,10 +3785,16 @@
       "detectedAt": "2026-12-22T10:48:42.963Z",
       "prevCount": 59079,
       "newCount": 59077,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 51049776053,
+        "startedAt": "2026-12-22T11:48:43Z"
+      },
+      "status": "complete",
       "chainPrev": "0c35729c335a24c3430d935f581a8a0e227ce649dc57c5ffb3ec70c23175ecab",
-      "chainHash": "ec1a72181b0fd73defe5d2acb6d8c54338dda82533423368bfde41c350c623d0"
+      "chainHash": "ec1a72181b0fd73defe5d2acb6d8c54338dda82533423368bfde41c350c623d0",
+      "latencyHours": 1,
+      "resolutionHash": "d26a3e1eb0905282aca51c3448abf5ba3d73671ab382aa88eef1d9dca811fa8a"
     }
   ]
 }
