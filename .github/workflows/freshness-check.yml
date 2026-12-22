@@ -72,3 +72,53 @@ jobs:
           node scripts/asana-alert.mjs \
             "CONTROL STALE: a mandatory scheduled compliance control missed its cadence window" \
             "The Freshness Check found that at least one mandatory control (daily: Sanctions Watch / Daily Screening / Sanctions Screen / Worldwide Screening Runtime Assurance / Regulatory Watch / FATF Watchdog / Onboarding Screen; weekly: Advisor Guardrail Eval; quarterly: Advisor Bias Eval / Quarterly Screening Review) has no successful run inside its cadence window. A scheduled control that silently stops is a potential regulatory breach (e.g. UNSC / EOCN ingestion must run daily without delay; the evals evidence the AI assurance cadence). Review the schedules and the run log: $RUN_URL"
+
+  # Says what is ABOUT to turn a control red (EOCN review expiry) and what broke
+  # without a visible check (a run refused at startup), in one GitHub issue that
+  # closes itself when nothing is left. Separate job: only it can write issues.
+  early-warning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write # one self-closing early-warning issue
+    steps:
+      - name: Harden the runner (egress block)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            nodejs.org:443
+            *.githubapp.com:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Look for controls about to fail and workflows refused at startup
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/freshness-check.mjs --early-warning
+      - name: Open, update or close the early-warning issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          WARNINGS: ${{ steps.look.outputs.warnings }}
+        with:
+          script: |
+            const warnings = JSON.parse(process.env.WARNINGS);
+            const { owner, repo } = context.repo;
+            const title = 'Early warning: action needed to keep the controls green';
+            const list = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', creator: 'github-actions[bot]', per_page: 100 });
+            const open = list.find(i => !i.pull_request && i.title === title);
+            const body = warnings.map(w => '- ' + w).join('\n') + '\n\nUpdated by the Freshness Check workflow. Closes itself when nothing is left.';
+            if (warnings.length && !open) await github.rest.issues.create({ owner, repo, title, body });
+            else if (warnings.length && open.body !== body) await github.rest.issues.update({ owner, repo, issue_number: open.number, body });
+            else if (!warnings.length && open) await github.rest.issues.update({ owner, repo, issue_number: open.number, state: 'closed', state_reason: 'completed' });
