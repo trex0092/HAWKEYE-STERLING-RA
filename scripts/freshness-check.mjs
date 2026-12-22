@@ -221,15 +221,14 @@ export function eocnReviewWarning(lastReviewed, today, { maxAge = EOCN_REVIEW_MA
   return `The EOCN list review of ${day} is valid through ${lastOkDay}. Without a new MLRO review by then, Daily Screening and Freshness Check turn red the next day.`;
 }
 
-/* Workflows whose NEWEST run was refused at startup. `runs` newest first. */
-export function startupFailureWarnings(runs) {
-  const seen = new Set(), out = [];
-  for (const r of runs || []) {
-    if (!r || !r.path || seen.has(r.path)) continue;
-    seen.add(r.path);
-    if (r.conclusion === 'startup_failure') out.push(`${r.name || r.path} did not start: GitHub refused its latest run (${r.html_url || r.path}). Usual causes: a blocked trigger, an invalid workflow file or a disallowed action.`);
-  }
-  return out;
+/* Workflow files of this repository whose NEWEST run was refused at startup.
+   `runs` newest first. Only names from `files` (the local checkout) are ever
+   returned, so text received from the API cannot reach the issue. */
+export function startupFailureWarnings(runs, files) {
+  const newest = new Map();
+  for (const r of runs || []) if (r && r.path && !newest.has(r.path)) newest.set(r.path, r.conclusion);
+  return (files || []).filter(f => newest.get('.github/workflows/' + f) === 'startup_failure')
+    .map(f => `${f} did not start: GitHub refused its latest run. Usual causes: a blocked trigger, an invalid workflow file or a disallowed action.`);
 }
 
 /* ── Network (runner only; not imported by tests) ── */
@@ -260,7 +259,7 @@ async function recentRuns(repo, token, workflowId) {
 
 /* --early-warning: print the warnings and hand them to the issue step. */
 async function earlyWarning() {
-  const { readFileSync, appendFileSync } = await import('node:fs');
+  const { readFileSync, readdirSync, appendFileSync } = await import('node:fs');
   const repo = process.env.GITHUB_REPOSITORY, token = process.env.GITHUB_TOKEN;
   const now = new Date();
   const list = JSON.parse(readFileSync('data/eocn-local-terrorist-list.json', 'utf8'));
@@ -275,7 +274,7 @@ async function earlyWarning() {
   // Only the newest run of each affected workflow says whether it is STILL refused.
   const newest = await Promise.all([...new Set(refused.map(r => r.workflow_id))]
     .map(async id => ((await get(`workflows/${id}/runs?per_page=1`)).workflow_runs || [])[0]));
-  const warnings = [eocnReviewWarning(list.lastReviewed, now.toISOString().slice(0, 10)), ...startupFailureWarnings(newest)].filter(Boolean);
+  const warnings = [eocnReviewWarning(list.lastReviewed, now.toISOString().slice(0, 10)), ...startupFailureWarnings(newest, readdirSync('.github/workflows'))].filter(Boolean);
   for (const w of warnings) console.log('::warning::' + w);
   if (!warnings.length) console.log('early warning: nothing due and no workflow refused at startup');
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'warnings=' + JSON.stringify(warnings) + '\n');

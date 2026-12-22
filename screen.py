@@ -33,6 +33,7 @@ AI_TRIAGE_CONCURRENCY = int(os.environ.get("AI_TRIAGE_CONCURRENCY", "4"))
 import ai      # AI layer — risk rating, adverse triage, summaries, transliteration, governance
 import agents  # Agentic operating model — identity/authorization, audit trail, QA gate
 import kyc      # KYC/identity layer — FATF R.10 (CDD) + R.25 (legal arrangements)
+import importlib
 import txn_monitor  # FATF R.16 transaction-monitoring engine (inert until a feed is configured)
 import payment_screen  # payment-party screening (inert until a feed is configured)
 import monitoring   # Runtime metrics + source-coverage drift detection
@@ -40,7 +41,7 @@ import screen_gkg  # Pure GDELT GKG window/parser/index helpers (ADR-005 decompo
 
 try:
     from rapidfuzz import fuzz
-    import pdfminer  # noqa: F401 - presence check; pdf_text() imports the reader
+    importlib.import_module("pdfminer")  # presence check; pdf_text() imports the reader
 except ImportError as _import_exc:
     # Missing engine deps. Installing them as a SIDE EFFECT of `import screen`
     # is a supply-chain smell for a compliance engine (network + code execution
@@ -55,7 +56,7 @@ except ImportError as _import_exc:
         _req = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci", "requirements.txt")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", _req], check=False)
         from rapidfuzz import fuzz
-        import pdfminer  # noqa: F401 - presence check; pdf_text() imports the reader
+        importlib.import_module("pdfminer")  # presence check; pdf_text() imports the reader
     else:
         raise ImportError(
             "screen.py needs its pinned engine deps (rapidfuzz, pdfminer.six). "

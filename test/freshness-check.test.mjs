@@ -283,10 +283,15 @@ check('EOCN review: the last allowed day is still "due", not overdue', /valid th
 check('EOCN review: overdue from day 8, as in the incident', /overdue \(8 days old/.test(eocnReviewWarning('2026-11-30', '2026-12-08')));
 check('EOCN review: a missing or unreadable date warns, never passes silently',
   [undefined, '', 'soon'].every(d => /no readable review date/.test(eocnReviewWarning(d, '2026-12-08'))));
-check('startup refusal: reported only while it is the newest run of that workflow',
-  startupFailureWarnings([{ path: 'a.yml', name: 'A', conclusion: 'startup_failure' }, { path: 'a.yml', name: 'A', conclusion: 'success' },
-    { path: 'b.yml', name: 'B', conclusion: 'success' }, { path: 'b.yml', name: 'B', conclusion: 'startup_failure' }, undefined]).join().startsWith('A did not start')
-  && startupFailureWarnings([{ path: 'b.yml', conclusion: 'success' }, { path: 'b.yml', conclusion: 'startup_failure' }]).length === 0);
+{
+  const wf = n => '.github/workflows/' + n;
+  const runs = [{ path: wf('a.yml'), name: 'A', conclusion: 'startup_failure' }, { path: wf('a.yml'), conclusion: 'success' },
+    { path: wf('b.yml'), conclusion: 'success' }, { path: wf('b.yml'), conclusion: 'startup_failure' }, undefined,
+    { path: wf('deleted.yml'), name: 'x\ninjected=1', conclusion: 'startup_failure' }];
+  const out = startupFailureWarnings(runs, ['a.yml', 'b.yml', 'c.yml']);
+  check('startup refusal: reported only while it is the newest run, and only for a workflow file in this repository',
+    out.length === 1 && out[0].startsWith('a.yml did not start') && startupFailureWarnings(undefined, undefined).length === 0);
+}
 check('early warning can write issues only from its own job, and never edits the review date',
   /early-warning:[\s\S]*issues: write/.test(freshnessWf) && !/issues: write/.test(freshnessWf.split('early-warning:')[0])
   && !/contents: write/.test(freshnessWf));
