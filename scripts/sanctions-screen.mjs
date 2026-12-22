@@ -224,6 +224,13 @@ export function subjectLogRef(s) {
   return 'subject ' + ((s && s.gid) ? 'gid ' + s.gid : '(no gid)');
 }
 
+/* Run-log line for standing matches whose subject left the screened population.
+   Count only: these are former customers and staff, and the log is public. */
+export function heldSubjectsLogLine(notScreened) {
+  return 'sanctions-screen: ' + notScreened.length + ' standing match(es) left the screened population — '
+    + 'cases HELD for manual disposition, not auto-cleared (names are in the Asana cases only)';
+}
+
 /* The shadow-band row for one raw engine result, or null. Pure — unit-tested;
    only CLEAR results are eligible (anything the engine flags is already an
    alert and needs no shadow evidence). */
@@ -2713,6 +2720,9 @@ async function main() {
   }
 
   const prevState = loadState();
+  /* A held subject has LEFT the population read from Asana, so the masks above
+     do not cover it: only the carried state still knows its name. */
+  if (onRunner) maskSubjectNames(Object.entries((prevState && prevState.subjects) || {}).map(([key, rec]) => ({ ...rec, key })));
   /* Lists fully re-verified this run. A `partial` list (its a.k.a. file failed
      to load — e.g. OFAC SDN without alt.csv) screened only part of its
      designations, so it is EXCLUDED here: diffState then carries its standing
@@ -2733,9 +2743,7 @@ async function main() {
   const { alerts, cleared, notScreened, matchCount, nextState } =
     diffState(prevState, screen.results, today, cfg.threshold, screenedLists, evaluatedSignals);
   if (notScreened && notScreened.length) {
-    console.log(`sanctions-screen: ${notScreened.length} standing match(es) left the screened population — `
-      + 'cases HELD for manual disposition, not auto-cleared: '
-      + notScreened.map(n => n.name || n.key).join(', '));
+    console.log(heldSubjectsLogLine(notScreened));
   }
 
   /* SECOND OPINION (OFAC-API) — independent corroboration on the NEW/CHANGED
