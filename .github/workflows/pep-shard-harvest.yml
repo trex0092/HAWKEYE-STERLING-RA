@@ -82,9 +82,30 @@ jobs:
             exit 1
           fi
           if git cat-file -e FETCH_HEAD:data/pep-worldwide-checkpoint.json 2>/dev/null; then
-            echo "backlog=1" >> "$GITHUB_OUTPUT"
-            echo "checkpoint banked on pep-worldwide-state — sharding the label backlog"
-            exit 0
+            # Only a labels-phase checkpoint holds a finished person list to
+            # split. While the ordinary harvest is still sweeping offices, eight
+            # shards would each repeat the rest of that sweep against Wikidata
+            # and merge a list built from the unfinished one.
+            git show FETCH_HEAD:data/pep-worldwide-checkpoint.json > "$RUNNER_TEMP/checkpoint.json"
+            phase="$(node -e '
+              const fs = require("fs"), zlib = require("zlib");
+              const b = fs.readFileSync(process.argv[1]);
+              const d = JSON.parse((b[0] === 0x1f && b[1] === 0x8b) ? zlib.gunzipSync(b).toString("utf8") : b.toString("utf8"));
+              process.stdout.write(String(d.phase));
+            ' "$RUNNER_TEMP/checkpoint.json")" || phase=unreadable
+            case "$phase" in
+              labels)
+                echo "backlog=1" >> "$GITHUB_OUTPUT"
+                echo "checkpoint banked on pep-worldwide-state — sharding the label backlog"
+                exit 0 ;;
+              holders|positions)
+                echo "backlog=0" >> "$GITHUB_OUTPUT"
+                echo "::notice::the PEP Worldwide Harvest is still in its $phase phase — no label backlog to shard yet"
+                exit 0 ;;
+              *)
+                echo "::error::the checkpoint on pep-worldwide-state is unreadable or has an unknown phase"
+                exit 1 ;;
+            esac
           fi
           if git show FETCH_HEAD:data/pep-worldwide.json > "$RUNNER_TEMP/pep-worldwide.json" 2>/dev/null \
              && node -e '

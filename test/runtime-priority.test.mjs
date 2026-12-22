@@ -1,6 +1,6 @@
 /* Synthetic, offline integration checks. No screening-provider traffic. */
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -225,6 +225,66 @@ try {
     complete.count === 2 && !complete.partial
     && complete.entries.some(e => e.qid === 'Q2' && e.name === 'Synthetic Person Two'));
 } finally { rmSync(dir, { recursive: true, force: true }); }
+// A holder batch Wikidata refused must be asked for again on the next run. The
+// checkpoint used to keep only the count, so every resume failed for ever.
+{
+  const next = { classIdx: 2, posIdx: 2 };
+  const posByClass = new Map([['head-of-state', ['Q100', 'Q101']], ['head-of-government', ['Q102']], ['minister', ['Q103', 'Q104', 'Q105']]]);
+  const holderRows = [{ person: 'Q1', pos: 'Q100', end: '', classKey: 'head-of-state' }];
+  const owed = o => pep.owedHolderBatches({ batchFailed: 1, classBatchFailed: { minister: 1 }, phase: 'holders', next, posByClass, holderRows, ...o });
+  check('an old checkpoint rebuilds the owed batch from swept offices with no rows, not unswept ones',
+    JSON.stringify(owed({})) === JSON.stringify([{ classKey: 'minister', qids: ['Q103', 'Q104'] }]));
+  check('a clean checkpoint owes nothing', owed({ batchFailed: 0, classBatchFailed: {} }).length === 0);
+  check('a new checkpoint names its own owed batches',
+    owed({ failedBatches: [{ classKey: 'minister', qids: ['Q104'] }] })[0].qids.join() === 'Q104');
+  check('failures that cannot be accounted for are never treated as settled',
+    owed({ batchFailed: 2 }) === null
+    && owed({ classBatchFailed: { minister: 5 }, batchFailed: 5 }) === null
+    && owed({ classBatchFailed: { unknown: 1 } }) === null
+    && owed({ phase: 'labels' }) === null
+    && owed({ batchFailed: 2, failedBatches: [{ classKey: 'minister', qids: ['Q104'] }] }) === null
+    && owed({ failedBatches: [{ classKey: 'minister', qids: ['Q999'] }] }) === null);
+
+  const dir2 = mkdtempSync(join(tmpdir(), 'pep-owed-'));
+  try {
+    const outfile = join(dir2, 'pep.json'), cpfile = pep.checkpointPath(outfile), preload = join(dir2, 'stub.mjs');
+    const pos = pep.PEP_ROOT_CLASSES.map((c, i) => 'Q' + (100 + i));
+    const bank = () => pep.writeCheckpoint(cpfile, { v: 1, phase: 'holders', sinceIso: stamp, harvestedAt: stamp, resumeCount: 4,
+      positions: pep.PEP_ROOT_CLASSES.map((c, i) => [pos[i], { label: 'Office', country: 'X', classKey: c.key }]),
+      posByClass: pep.PEP_ROOT_CLASSES.map((c, i) => [c.key, [pos[i]]]),
+      holderRows: pep.PEP_ROOT_CLASSES.flatMap((c, i) => c.key === 'minister' ? [] : [{ person: 'Q1', pos: pos[i], end: '', classKey: c.key }]),
+      classHolders: Object.fromEntries(pep.PEP_ROOT_CLASSES.filter(c => c.key !== 'minister').map(c => [c.key, 1])),
+      classBatchFailed: { minister: 1 }, batchTotal: pos.length, batchFailed: 1,
+      next: { classIdx: pep.PEP_ROOT_CLASSES.length - 1, posIdx: 1 } });
+    const minister = pos[pep.PEP_ROOT_CLASSES.findIndex(c => c.key === 'minister')];
+    const harvest = answer => {
+      writeFileSync(preload, `const real = setTimeout; globalThis.setTimeout = (f, ms, ...a) => real(f, ms > 60000 ? ms : 0, ...a);
+globalThis.fetch = async url => { const u = new URL(url); const json = body => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => body });
+  if (u.hostname === 'www.wikidata.org') return json({ entities: Object.fromEntries(u.searchParams.get('ids').split('|').map(id => [id, { id, labels: { en: { value: 'Synthetic ' + id } } }])) });
+  const q = u.searchParams.get('query'); if (!q.includes('wd:${minister}')) return json({ results: { bindings: [] } });
+  console.log('OWED_QUERY'); return ${answer}; };\n`);
+      const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, 'scripts/pep-worldwide.mjs', 'harvest', outfile],
+        { cwd: process.cwd(), encoding: 'utf8', timeout: 15000,
+          env: { ...process.env, PEP_FLOOR: '1', PEP_SHARD_COUNT: '1', PEP_SHARD_INDEX: '0', PEP_TIME_BUDGET_MIN: '100', PEP_MAX_RESUMES: '12' } });
+      assert.ifError(r.error);
+      return r;
+    };
+    bank();
+    const refused = harvest("{ ok: false, status: 403, headers: { get: () => null } }");
+    check('a batch Wikidata still refuses keeps the harvest red and writes no list',
+      refused.status === 1 && /REFUSING to write/.test(refused.stderr) && !existsSync(outfile));
+    check('the refused run leaves the checkpoint for the next one', pep.readCheckpoint(cpfile).batchFailed === 1);
+    const hollow = harvest("json({ results: { bindings: [] } })");
+    check('a required class that is still empty after the retry is refused as hollow',
+      hollow.status === 1 && /minister yielded ZERO holders after every batch was answered/.test(hollow.stderr));
+    const row = `{ person: { type: 'uri', value: 'http://www.wikidata.org/entity/Q2' }, pos: { type: 'uri', value: 'http://www.wikidata.org/entity/${minister}' } }`;
+    const healed = harvest(`json({ results: { bindings: [${row}] } })`);
+    if (healed.status !== 0) console.error(healed.stdout + healed.stderr);
+    check('the owed batch is asked for again and its people reach the published list',
+      healed.status === 0 && healed.stdout.includes('1/1 owed holder batch(es) recovered')
+      && pep.readJsonMaybeGz(outfile).entries.some(e => e.qid === 'Q2') && !pep.readJsonMaybeGz(outfile).partial);
+  } finally { rmSync(dir2, { recursive: true, force: true }); }
+}
 // Retry the real fetch boundary without network traffic or wall-clock sleeps.
 {
   const original = globalThis.fetch;

@@ -12,7 +12,7 @@
 
    Usage: node test/site-currency.test.mjs */
 import { assessDeploymentIntegrity, decide, discoverServedAssets, firstDivergence,
-  isDeployRelevantPath, sha256, verifiedDeployComparison } from '../scripts/site-currency.mjs';
+  isDeployRelevantPath, isNetlifyCommentOnly, sha256, verifiedDeployComparison } from '../scripts/site-currency.mjs';
 
 let passed = 0, failed = 0;
 const check = (name, cond) => { if (cond) { passed++; console.log('  ok  ' + name); } else { failed++; console.log('FAIL  ' + name); } };
@@ -20,6 +20,27 @@ const check = (name, cond) => { if (cond) { passed++; console.log('  ok  ' + nam
 const NOW = 1_700_000_000;
 const at = (secondsAgo) => NOW - secondsAgo;
 const opts = { graceSeconds: 86400, now: NOW };
+
+/* ---- Netlify's own serve-time comment, and nothing else, is recognised ---- */
+{
+  const head = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n';
+  const rest = '<title>Synthetic – page</title>\n</head><body></body></html>\n';
+  const comment = '<!-- This site is hosted on Netlify. Anyone can build and deploy a site\n'
+    + '     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=475b8e6f-bfe0-40fd-99bc-4a9282853475\n'
+    + '     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->\n';
+  const only = (live, name = 'index.html') => isNetlifyCommentOnly(name, Buffer.from(head + rest), Buffer.from(live));
+  check('the exact Netlify comment after the charset tag is recognised', only(head + comment + rest));
+  check('a page with no comment is not reported as commented', !only(head + rest));
+  check('one changed byte elsewhere is still drift', !only(head + comment + rest.replace('Synthetic', 'Synthetik')));
+  check('a script beside the comment is still drift', !only(head + comment + '<script src="https://x.example/a.js"></script>' + rest));
+  check('a reworded comment is still drift', !only(head + comment.replace('for free', 'today') + rest));
+  check('a different link in the comment is still drift', !only(head + comment.replace('netlify.new', 'evil.example') + rest));
+  check('a comment that closes early and adds markup is still drift',
+    !only(head + comment.replace('475b8e6f-bfe0-40fd-99bc-4a9282853475', '--><script>1</script><!--') + rest));
+  check('a second copy is still drift', !only(head + comment + comment + rest));
+  check('the comment in another position is still drift', !only(head + rest + comment));
+  check('the comment in a script file is still drift', !only(head + comment + rest, 'app.js'));
+}
 
 /* ---- the verdict comes from content ---- */
 {

@@ -83,6 +83,8 @@ export const RECENCY_MONTHS = Number(process.env.PEP_RECENCY_MONTHS) || 24;
    and stays under the WDQS 60s hard kill (the 150 default timed out a late
    batch and aborted a 62-minute harvest on 2026-08-05). */
 export const HOLDER_BATCH = Number(process.env.PEP_HOLDER_BATCH) || 60;
+/* Straight failures in the retry pass that mean "refused", not "unlucky". */
+export const HOLDER_RETRY_STREAK = 5;
 export const LABEL_CHUNK = 50;
 /* Label chunks are fetched CONCURRENTLY. The names phase is one wbgetentities
    round-trip per 50 persons — 8,445 of them for the 422,231 people the first
@@ -279,6 +281,54 @@ export function checkpointUsable(cp, { maxResumes = PEP_MAX_RESUMES, nowMs = Dat
   return { ok: true, fatal: false, reason: '' };
 }
 
+/* Which holder batches are still owed, as [{ classKey, qids }].
+
+   A checkpoint used to bank only the NUMBER of failed batches. Once Wikidata
+   had refused some (HTTP 403 for hours on 21 Dec 2026), every resume restored
+   that number, swept the rest cleanly and was refused by the zero-missed gate
+   again, for ever: nothing recorded which offices to ask for a second time.
+
+   New checkpoints carry the batches themselves. For an older one they are
+   rebuilt from its own evidence: a failed batch banked no rows, so every office
+   it held is among the already-swept offices of that class with no holder row.
+   That set also contains offices that genuinely have no recent holder; asking
+   for those again returns nothing and cannot duplicate a row.
+
+   Returns null when the recorded failures cannot be accounted for, so the
+   caller starts a fresh sweep instead of trusting (or looping on) the gap. */
+export function owedHolderBatches({ batchFailed, classBatchFailed, failedBatches, phase, next, posByClass, holderRows }) {
+  if (!batchFailed) return [];
+  if (phase !== 'holders') return null;
+  if (Array.isArray(failedBatches)) {
+    const out = [];
+    for (const b of failedBatches) {
+      const classKey = String(b && b.classKey || '');
+      const known = new Set(posByClass.get(classKey) || []);
+      const qids = (Array.isArray(b && b.qids) ? b.qids : []).map(cleanQid);
+      if (!qids.length || qids.some(q => !q || !known.has(q))) return null;
+      out.push({ classKey, qids });
+    }
+    return out.length === batchFailed ? out : null;
+  }
+  const counted = Object.values(classBatchFailed).reduce((a, n) => a + n, 0);
+  if (counted !== batchFailed) return null;
+  const answered = new Set(holderRows.map(r => r.classKey + '|' + r.pos));
+  const out = [];
+  for (const [classKey, lost] of Object.entries(classBatchFailed)) {
+    if (!lost) continue;
+    const ci = PEP_ROOT_CLASSES.findIndex(c => c.key === classKey);
+    if (ci < 0 || ci > next.classIdx) return null;
+    const all = posByClass.get(classKey) || [];
+    const swept = ci === next.classIdx ? all.slice(0, next.posIdx) : all;
+    const silent = swept.filter(q => !answered.has(classKey + '|' + q));
+    const batches = [];
+    for (let i = 0; i < silent.length; i += HOLDER_BATCH) batches.push({ classKey, qids: silent.slice(i, i + HOLDER_BATCH) });
+    if (batches.length < lost) return null;
+    out.push(...batches);
+  }
+  return out;
+}
+
 /* Rebuild harvest state from a checkpoint, REVALIDATING every value that can
    reach a query URL. The checkpoint rides a repo branch, so a poisoned or
    corrupted file must not be able to steer SPARQL/API requests: QIDs are
@@ -306,19 +356,23 @@ export function restoreCheckpoint(cp) {
   for (const [k, v] of Object.entries(cp.classHolders || {})) classHolders[String(k)] = Number(v) || 0;
   const classBatchFailed = {};
   for (const [k, v] of Object.entries(cp.classBatchFailed || {})) classBatchFailed[String(k)] = Number(v) || 0;
+  const phase = cp.phase === 'labels' ? 'labels' : (cp.phase === 'positions' ? 'positions' : 'holders');
+  const next = {
+    classIdx: Number(cp.next && cp.next.classIdx) || 0,
+    posIdx: Number(cp.next && cp.next.posIdx) || 0,
+    labelIdx: Number(cp.next && cp.next.labelIdx) || 0,
+  };
+  const batchFailed = Number(cp.batchFailed) || 0;
   return {
     sinceIso: new Date(Date.parse(cp.sinceIso)).toISOString().slice(0, 19) + 'Z',
     harvestedAt: new Date(Date.parse(cp.harvestedAt)).toISOString(),
     resumeCount: (Number(cp.resumeCount) || 0) + 1,
-    phase: cp.phase === 'labels' ? 'labels' : (cp.phase === 'positions' ? 'positions' : 'holders'),
+    phase,
     positions, posByClass, holderRows, classHolders, classBatchFailed,
     batchTotal: Number(cp.batchTotal) || 0,
-    batchFailed: Number(cp.batchFailed) || 0,
-    next: {
-      classIdx: Number(cp.next && cp.next.classIdx) || 0,
-      posIdx: Number(cp.next && cp.next.posIdx) || 0,
-      labelIdx: Number(cp.next && cp.next.labelIdx) || 0,
-    },
+    batchFailed,
+    failedBatches: owedHolderBatches({ batchFailed, classBatchFailed, failedBatches: cp.failedBatches, phase, next, posByClass, holderRows }),
+    next,
     labelQids: (Array.isArray(cp.labelQids) ? cp.labelQids : []).map(cleanQid).filter(Boolean),
     names: new Map((Array.isArray(cp.names) ? cp.names : [])
       .filter(e => Array.isArray(e) && cleanQid(e[0])).map(([q, n]) => [cleanQid(q), n])),
@@ -844,7 +898,11 @@ async function harvest(outfile) {
     }
     if (!use.ok) { console.log('pep-worldwide: ' + use.reason); cp = null; }
   }
-  const st = cp ? restoreCheckpoint(cp) : null;   // revalidated — cp is not used past here
+  let st = cp ? restoreCheckpoint(cp) : null;   // revalidated — cp is not used past here
+  if (st && !st.failedBatches) {
+    console.log(`pep-worldwide: checkpoint records ${st.batchFailed} failed holder batch(es) but not which offices they covered — starting fresh`);
+    st = null;
+  }
 
   /* The recency window and harvest timestamp come from the ORIGINAL run so
      every resume filters the same graph slice. */
@@ -856,9 +914,9 @@ async function harvest(outfile) {
   const posByClass = st ? st.posByClass : new Map(); // classKey → [posQid]
   const holderRows = st ? st.holderRows : [];
   const classHolders = st ? st.classHolders : {};    // classKey → holder rows (across resumes)
-  const classBatchFailed = st ? st.classBatchFailed : {};   // classKey → lost batches (per-class zero-holders gate)
-  let batchTotal = st ? st.batchTotal : 0;
-  let batchFailed = st ? st.batchFailed : 0;
+  const failedBatches = st ? st.failedBatches : [];  // batches still owed: [{ classKey, qids }]
+  const lostInClass = key => failedBatches.filter(b => b.classKey === key).length;
+  let batchTotal = st ? Math.max(st.batchTotal, failedBatches.length) : 0;
 
   /* Write the artifact through the SAME floor + shrink gates the final write
      uses. Read-and-catch, no existence pre-check (CodeQL js/file-system-race):
@@ -926,7 +984,9 @@ async function harvest(outfile) {
   const writeCp = (phase, extra) => writeCheckpoint(cpFile, ({
     v: 1, sinceIso, harvestedAt, resumeCount, phase,
     positions: [...positions], posByClass: [...posByClass],
-    holderRows, classHolders, classBatchFailed, batchTotal, batchFailed, ...extra,
+    holderRows, classHolders, batchTotal, batchFailed: failedBatches.length, failedBatches,
+    classBatchFailed: Object.fromEntries([...new Set(failedBatches.map(b => b.classKey))].map(k => [k, lostInClass(k)])),
+    ...extra,
   }));
 
   /* Best-effort: a partial that fails the gates (too thin, or thinner than the
@@ -1030,6 +1090,13 @@ async function harvest(outfile) {
   /* Holders phase. Resume indices address the position ARRAY (posIdx), not
      batch ordinals, so a changed HOLDER_BATCH between runs cannot skew the
      restart point. A labels-phase checkpoint skips this loop entirely. */
+  const bankHolders = (cls, data) => {
+    for (const r of parseSparqlBindings(data)) {
+      if (!r.person || !/^Q\d+$/.test(r.person)) continue;
+      holderRows.push({ person: r.person, pos: r.pos, end: r.end || '', classKey: cls.key });
+      classHolders[cls.key] = (classHolders[cls.key] || 0) + 1;
+    }
+  };
   const startClass = st && st.phase === 'holders' ? st.next.classIdx : 0;
   const startPos = st && st.phase === 'holders' ? st.next.posIdx : 0;
   if (!st || st.phase === 'positions' || st.phase === 'holders') {
@@ -1042,16 +1109,11 @@ async function harvest(outfile) {
         const batch = qids.slice(i, i + HOLDER_BATCH);
         batchTotal++;
         const hdata = await fetchJsonSafe(sparqlUrl(holdersQuery(batch, sinceIso)));
-        if (hdata === null) {                              // flaky batch — counted, not fatal
-          batchFailed++;
-          classBatchFailed[cls.key] = (classBatchFailed[cls.key] || 0) + 1;
+        if (hdata === null) {                              // flaky batch — kept for the retry pass
+          failedBatches.push({ classKey: cls.key, qids: batch });
           continue;
         }
-        for (const r of parseSparqlBindings(hdata)) {
-          if (!r.person || !/^Q\d+$/.test(r.person)) continue;
-          holderRows.push({ person: r.person, pos: r.pos, end: r.end || '', classKey: cls.key });
-          classHolders[cls.key] = (classHolders[cls.key] || 0) + 1;
-        }
+        bankHolders(cls, hdata);
         console.log(`  ${cls.key}: batch ${Math.floor(i / HOLDER_BATCH) + 1}/${Math.ceil(qids.length / HOLDER_BATCH)} — ${classHolders[cls.key] || 0} holder rows so far`);
       }
       // A required class that ended with zero holders AND lost batches OF ITS
@@ -1059,19 +1121,49 @@ async function harvest(outfile) {
       // catches it. Gating on the GLOBAL counter disarmed this guard entirely —
       // one flaky batch anywhere earlier (or restored from a checkpoint) let a
       // genuinely empty required class pass as screened coverage.
-      if (!classHolders[cls.key] && !cls.optional && !classBatchFailed[cls.key]) {
+      if (!classHolders[cls.key] && !cls.optional && !lostInClass(cls.key)) {
         console.error(`pep-worldwide: root class ${cls.key} yielded ZERO holders on a clean sweep — refusing a hollow harvest`);
         process.exit(1);
       }
       if (!classHolders[cls.key] && cls.optional) console.log(`  ${cls.key}: zero holders (optional class — QID pending live verification)`);
     }
+
+    /* Ask once more for every batch still owed. The gate below is unchanged: one
+       batch still missing after this refuses the artifact. A run of straight
+       failures means Wikidata is refusing this client, so stop rather than spend
+       the budget (and the resume cap) on it; the banked checkpoint keeps the
+       list and the next run tries again. */
+    if (failedBatches.length) {
+      const owed = failedBatches.length, retried = new Set(failedBatches.map(b => b.classKey));
+      console.log(`pep-worldwide: retrying ${owed} holder batch(es) that failed earlier`);
+      const at = { next: { classIdx: PEP_ROOT_CLASSES.length, posIdx: 0 } };
+      let idx = 0, streak = 0;
+      while (idx < failedBatches.length && streak < HOLDER_RETRY_STREAK) {
+        bankProgress = () => writeCp('holders', at);
+        if (overBudget()) pause('holders', at);
+        const b = failedBatches[idx];
+        const hdata = await fetchJsonSafe(sparqlUrl(holdersQuery(b.qids, sinceIso)));
+        if (hdata === null) { idx++; streak++; continue; }
+        streak = 0;
+        bankHolders({ key: b.classKey }, hdata);
+        failedBatches.splice(idx, 1);
+        console.log(`  ${b.classKey}: owed batch recovered — ${failedBatches.length} left, ${classHolders[b.classKey] || 0} holder rows so far`);
+      }
+      console.log(`pep-worldwide: ${owed - failedBatches.length}/${owed} owed holder batch(es) recovered`);
+      for (const cls of PEP_ROOT_CLASSES) {
+        if (retried.has(cls.key) && !cls.optional && !classHolders[cls.key] && !lostInClass(cls.key)) {
+          console.error(`pep-worldwide: root class ${cls.key} yielded ZERO holders after every batch was answered — refusing a hollow harvest`);
+          process.exit(1);
+        }
+      }
+    }
   }
-  const bgate = batchFailureOk(batchFailed, batchTotal);
+  const bgate = batchFailureOk(failedBatches.length, batchTotal);
   if (!bgate.ok) {
     console.error('pep-worldwide: REFUSING to write — ' + bgate.reason + ' (previous artifact kept)');
     process.exit(1);
   }
-  if (batchFailed) console.error(`pep-worldwide: invariant violation — ${batchFailed}/${batchTotal} failed holder batches passed the fail-closed gate`);
+  if (failedBatches.length) console.error(`pep-worldwide: invariant violation — ${failedBatches.length}/${batchTotal} failed holder batches passed the fail-closed gate`);
 
   /* Office context — the name and country of the offices that actually have a
      holder. Both were treated as cosmetic and both were wrong to skip.
