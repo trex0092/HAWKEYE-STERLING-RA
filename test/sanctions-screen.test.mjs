@@ -227,11 +227,9 @@ check('parsePrincipals is empty for a record with no identifications section',
     {gid:'customer-a',name:'Synthetic Holdings LLC',notes:'SECTION 4 — IDENTIFICATIONS\nIndividual 1 — Director\nName: Synthetic Person A'},
     {gid:'customer-b',name:'synthetic holdings llc',notes:'SECTION 4 — IDENTIFICATIONS\nIndividual 1 — Director\nName: Synthetic Person B'},
   ];
-  let failedClosed = false;
-  try { parseSubjects(collision); } catch (e) {
-    failedClosed = String(e?.message || '').includes('source-record screening must be reconciled');
-  }
-  check('two source task GIDs with one normalized entity name fail closed rather than skip one', failedClosed);
+  const both = parseSubjects(collision);
+  check('two source task GIDs with one normalized entity name are both screened, never one skipped',
+    both.length === 4 && ['customer-a', 'customer-b'].every(g => both.filter(x => x.gid === g).length === 2));
   check('different legal entity names still produce separate source records',
     parseSubjects([{gid:'customer-c',name:'Synthetic Company A'}, {gid:'customer-d',name:'Synthetic Company B'}]).length === 2);
 }
@@ -276,23 +274,54 @@ check('subjectLabel marks an individual with role + parent, entity stays plain',
     /employees = await fetchAsanaEmployeeSubjects\(EMPLOYEE_PROJECT_GID/.test(src));
 }
 
-/* Distinct source GIDs with one entity key require reconciliation.
-   Reject the entire batch rather than transfer one record's result to another.
-   Principal extraction remains checked for each source record independently. */
-function sourceCollisionFailsClosed(tasks) {
-  try { parseSubjects(tasks); }
-  catch (error) {
-    return error instanceof Error && error.message ===
-      'Distinct Customer Database records share a normalized entity name; source-record screening must be reconciled manually';
-  }
-  return false;
-}
+/* Records sharing one legal name are each screened under their own key.
+   Until December 22, 2026 a single shared name stopped the whole run, which
+   left EVERY customer unscreened. Without a gid it still fails closed. */
 const dupA = { gid: 'A', name: 'Acme LLC', completed: false,
   notes: 'SECTION 4 — IDENTIFICATIONS\n    Individual 1 — Director\n    Name: Alpha Person\n    Nationality: India' };
 const dupB = { gid: 'B', name: 'Acme LLC', completed: false,
   notes: 'SECTION 4 — IDENTIFICATIONS\n    Individual 1 — Director\n    Name: Bravo Person\n    Nationality: UAE' };
-check('duplicate-named customers: distinct GIDs fail closed in either order',
-  sourceCollisionFailsClosed([dupA, dupB]) && sourceCollisionFailsClosed([dupB, dupA]));
+{
+  const other = { gid: 'C', name: 'Other LLC', notes: '' };
+  const rows = parseSubjects([dupA, dupB, other]);
+  const ents = rows.filter(x => x.entityType === 'organisation');
+  check('duplicate-named customers: both records and both sets of principals are screened',
+    ents.filter(x => x.name === 'Acme LLC').map(x => x.gid).sort().join() === 'A,B'
+    && rows.some(x => x.name === 'Alpha Person' && x.gid === 'A')
+    && rows.some(x => x.name === 'Bravo Person' && x.gid === 'B')
+    && new Set(rows.map(x => x.key)).size === rows.length);
+  const keys = (t) => parseSubjects(t).map(x => x.key).sort().join('\n');
+  check('duplicate-named customers: keys do not depend on source order', keys([dupA, dupB]) === keys([dupB, dupA]));
+  check('duplicate-named customers: the record gid is the third key segment, and no record keeps the shared key',
+    ents.filter(x => x.name === 'Acme LLC').every(x => x.key.split('|')[2] === x.gid)
+    && !ents.some(x => x.key === normalizeName('Acme LLC')));
+  check('duplicate-named customers: a uniquely named record keeps its plain key (state continuity)',
+    ents.find(x => x.gid === 'C').key === normalizeName('Other LLC'));
+  const nameless = { name: 'Acme LLC', notes: '' };
+  const throws = (t) => { try { parseSubjects(t); return false; } catch { return true; } };
+  check('duplicate-named customers: a record that would be omitted (GID-less namesake, repeated GID) still fails closed',
+    throws([nameless, dupA]) && throws([dupA, dupB, nameless]) && throws([dupA, dupA]));
+
+  /* A standing match under the old shared key is held, never cleared or
+     transferred, and a match on one record does not mark the other. */
+  const prev = { subjects: { [normalizeName('Acme LLC')]: { name: 'Acme LLC', band: 'high', topScore: 90, lists: [{ list: 'UN', hitName: 'ACME' }], lastSeen: '2026-12-20' } } };
+  const res = ents.filter(x => x.name === 'Acme LLC').map(x => ({ ...x, band: x.gid === 'A' ? 'high' : '', topScore: x.gid === 'A' ? 90 : 0,
+    recommendation: x.gid === 'A' ? 'review' : 'clear', lists: x.gid === 'A' ? [{ list: 'UN', hitName: 'ACME', score: 90 }] : [] }));
+  const d = scr.diffState(prev, res, '2026-12-22', 0.8, ['UN']);
+  check('duplicate-named customers: a prior match is held, and only the matching record alerts',
+    d.cleared.length === 0 && d.notScreened.length === 1 && d.alerts.length === 1 && d.alerts[0].gid === 'A');
+
+  const said = [];
+  scr.warnSameNameRecords(rows, m => said.push(m));
+  check('duplicate-named customers: the run warns with a count and never a name',
+    said.length === 1 && said[0].startsWith('::warning') && said[0].includes('2 customer records') && !/acme/i.test(said[0]));
+  const quiet = [];
+  scr.warnSameNameRecords(parseSubjects([dupA, other]), m => quiet.push(m));
+  check('duplicate-named customers: no warning when every name is unique', quiet.length === 0);
+  check('duplicate-named customers: the report discloses them',
+    /share a legal name/.test(scr.buildScreenReport([], [], '2026-12-22', { screened: 5, sameNameRecords: 2 }))
+    && !/share a legal name/.test(scr.buildScreenReport([], [], '2026-12-22', { screened: 5, sameNameRecords: 0 })));
+}
 check('duplicate-named customers: each source record retains its own principal',
   parseSubjects([dupA]).some(x => x.name === 'Alpha Person' && x.gid === 'A') &&
   parseSubjects([dupB]).some(x => x.name === 'Bravo Person' && x.gid === 'B'));
@@ -309,9 +338,9 @@ check('two distinct symbol-only customers BOTH survive parsing with distinct sta
   symbolSubs.length === 2 && new Set(symbolSubs.map(x => x.key)).size === 2
   && symbolSubs.every(x => x.key && x.key.startsWith('raw:')));
 const duplicateSymbolTask = { ...symbolTasks[0], gid: 'S3' };
-check('same raw symbol name on distinct source GIDs fails closed in either order',
-  sourceCollisionFailsClosed([symbolTasks[0], duplicateSymbolTask]) &&
-  sourceCollisionFailsClosed([duplicateSymbolTask, symbolTasks[0]]));
+check('same raw symbol name on distinct source GIDs keeps both records, in either order',
+  [[symbolTasks[0], duplicateSymbolTask], [duplicateSymbolTask, symbolTasks[0]]]
+    .every(t => new Set(parseSubjects(t).map(x => x.key)).size === 2));
 const symbolIdx = buildIndex([{ id: 'o', name: 'OFAC SDN', names: ['SOME ENTITY LLC'] }]);
 check('both symbol-only customers produce MANUAL REVIEW rows (neither silently dropped)',
   symbolSubs.every(x => {
@@ -2251,6 +2280,15 @@ check('rotateByDay: rotates by the day offset, preserves every element, and vari
     catch (e) { error = String(e?.message || e); }
     check('source inventory: ' + label + ' fails closed', !!error);
   }
+  const twins = [{ gid: '1', name: 'A B Ltd' }, { gid: '2', name: 'A-B LTD' }];
+  check('source inventory: same-name customer records pass only with the explicit customer option',
+    scr.requireCompleteSourceTaskInventory(twins, 'x', { allowSharedNames: true }).length === 2);
+  let repeated = false;
+  try { scr.requireCompleteSourceTaskInventory([twins[0], twins[0]], 'x', { allowSharedNames: true }); } catch { repeated = true; }
+  check('source inventory: a repeated GID fails closed even with the customer option', repeated);
+  check('source inventory: only the customer fetch opts in; employees stay strict',
+    (readFileSync(join(ROOT, 'scripts/sanctions-screen.mjs'), 'utf8').match(/allowSharedNames: true/g) || []).length === 1
+    && !/parseEmployeeSubjects\(requireCompleteSourceTaskInventory\([\s\S]{0,200}allowSharedNames/.test(readFileSync(join(ROOT, 'scripts/sanctions-screen.mjs'), 'utf8')));
   check('source fetches enforce complete inventories before both subject parsers',
     /const all = requireCompleteSourceTaskInventory\(/.test(readFileSync(join(ROOT, 'scripts/sanctions-screen.mjs'), 'utf8'))
     && /parseEmployeeSubjects\(requireCompleteSourceTaskInventory\(/.test(readFileSync(join(ROOT, 'scripts/sanctions-screen.mjs'), 'utf8')));
