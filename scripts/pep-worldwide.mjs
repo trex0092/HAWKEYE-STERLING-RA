@@ -763,6 +763,25 @@ export function datasetFloorOk(dataset, prev, { floor = PEP_FLOOR, shrinkPct = P
   return { ok: true, reason: '' };
 }
 
+/* Should the published list stand instead of this interim build? A harvest
+   publishes a partial list at every pause while it collects names, so on 22 Dec
+   2026 a new cycle replaced a complete list of 424,010 people with the same
+   424,010 flagged partial (12 people discovered but not named yet). Every
+   screen would then report the PEP layer degraded until the cycle finished,
+   once a week. A complete list keeps its place until the new cycle is complete
+   too, or until it is older than the assurance freshness limit. `harvested`
+   stays the older date, so the screen always states the true age of the list,
+   and an old, undated or partial list never blocks a newer partial one. */
+export const PEP_COMPLETE_KEEP_HOURS = Number(process.env.PEP_ASSURANCE_MAX_AGE_HOURS) || 240;
+export function keepPublishedComplete(prev, dataset, nowMs = Date.now()) {
+  if (!prev || prev.partial === true || !(prev.count > 0) || !dataset || dataset.partial !== true) return '';
+  if (!prev.harvested) return '';
+  if (prev.harvested === dataset.harvested) return 'the person-complete list of this same harvest is already published';
+  const ageHours = (nowMs - Date.parse(prev.harvested)) / 3600000;
+  if (!(ageHours >= 0 && ageHours <= PEP_COMPLETE_KEEP_HOURS)) return '';
+  return `the complete list harvested ${prev.harvested} (${prev.count} persons) stays published until this harvest is complete`;
+}
+
 /* Turn a committed dataset into the shapes the daily screen consumes: a
    list for the matcher index plus a normalized-name → context map so a hit
    can say WHICH office and country. */
@@ -955,16 +974,15 @@ async function harvest(outfile) {
        the SAME cycle rebuilds from its checkpoint before it has re-confirmed
        those exceptions, and would republish the same people flagged partial for
        a few minutes: a screen that started in that window would report the PEP
-       layer degraded with nobody missing. `harvested` is the cycle's timestamp,
-       carried through every resume, so this cannot hold back a new cycle. */
-    if (prev && prev.partial !== true && dataset.partial === true
-      && prev.harvested && prev.harvested === dataset.harvested) {
-      return { ok: false, hadPrev: true, reason: 'the person-complete list of this same harvest is already published' };
-    }
+       layer degraded with nobody missing. A NEW cycle's partial is held back too
+       while the published list is complete and fresh: see keepPublishedComplete. */
+    const keep = keepPublishedComplete(prev, dataset);
+    if (keep) return { ok: false, hadPrev: true, reason: keep };
     const gate = datasetFloorOk(dataset, prev);
     if (!gate.ok) return { ...gate, hadPrev: !!prev };
     writeJsonGz(outfile, dataset);
-    return { ok: true, hadPrev: !!prev };
+    /* The dataset as WRITTEN, carried names included, for the caller's log line. */
+    return { ok: true, hadPrev: !!prev, dataset };
   };
 
   /* Ship what we have. The harvest takes several links to label everyone, and
@@ -995,8 +1013,9 @@ async function harvest(outfile) {
   const shipPartialNow = () => {
     if (!shipPartial) return;
     try {
-      const d = shipPartial();
-      const g = writeArtifact(d, shipPartialWith);
+      const built = shipPartial();
+      const g = writeArtifact(built, shipPartialWith);
+      const d = g.dataset || built;
       console.log(!g.ok ? `pep-worldwide: partial artifact NOT published — ${g.reason}`
         : d.partial
           ? `pep-worldwide: PARTIAL artifact published — ${d.count} of ${d.expected} persons (${Math.round(100 * d.count / d.expected)}%); the screen will flag it as partial coverage`

@@ -1795,9 +1795,32 @@ check('PEP checkpoint: the time budget leaves the pause runway before the job ti
     check('PEP harvest: only unresolved people stop the harvest before that point (exceptions are excluded first)',
       src.indexOf('person labels remain unresolved; keeping checkpoint') < idxFinalParams
       && /\.filter\(qid => !confirmedMissing\.has\(qid\) && !confirmedUnscreenable\.has\(qid\)\)/.test(src));
-    check('PEP harvest: a later link of the same cycle cannot republish the complete list as partial',
-      /prev\.partial !== true && dataset\.partial === true\s*&& prev\.harvested && prev\.harvested === dataset\.harvested/.test(src)
-      && src.indexOf('prev.harvested === dataset.harvested') < src.indexOf('const gate = datasetFloorOk(dataset, prev);'));
+    /* 22 Dec 2026: a new cycle replaced a complete 424,010-person list with the
+       same people flagged partial, so the next screens would have reported the
+       PEP layer degraded until the cycle finished. */
+    {
+      const now = Date.parse('2026-12-22T20:00:00Z');
+      const done = { count: 424010, harvested: '2026-12-22T15:03:04.809Z' };
+      const interim = { count: 424010, expected: 424022, partial: true, harvested: '2026-12-22T18:38:45.579Z' };
+      const keep = (prev, next, at = now) => pep.keepPublishedComplete(prev, next, at) !== '';
+      check('PEP harvest: a later link of the same cycle cannot republish the complete list as partial',
+        keep(done, { ...interim, harvested: done.harvested }));
+      check('PEP harvest: a NEW cycle\'s partial does not replace a complete, fresh list',
+        keep(done, interim));
+      check('PEP harvest: a complete new list always replaces the old one',
+        !keep(done, { count: 424022, harvested: interim.harvested }));
+      check('PEP harvest: an old, undated, future-dated, empty, missing or partial list never blocks a partial',
+        !keep(done, interim, now + pep.PEP_COMPLETE_KEEP_HOURS * 3600000)
+        && !keep({ count: 5 }, interim) && !keep({ ...done, harvested: '2027-01-01T00:00:00Z' }, interim)
+        && !keep({ ...done, count: 0 }, interim) && !keep(null, interim) && !keep({ ...done, partial: true }, interim));
+      const { DEFAULT_PEP_MAX_AGE_HOURS } = await import('../scripts/screening-assurance.mjs');
+      check('PEP harvest: a kept list is never older than the age assurance accepts',
+        pep.PEP_COMPLETE_KEEP_HOURS === DEFAULT_PEP_MAX_AGE_HOURS);
+      check('PEP harvest: every artifact write asks that question before the floor gate',
+        /const keep = keepPublishedComplete\(prev, dataset\);\s*if \(keep\) return \{ ok: false, hadPrev: true, reason: keep \};\s*const gate = datasetFloorOk\(dataset, prev\);/.test(src));
+      check('PEP harvest: the log counts the list as written, carried names included',
+        /const d = g\.dataset \|\| built;/.test(src));
+    }
     check('PEP harvest: the log no longer calls a complete interim list PARTIAL',
       /person-complete artifact published/.test(src) && /: d\.partial\s*\?/.test(src));
   }

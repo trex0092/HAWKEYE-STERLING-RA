@@ -569,8 +569,8 @@ if (pkg.private === true) {
     atLeast(version('mcp'), [1, 30, 0]) &&
     atLeast(version('opentelemetry-api'), [1, 45, 1]));
   check('wcmatch keeps its patched pin and the bracex release it needs',
-    atLeast(version('wcmatch'), [11, 2, 0]) &&
-    atLeast(version('bracex'), [3, 2, 0]));
+    atLeast(version('wcmatch'), [13, 0, 0]) &&
+    atLeast(version('bracex'), [3, 2, 3]));
   check('OSV does not silently ignore CI toolchain findings',
     !/^\s*\[\[IgnoredVulns\]\]/m.test(policy) &&
     !/^\s*id\s*=/m.test(policy) &&

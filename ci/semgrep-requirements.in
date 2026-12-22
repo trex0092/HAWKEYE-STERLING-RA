@@ -3,7 +3,7 @@
 semgrep>=1.190.0,<2
 # Hand-edited after pip-compile: mcp 1.30.0 overrides Semgrep's own
 # mcp==1.29.0 pin (GHSA-84m7-p3x7-pcfv). Installed with --no-deps; see ci/osv-scanner.toml.
-# Also hand-edited: wcmatch 11.2 and bracex 3.2 override Semgrep's wcmatch~=8.3
-# (GHSA-53pm-wgxf-c6qf, fixed in 11.2; wcmatch 11.2 needs bracex>=3.2).
+# Also hand-edited: wcmatch 13.0 and bracex 3.2.4 override Semgrep's wcmatch~=8.3
+# (GHSA-53pm-wgxf-c6qf and GHSA-5fhc-4v76-7q52, fixed in 13.0; it needs bracex>=3.2.3).
 # Dependabot re-resolves this lock and drops both overrides (PR #1254 did): after any
 # Semgrep bump, restore them. test/workflow-hardening.test.mjs fails until they are back.
