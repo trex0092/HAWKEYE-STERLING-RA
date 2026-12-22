@@ -2392,6 +2392,15 @@ check('rotateByDay: rotates by the day offset, preserves every element, and vari
     /fetchAsanaSubjects\(CUSTOMER_PROJECT_GID[\s\S]{0,400}maskSubjectNames\(subjects\)/.test(src));
   check('engine masks the employee population right after it is read from Asana',
     /fetchAsanaEmployeeSubjects\(EMPLOYEE_PROJECT_GID[\s\S]{0,700}maskSubjectNames\(employees\)/.test(src));
+  /* Held subjects are no longer in Asana's population, so the masks above miss them. */
+  const heldLine = scr.heldSubjectsLogLine([{ name: 'Jane Q Example', key: 'jane q example' }, { name: '', key: 'example gold trading llc' }]);
+  check('held-subject log line states the count and HELD, never a name or key',
+    /: 2 standing match/.test(heldLine) && /HELD/.test(heldLine) && !/jane|example|gold/i.test(heldLine));
+  check('engine logs held subjects only through the name-free line',
+    /console\.log\(heldSubjectsLogLine\(notScreened\)\)/.test(src)
+    && !/console\.(?:log|warn|error)\([^;]*notScreened\.map/.test(src));
+  check('engine masks every subject carried in the previous state',
+    /const prevState = loadState\(\);[\s\S]{0,300}maskSubjectNames\(Object\.entries\(/.test(src));
   check('no SHADOW/PHONETIC log line prints a subject name',
     !/SHADOW-CHALLENGER "' \+ sbRow\.name/.test(src) && !/PHONETIC-SHADOW "' \+ s\.name/.test(src));
   check('the name-bearing report is not echoed to the run log on GitHub Actions',
