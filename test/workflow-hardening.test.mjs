@@ -557,8 +557,8 @@ if (pkg.private === true) {
   const policy = readFileSync('ci/osv-scanner.toml', 'utf8');
   const version = name => {
     const entry = lock.split('\n').find(line => line.startsWith(name + '==')) || '';
-    const found = /==([0-9]+)\.([0-9]+)\.([0-9]+)/.exec(entry);
-    return found ? found.slice(1).map(Number) : null;
+    const found = /==([0-9]+)\.([0-9]+)(?:\.([0-9]+))?/.exec(entry);
+    return found ? found.slice(1).map(part => Number(part || 0)) : null;
   };
   const atLeast = (v, min) => Array.isArray(v) && (
     v[0] > min[0] ||
@@ -568,6 +568,9 @@ if (pkg.private === true) {
     atLeast(version('click'), [8, 3, 3]) &&
     atLeast(version('mcp'), [1, 30, 0]) &&
     atLeast(version('opentelemetry-api'), [1, 45, 1]));
+  check('wcmatch keeps its patched pin and the bracex release it needs',
+    atLeast(version('wcmatch'), [11, 2, 0]) &&
+    atLeast(version('bracex'), [3, 2, 0]));
   check('OSV does not silently ignore CI toolchain findings',
     !/^\s*\[\[IgnoredVulns\]\]/m.test(policy) &&
     !/^\s*id\s*=/m.test(policy) &&
