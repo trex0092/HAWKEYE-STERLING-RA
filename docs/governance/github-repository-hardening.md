@@ -178,8 +178,9 @@ deliberately split:
 The workflow security itself is gated by **zizmor (blocking)** in
 `workflow-lint.yml` with a **zero baseline** — `.github/zizmor.yml` was removed
 (2026-07-15) once the state-pushing workflows switched to ephemeral env-token
-pushes with `persist-credentials: false`; the only accepted finding is the
-documented inline `zizmor: ignore[dangerous-triggers]` in `labeler.yml`.
+pushes with `persist-credentials: false`. The last accepted finding, the inline
+`dangerous-triggers` ignore in `labeler.yml`, went on 2026-12-22 when that
+workflow moved to the `pull_request` trigger.
 
 ---
 

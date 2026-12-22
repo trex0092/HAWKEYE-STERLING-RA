@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { staleControls, unknownControls, isStale, daysBetween, utcDay, buildReport, summariseTodayRuns, latestSuccessDay, CONTROLS, EXEMPT } from '../scripts/freshness-check.mjs';
+import { staleControls, unknownControls, isStale, daysBetween, utcDay, buildReport, summariseTodayRuns, latestSuccessDay, eocnReviewWarning, startupFailureWarnings, EOCN_REVIEW_MAX_AGE_DAYS, CONTROLS, EXEMPT } from '../scripts/freshness-check.mjs';
 
 let passed = 0, failed = 0;
 function check(name, cond) {
@@ -272,6 +272,24 @@ check('freshness status is never falsely green from a push-only unit-test run',
 check('freshness unit tests still run in required CI independently of operational status',
   ciWorkflow.includes('node test/freshness-check.test.mjs')
   && /name: Verify mandatory controls ran inside their cadence window/.test(freshnessWf));
+
+/* Early warning: the December 2026 lapse, replayed on its real dates. */
+check('EOCN warning uses the same limit as the screening gate',
+  new RegExp('"EOCN_REVIEW_MAX_AGE_DAYS", "' + EOCN_REVIEW_MAX_AGE_DAYS + '"').test(readFileSync(join(wfDir, '..', '..', 'screen.py'), 'utf8')));
+check('EOCN review: silent while more than 3 days remain', eocnReviewWarning('2026-11-30', '2026-12-03') === null);
+check('EOCN review: warns 3 days ahead and names the last good day',
+  /valid through 2026-12-07/.test(eocnReviewWarning('2026-11-30', '2026-12-04')));
+check('EOCN review: the last allowed day is still "due", not overdue', /valid through/.test(eocnReviewWarning('2026-11-30', '2026-12-07')));
+check('EOCN review: overdue from day 8, as in the incident', /overdue \(8 days old/.test(eocnReviewWarning('2026-11-30', '2026-12-08')));
+check('EOCN review: a missing or unreadable date warns, never passes silently',
+  [undefined, '', 'soon'].every(d => /no readable review date/.test(eocnReviewWarning(d, '2026-12-08'))));
+check('startup refusal: reported only while it is the newest run of that workflow',
+  startupFailureWarnings([{ path: 'a.yml', name: 'A', conclusion: 'startup_failure' }, { path: 'a.yml', name: 'A', conclusion: 'success' },
+    { path: 'b.yml', name: 'B', conclusion: 'success' }, { path: 'b.yml', name: 'B', conclusion: 'startup_failure' }, undefined]).join().startsWith('A did not start')
+  && startupFailureWarnings([{ path: 'b.yml', conclusion: 'success' }, { path: 'b.yml', conclusion: 'startup_failure' }]).length === 0);
+check('early warning can write issues only from its own job, and never edits the review date',
+  /early-warning:[\s\S]*issues: write/.test(freshnessWf) && !/issues: write/.test(freshnessWf.split('early-warning:')[0])
+  && !/contents: write/.test(freshnessWf));
 
 const assuranceWf = readFileSync(join(wfDir, 'screening-assurance.yml'), 'utf8');
 const pepWf = readFileSync(join(wfDir, 'pep-worldwide.yml'), 'utf8');

@@ -3,7 +3,7 @@
 Unit tests for the MCP layer — mcp_tools.py (engine wrappers) and mcp_server.py
 (the stdlib JSON-RPC 2.0 stdio transport).
 
-Self-contained: stubs the runtime-only engine deps (rapidfuzz/pdfplumber/requests)
+Self-contained: stubs the runtime-only engine deps (rapidfuzz/pdfminer/requests)
 so the pure logic runs offline in CI, exactly like test/engine_test.py. Run:
 `python test/mcp_tools_test.py`. Exits non-zero on first failure (CI-friendly).
 """
@@ -23,7 +23,7 @@ def _tset(a, b):
     return max(_tsr(i, " ".join(sorted(sa))), _tsr(i, " ".join(sorted(sb))), _tsr(a, b))
 _rf = types.ModuleType("rapidfuzz"); _rf.fuzz = types.SimpleNamespace(token_sort_ratio=_tsr, token_set_ratio=_tset)
 sys.modules["rapidfuzz"] = _rf
-sys.modules["pdfplumber"] = types.ModuleType("pdfplumber")
+sys.modules["pdfminer"] = types.ModuleType("pdfminer")
 _req = types.ModuleType("requests"); _req.utils = types.SimpleNamespace(quote=lambda s: s)
 _req.get = lambda *a, **k: None; _req.post = lambda *a, **k: None
 sys.modules["requests"] = _req
@@ -967,7 +967,7 @@ _stub_src = {
     "requests": "utils = type('U', (), {'quote': staticmethod(lambda s: s)})()\n"
                 "def get(*a, **k): return None\n"
                 "def post(*a, **k): return None\n",
-    "pdfplumber": "",
+    "pdfminer": "",
     "rapidfuzz": "import difflib\n"
                  "def _r(a, b): return difflib.SequenceMatcher(None, ' '.join(sorted(a.split())), ' '.join(sorted(b.split()))).ratio() * 100\n"
                  "class fuzz:\n    token_sort_ratio = staticmethod(_r)\n    token_set_ratio = staticmethod(_r)\n",

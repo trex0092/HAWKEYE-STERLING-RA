@@ -25,7 +25,7 @@ every name handed to it, so the JS side can diff them.
 
 Usage: echo '["name one","name two"]' | python3 scripts/matcher-parity-probe.py
 
-Offline and side-effect free: pdfplumber and requests are stubbed (never
+Offline and side-effect free: pdfminer and requests are stubbed (never
 imported for real, never a network call), and rapidfuzz is stubbed with the same
 difflib stand-in test/engine_test.py uses when it is not installed — the
 primitives emitted here are pure string transforms that never call the fuzzy
@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 # ── stub runtime-only deps so the probe never touches the network or a PDF ────
-sys.modules.setdefault("pdfplumber", types.ModuleType("pdfplumber"))
+sys.modules.setdefault("pdfminer", types.ModuleType("pdfminer"))
 _requests = types.ModuleType("requests")
 _requests.utils = types.SimpleNamespace(quote=lambda s: s)
 _requests.get = lambda *a, **k: None

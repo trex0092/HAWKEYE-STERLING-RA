@@ -55,10 +55,10 @@ jobs:
           sudo apt-get install -y -q libicu-dev pkg-config
 
       - name: Install the engine lock plus the benchmark-only lock
-        run: pip install --quiet --require-hashes -r ci/requirements.txt -r ci/arabic-bench-requirements.txt
+        run: pip install --quiet --no-deps --require-hashes -r ci/requirements.txt -r ci/arabic-bench-requirements.txt
 
       - name: Download the UN Security Council Consolidated List
-        run: curl -fsS --retry 3 -o un-consolidated.xml https://scsanctions.un.org/resources/xml/en/consolidated.xml
+        run: curl -fsSL --retry 3 -o un-consolidated.xml https://scsanctions.un.org/resources/xml/en/consolidated.xml
 
       - name: Run the benchmark
         run: python scripts/arabic-name-bench.py un-consolidated.xml --json arabic-name-bench.json

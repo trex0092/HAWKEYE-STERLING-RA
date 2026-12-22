@@ -2,4 +2,9 @@
 # Never imported by the engine, the app or the MCP server. Constrained to the
 # engine lock so both files install together in one environment.
 -c requirements.txt
+# rigour declares orjson but uses it only to read its own bundled JSON lines;
+# scripts/arabic-name-bench.py supplies the standard library's json instead, so
+# orjson (four advisories without a fixed release on 2026-12-22) is never
+# installed. Regenerate with `--unsafe-package orjson` and install with
+# `--no-deps`.
 rigour==2.5.0

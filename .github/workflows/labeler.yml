@@ -2,13 +2,13 @@ name: Labeler
 
 # Auto-labels pull requests by changed paths (.github/labeler.yml) and by size.
 #
-# Safe use of pull_request_target: neither job checks out or executes PR code —
-# path-labels uses actions/labeler (no checkout), size-label only reads PR
-# metadata (additions/deletions/labels) via the API. Do NOT add a checkout of
-# the PR head ref to this workflow.
+# Runs on `pull_request`. GitHub blocks the privileged `_target` variant by
+# default in public repositories since 2026-12-02, which stopped every run at
+# startup. A fork PR gets a read-only token here, so both jobs skip fork heads
+# (label those by hand); branches of this repository are labelled as before.
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
 
 # Least privilege: no token scope at the top level; each job widens to only what
 # it needs (both need pull-requests: write; path-labels also reads content).
@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   path-labels:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -42,6 +43,7 @@ jobs:
           sync-labels: true
 
   size-label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

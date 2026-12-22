@@ -40,7 +40,7 @@ import screen_gkg  # Pure GDELT GKG window/parser/index helpers (ADR-005 decompo
 
 try:
     from rapidfuzz import fuzz
-    import pdfplumber
+    import pdfminer  # noqa: F401 - presence check; pdf_text() imports the reader
 except ImportError as _import_exc:
     # Missing engine deps. Installing them as a SIDE EFFECT of `import screen`
     # is a supply-chain smell for a compliance engine (network + code execution
@@ -55,10 +55,10 @@ except ImportError as _import_exc:
         _req = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci", "requirements.txt")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", _req], check=False)
         from rapidfuzz import fuzz
-        import pdfplumber
+        import pdfminer  # noqa: F401 - presence check; pdf_text() imports the reader
     else:
         raise ImportError(
-            "screen.py needs its pinned engine deps (rapidfuzz, pdfplumber). "
+            "screen.py needs its pinned engine deps (rapidfuzz, pdfminer.six). "
             "Install them first: python -m pip install -r ci/requirements.txt "
             "— or set HSRA_BOOTSTRAP_DEPS=1 to let the engine install the pinned set itself."
         ) from _import_exc
@@ -4167,6 +4167,37 @@ def parse_canada(data):
     if not names: return names, "unavailable", ""
     return names, "live", sha256_of(data)
 
+def pdf_text(pdf_path, tol=3):
+    """Text of a PDF, one string line per printed row. Glyphs whose tops sit
+    within `tol` points are one row; a horizontal gap wider than `tol` is a
+    space. Reads pdfminer.six glyphs directly: the pdfplumber wrapper used
+    before pulled in an image library this engine never needed, and on
+    2026-12-22 both produced identical rows on an OFAC SDN PDF sample."""
+    from pdfminer.high_level import extract_pages
+    def glyphs(node):
+        for child in node:
+            if hasattr(child, "get_text") and hasattr(child, "fontname"):
+                yield child
+            elif hasattr(child, "__iter__"):
+                yield from glyphs(child)
+    lines = []
+    for page in extract_pages(pdf_path, laparams=None):
+        rows = []
+        for g in sorted(glyphs(page), key=lambda c: -c.y1):
+            if rows and rows[-1][-1].y1 - g.y1 <= tol:
+                rows[-1].append(g)
+            else:
+                rows.append([g])
+        for row in rows:
+            line, prev = "", None
+            for g in sorted(row, key=lambda c: c.x0):
+                if prev is not None and g.x0 > prev.x1 + tol:
+                    line += " "
+                line += g.get_text()
+                prev = g
+            lines.append(" ".join(line.split()))
+    return "\n".join(lines)
+
 def parse_eocn(pdf_path):
     """UAE EOCN Local Terrorist List.
 
@@ -4235,8 +4266,7 @@ def parse_eocn(pdf_path):
         with open(pdf_path, "rb") as _f:
             raw = _f.read()
         pdf_hash = sha256_of(raw)
-        with pdfplumber.open(pdf_path) as pdf:
-            text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+        text = pdf_text(pdf_path)
         for line in text.splitlines():
             line = line.strip()
             if 5 < len(line) < 80:

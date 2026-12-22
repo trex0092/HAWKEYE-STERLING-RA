@@ -200,6 +200,38 @@ export function buildReport(stale, today, total, unknown = []) {
   return lines.join('\n');
 }
 
+/* ── Early warning ──────────────────────────────────────────────────────────
+   Two causes kept this alarm red for weeks in December 2026 without the alarm
+   naming either. (1) Daily Screening exits non-zero once the EOCN list review
+   is older than screen.py's EOCN_REVIEW_MAX_AGE_DAYS: the review of 30 Nov
+   lapsed and the screen could not pass from 8 to 21 Dec. (2) GitHub blocked a
+   trigger platform-wide, and a run refused at STARTUP has no jobs, so it never
+   shows among a pull request's checks. Both are announced here, the first
+   before it bites. This warns only: it never records a review. */
+export const EOCN_REVIEW_MAX_AGE_DAYS = 7;   // pinned to screen.py by the unit tests
+export const EOCN_WARN_DAYS = 3;
+
+export function eocnReviewWarning(lastReviewed, today, { maxAge = EOCN_REVIEW_MAX_AGE_DAYS, warnDays = EOCN_WARN_DAYS } = {}) {
+  const day = /^\d{4}-\d{2}-\d{2}/.test(String(lastReviewed || '')) ? utcDay(lastReviewed) : null;
+  const age = daysBetween(day, today);
+  if (age === null) return 'The EOCN list has no readable review date, so Daily Screening cannot pass. Review data/eocn-local-terrorist-list.json against the official EOCN publication and set lastReviewed.';
+  if (age > maxAge) return `The EOCN list review of ${day} is overdue (${age} days old, limit ${maxAge}). Daily Screening and Freshness Check stay red until the MLRO reviews the list and lastReviewed is updated.`;
+  if (maxAge - age > warnDays) return null;
+  const lastOkDay = new Date(Date.parse(day + 'T00:00:00Z') + maxAge * 86400000).toISOString().slice(0, 10);
+  return `The EOCN list review of ${day} is valid through ${lastOkDay}. Without a new MLRO review by then, Daily Screening and Freshness Check turn red the next day.`;
+}
+
+/* Workflows whose NEWEST run was refused at startup. `runs` newest first. */
+export function startupFailureWarnings(runs) {
+  const seen = new Set(), out = [];
+  for (const r of runs || []) {
+    if (!r || !r.path || seen.has(r.path)) continue;
+    seen.add(r.path);
+    if (r.conclusion === 'startup_failure') out.push(`${r.name || r.path} did not start: GitHub refused its latest run (${r.html_url || r.path}). Usual causes: a blocked trigger, an invalid workflow file or a disallowed action.`);
+  }
+  return out;
+}
+
 /* ── Network (runner only; not imported by tests) ── */
 export function latestSuccessDay(runs) {
   const successes = (runs || [])
@@ -224,6 +256,29 @@ async function recentRuns(repo, token, workflowId) {
   if (!res.ok) throw new Error(`GitHub API ${res.status} for ${workflowId}`);
   const data = await res.json();
   return data.workflow_runs || [];
+}
+
+/* --early-warning: print the warnings and hand them to the issue step. */
+async function earlyWarning() {
+  const { readFileSync, appendFileSync } = await import('node:fs');
+  const repo = process.env.GITHUB_REPOSITORY, token = process.env.GITHUB_TOKEN;
+  const now = new Date();
+  const list = JSON.parse(readFileSync('data/eocn-local-terrorist-list.json', 'utf8'));
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'hawkeye-freshness-check' };
+  const get = async path => {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/${path}`, { headers });
+    if (!res.ok) throw new Error(`GitHub API ${res.status} for ${path}`);
+    return res.json();
+  };
+  const since = new Date(now - 7 * 86400000).toISOString().slice(0, 10);
+  const refused = (await get(`runs?status=startup_failure&created=%3E%3D${since}&per_page=100`)).workflow_runs || [];
+  // Only the newest run of each affected workflow says whether it is STILL refused.
+  const newest = await Promise.all([...new Set(refused.map(r => r.workflow_id))]
+    .map(async id => ((await get(`workflows/${id}/runs?per_page=1`)).workflow_runs || [])[0]));
+  const warnings = [eocnReviewWarning(list.lastReviewed, now.toISOString().slice(0, 10)), ...startupFailureWarnings(newest)].filter(Boolean);
+  for (const w of warnings) console.log('::warning::' + w);
+  if (!warnings.length) console.log('early warning: nothing due and no workflow refused at startup');
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'warnings=' + JSON.stringify(warnings) + '\n');
 }
 
 async function main() {
@@ -262,5 +317,6 @@ async function main() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  main();
+  if (process.argv.includes('--early-warning')) await earlyWarning();
+  else await main();
 }

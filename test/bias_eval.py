@@ -44,7 +44,7 @@ else:
     _rf = types.ModuleType("rapidfuzz"); _rf.fuzz = types.SimpleNamespace(token_sort_ratio=_tsr, token_set_ratio=_tset)
     sys.modules["rapidfuzz"] = _rf
     _ENGINE = "difflib-stub"
-sys.modules.setdefault("pdfplumber", types.ModuleType("pdfplumber"))
+sys.modules.setdefault("pdfminer", types.ModuleType("pdfminer"))
 _req = types.ModuleType("requests"); _req.utils = types.SimpleNamespace(quote=lambda s: s)
 sys.modules.setdefault("requests", _req)
 os.environ.setdefault("ASANA_TOKEN", "dummy")
