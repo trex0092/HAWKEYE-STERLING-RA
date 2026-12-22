@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit tests for the Python screening engine — screen.py, ai.py, agents.py.
-Self-contained: stubs the runtime-only deps (rapidfuzz/pdfplumber/requests) so the
+Self-contained: stubs the runtime-only deps (rapidfuzz/pdfminer/requests) so the
 pure logic can be exercised offline in CI. Run: `python test/engine_test.py`
 Exits non-zero on first failure (CI-friendly).
 """
@@ -23,7 +23,7 @@ def _tset(a, b):
     return max(_tsr(i, " ".join(sorted(sa))), _tsr(i, " ".join(sorted(sb))), _tsr(a, b))
 _rf = types.ModuleType("rapidfuzz"); _rf.fuzz = types.SimpleNamespace(token_sort_ratio=_tsr, token_set_ratio=_tset)
 sys.modules["rapidfuzz"] = _rf
-sys.modules["pdfplumber"] = types.ModuleType("pdfplumber")
+sys.modules["pdfminer"] = types.ModuleType("pdfminer")
 _req = types.ModuleType("requests"); _req.utils = types.SimpleNamespace(quote=lambda s: s)
 _req.get = lambda *a, **k: None; _req.post = lambda *a, **k: None
 sys.modules["requests"] = _req
@@ -4633,6 +4633,33 @@ screen.parse_eocn(os.path.join(_revdir, "missing.pdf"))
 check("parse_eocn: an absent JSON (and no PDF) arms the review alert and reports no source",
       screen.EOCN_REVIEW_ALERT["overdue"] is True
       and screen.EOCN_SOURCE_STATE["obtained"] is False)
+
+# The uploaded-PDF fallback: glyph rows become lines, whatever order they arrive in.
+class _Glyph:
+    fontname = "F"
+    def __init__(self, ch, x, y):
+        self._ch, self.x0, self.x1, self.y1 = ch, x, x + 5, y
+    def get_text(self):
+        return self._ch
+def _glyph_row(text, x, y):
+    return [_Glyph(c, x + 5 * i, y) for i, c in enumerate(text)]
+_pdf_mod = types.ModuleType("pdfminer.high_level")
+_pdf_mod.extract_pages = lambda path, laparams=None: [
+    [_glyph_row("TESTNAME", 100, 700.8), _glyph_row("OMAR", 50, 700)] + _glyph_row("AHMED", 50, 740)
+    + _glyph_row("SAMPLE", 90, 740) + _glyph_row("Mixed Case", 50, 600)]
+_pdf_prev = sys.modules.get("pdfminer.high_level")
+sys.modules["pdfminer.high_level"] = _pdf_mod
+_pdf_file = os.path.join(_revdir, "uploaded.pdf")
+with open(_pdf_file, "wb") as _f:
+    _f.write(b"%PDF-stub")
+_pn, _plabel, _phash = screen.parse_eocn(_pdf_file)
+check("parse_eocn: an uploaded PDF yields one name per printed row, top to bottom, gaps as spaces",
+      screen.pdf_text(_pdf_file).split("\n") == ["AHMED SAMPLE", "OMAR TESTNAME", "Mixed Case"]
+      and _pn == {"AHMED SAMPLE", "OMAR TESTNAME"} and _plabel == "from uploaded PDF" and bool(_phash))
+if _pdf_prev is None:
+    del sys.modules["pdfminer.high_level"]
+else:
+    sys.modules["pdfminer.high_level"] = _pdf_prev
 
 # The gate fails the run post-delivery only when overdue AND hard-fail is on.
 screen.EOCN_REVIEW_ALERT.update({"overdue": True, "message": "test overdue"})

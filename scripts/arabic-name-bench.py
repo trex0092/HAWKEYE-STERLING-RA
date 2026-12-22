@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import types
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -79,7 +80,17 @@ def hawkeye_matcher():
     return match
 
 
+def _stdlib_json_for_rigour():
+    """rigour imports orjson for one call, loads() on its own bundled data.
+    The lock leaves orjson out; the standard library does the same job."""
+    if "orjson" not in sys.modules:
+        shim = types.ModuleType("orjson")
+        shim.loads = json.loads
+        sys.modules["orjson"] = shim
+
+
 def rigour_matcher():
+    _stdlib_json_for_rigour()
     from rigour.names import NameTypeTag, analyze_names
     cache = {}
 

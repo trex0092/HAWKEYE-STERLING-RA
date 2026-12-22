@@ -32,7 +32,7 @@ sys.path.insert(0, ROOT)
 _rf = types.ModuleType("rapidfuzz")
 _rf.fuzz = types.SimpleNamespace(token_sort_ratio=lambda a, b: 0.0)
 sys.modules.setdefault("rapidfuzz", _rf)
-sys.modules.setdefault("pdfplumber", types.ModuleType("pdfplumber"))
+sys.modules.setdefault("pdfminer", types.ModuleType("pdfminer"))
 sys.modules.setdefault("requests", types.ModuleType("requests"))
 os.environ.setdefault("ASANA_TOKEN", "dummy")
 os.environ.pop("ANTHROPIC_API_KEY", None)   # ensure no real egress during the test

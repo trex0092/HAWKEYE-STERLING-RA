@@ -36,7 +36,7 @@ added to `ci/requirements.txt`.
 ## Running it
 
 ```bash
-# The engine's runtime deps must be importable (rapidfuzz/pdfplumber); install
+# The engine's runtime deps must be importable (rapidfuzz/pdfminer); install
 # the pinned set once, then start the server on stdio:
 pip install --require-hashes -r ci/requirements.txt
 python3 mcp_server.py
