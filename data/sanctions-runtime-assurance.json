@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-17T03:29:21.342Z",
-  "githubRunId": "49967903887",
-  "commit": "683ffc4d89118c5d4aa3c11bbf72f663b33176a3",
-  "screenedSubjects": 552,
+  "generatedAt": "2026-12-22T11:49:23.207Z",
+  "githubRunId": "51049737327",
+  "commit": "95c22ac0a40cc594ca2327f2f28199c897cc786c",
+  "screenedSubjects": 562,
   "sourceProjects": {
     "customer": {
       "projectGid": "1214107620220121",
-      "screenedSubjects": 532
+      "screenedSubjects": 542
     },
     "employee": {
       "projectGid": "1216239131596624",
@@ -27,12 +27,18 @@
     "one or more supplementary sanctions sources were unavailable or partial"
   ],
   "evidence": {
-    "screenedSubjects": 552,
+    "screenedSubjects": 562,
     "loadedSources": [
       {
         "id": "uk-ofsi",
         "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
-        "count": 58888,
+        "count": 58884,
+        "partial": false
+      },
+      {
+        "id": "un-consolidated",
+        "name": "UN Security Council — Consolidated list (XML)",
+        "count": 3775,
         "partial": false
       },
       {
@@ -44,13 +50,7 @@
       {
         "id": "ofac-sdn",
         "name": "US OFAC — SDN list (CSV)",
-        "count": 19599,
-        "partial": false
-      },
-      {
-        "id": "un-consolidated",
-        "name": "UN Security Council — Consolidated list (XML)",
-        "count": 3775,
+        "count": 19616,
         "partial": false
       },
       {
@@ -70,7 +70,7 @@
     "sourcePopulation": {
       "customer": {
         "projectGid": "1214107620220121",
-        "screenedSubjects": 532
+        "screenedSubjects": 542
       },
       "employee": {
         "projectGid": "1216239131596624",
