@@ -57,7 +57,8 @@ unread site is not a current site. The scheduled Site Currency probe
 - Functions ship with the deploy — rolling back the deploy rolls back
   `netlify/functions/` with it. If the incident is a function secret
   (`ANTHROPIC_API_KEY`, Asana token), rotate in Netlify → Environment
-  variables; a redeploy picks it up.
+  variables; then run `netlify-production-deploy.yml` with **force** ticked,
+  because the served files have not changed.
 - Committed `data/` state is **not** part of the served bundle's correctness
   story; never revert data-state commits as part of a site rollback — the
   watchers own that state (see [`../../data/README.md`](../../data/README.md)).

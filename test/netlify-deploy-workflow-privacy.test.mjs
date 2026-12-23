@@ -74,5 +74,23 @@ check('no known real credential or hook URL is included in runbook',
   !/https:\/\/api\.netlify\.com\/build_hooks\/[a-f0-9]{10,}/i.test(runbook) &&
   !/sk-ant-[A-Za-z0-9-]+/.test(runbook));
 
+/* Credits: each production deploy costs 15 of the Free plan's 300 a month.
+ * On 23 Dec 2026 a security fix could not be published because the daily run
+ * had been re-publishing an unchanged site. */
+const liveStep = workflow.split('id: live')[1]?.split('      - name:')[0] || '';
+const kickStep = workflow.split('id: kick')[1]?.split('        env:')[0] || '';
+check('publish is skipped only on positive proof that production is current',
+  workflow.indexOf('id: live') > 0 && workflow.indexOf('id: live') < workflow.indexOf('id: kick') &&
+  liveStep.includes("GRACE_SECONDS: '0'") &&
+  /elif node scripts\/site-currency\.mjs --quiet; then\s+echo "current=true"/.test(liveStep) &&
+  /else\s+echo "current=false"/.test(liveStep) &&
+  kickStep.includes("if: steps.live.outputs.current != 'true'"));
+check('an operator can force a publish after an environment-variable change',
+  /inputs:\s+force:/.test(workflow) && liveStep.includes('FORCE: ${{ inputs.force }}'));
+const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+const ignore = toml.match(/^\s*ignore = '(.*)'$/m)?.[1];
+check('Git merges to main never publish on their own; previews still build',
+  ignore === '[ "$BRANCH" = "main" ]');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
