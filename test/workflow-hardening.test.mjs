@@ -649,5 +649,22 @@ if (pkg.private === true) {
       readFileSync('scripts/screening-assurance.mjs', 'utf8')));
 }
 
+/* 2026-12-23: Google News refused one screen for all 562 subjects. Assurance went
+   red, and nothing retried because Control Retry's schedule rarely fires. */
+{
+  const assurance = readFileSync(join(dir, 'screening-assurance.yml'), 'utf8');
+  const [verify, recover = ''] = assurance.split('\n  recover:\n');
+  check('failed screening evidence starts the bounded recovery, not a screen of its own',
+    recover.includes('/actions/workflows/control-retry.yml/dispatches') && !recover.includes('sanctions-screen.yml/dispatches'));
+  check('recovery starts only from main and only on a failed evidence verdict',
+    recover.includes("if: failure() && needs.verify.outputs.evidence == 'failure' && github.ref == 'refs/heads/main'") &&
+    verify.includes('evidence: ${{ steps.evidence.outcome }}') &&
+    /- name: Require fresh operational evidence\n        id: evidence\n/.test(verify));
+  check('the recovery job can only start workflows, and the verifying job cannot',
+    /^    permissions:\n      actions: write\n    runs-on:/m.test(recover) && !verify.includes('actions: write'));
+  check('a recovery that could not be started is a failure',
+    recover.includes('"$code" != "204"') && recover.includes('exit 1') && !/continue-on-error|\|\| true/.test(recover));
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

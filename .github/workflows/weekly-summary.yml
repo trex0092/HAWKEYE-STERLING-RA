@@ -54,17 +54,21 @@ jobs:
         env:
           STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
         run: |
-          if git fetch origin reg-watch-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh reg-watch-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/reg-watch-state.json 2>/dev/null || true
             git checkout FETCH_HEAD -- docs/research/auto 2>/dev/null || true
             echo "state overlaid from reg-watch-state"
-          else
+          elif [ "$rc" -eq 2 ]; then
             echo "no reg-watch-state branch — using state from main"
+          else
+            exit 1
           fi
           # Each data branch contributes ONLY its own files — a whole-data/
           # checkout would overwrite one branch's fresh state with another
           # branch's stale copy of it.
-          if git fetch origin screen-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh screen-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             # P30 encrypt-forward: the branch's plaintext copies are restored to
             # main's (frozen) content and the real state rides in <file>.enc —
             # overlay BOTH and decrypt, or the summary computes screening/case
@@ -75,14 +79,28 @@ jobs:
             git checkout FETCH_HEAD -- data/screening-cases-state.json.enc 2>/dev/null || true
             node scripts/state-crypto.mjs decrypt data/sanctions-screen-state.json data/screening-cases-state.json
             echo "state overlaid from screen-state"
+          elif [ "$rc" -eq 2 ]; then
+            echo "no screen-state branch yet, using state from main"
+          else
+            exit 1
           fi
-          if git fetch origin sanctions-watch-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh sanctions-watch-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/sanctions-state.json 2>/dev/null || true
             echo "state overlaid from sanctions-watch-state"
+          elif [ "$rc" -eq 2 ]; then
+            echo "no sanctions-watch-state branch yet, using state from main"
+          else
+            exit 1
           fi
-          if git fetch origin fatf-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh fatf-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/fatf-state.json 2>/dev/null || true
             echo "state overlaid from fatf-state"
+          elif [ "$rc" -eq 2 ]; then
+            echo "no fatf-state branch yet, using state from main"
+          else
+            exit 1
           fi
 
       - name: Build and deliver the weekly summary

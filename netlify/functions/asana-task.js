@@ -77,7 +77,7 @@ const handle = async (event) => {
   const notes = String(payload.notes || '').slice(0, 60000);
   const dueOn = /^\d{4}-\d{2}-\d{2}$/.test(String(payload.due_on || '')) ? payload.due_on : null;
   const sectionName = SECTIONS[String(payload.band || '')] || null;
-  const gid = /^\d{1,30}$/.test(String(payload.gid || '')) ? String(payload.gid) : null;
+  let gid = /^\d{1,30}$/.test(String(payload.gid || '')) ? String(payload.gid) : null;
   if (!name) return resp(400, { ok: false, error: 'name required' });
 
   /* The stable per-assessment reference. The display `name` embeds the (mutable)
@@ -114,6 +114,22 @@ const handle = async (event) => {
     let section = null;
     if (sectionName) {
       try { section = await ensureSection(token, project, sectionName); } catch (e) { section = null; }
+    }
+
+    if (gid) {
+      /* The gid comes from the caller, and the server's token can write to every
+         task it can see. So the task is READ first, and only this app's own
+         assessment for this same reference is ever updated. Anything else is
+         left untouched and the assessment is delivered to its own task below.
+         A failed read is an error, never permission to write. */
+      const cur = await api(token, 'GET', '/tasks/' + gid + '?opt_fields=name,projects.gid');
+      if (!cur.ok && cur.status !== 404) {
+        const msg = (cur.body && cur.body.errors && cur.body.errors[0] && cur.body.errors[0].message) || ('asana lookup failed (' + cur.status + ')');
+        return resp(cur.status || 502, { ok: false, error: msg });
+      }
+      const task = (cur.ok && cur.body && cur.body.data) || {};
+      const inProject = Array.isArray(task.projects) && task.projects.some(p => p && String(p.gid) === String(project));
+      if (!inProject || !sameAssessment(task.name, name)) gid = null;
     }
 
     if (gid) {
@@ -155,6 +171,9 @@ const handle = async (event) => {
         if (refSafe) existing = await findTaskByExternal(token, ref);
         if (!existing) existing = refSafe ? await findTaskByRef(token, project, ref, name) : await findTaskByName(token, project, name);
       } catch (e) { existing = null; }
+      /* An exact title is not proof either: the register, activity-log and risk
+         backups live in the same project under fixed, public titles. */
+      if (existing && !sameAssessment(existing.name, name)) existing = null;
       if (existing && existing.gid) {
         /* Include `name` so a task found by ref prefix is renamed to the latest
            outcome+score, not left showing the stale band. */
@@ -266,6 +285,21 @@ function buildCustomFields({ ref, tier, score, nextReview }) {
     if (g && val != null && val !== '') out[g] = String(val);
   }
   return Object.keys(out).length ? out : null;
+}
+
+/* An assessment task is titled "<ref> · [<entity> · ]<band> <score>" (asanaPayload
+   in app.js). True only when BOTH titles have that shape and the same reference. */
+const ASSESSMENT_TITLE = /^(.+?) · (?:.* · )?(?:CDD|SDD|EDD|PROHIBITED)\b[^·]*$/s;
+function assessmentRef(title) {
+  const t = String(title || '');
+  const m = ASSESSMENT_TITLE.exec(t);
+  if (m) return m[1];
+  /* A title cut at the 250-character limit has lost its band and score. */
+  return t.length >= 250 && t.includes(' · ') ? t.split(' · ')[0] : null;
+}
+function sameAssessment(existingName, incomingName) {
+  const ref = assessmentRef(existingName);
+  return ref !== null && ref === assessmentRef(incomingName);
 }
 
 /* Best-effort: write custom fields on an existing task AFTER it is created/updated,

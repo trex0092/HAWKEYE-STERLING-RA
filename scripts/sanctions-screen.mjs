@@ -2281,8 +2281,8 @@ export async function screenLocally(subjects, cfg) {
     }
     if (raw.phoneticShadow && raw.phoneticShadow.length) {
       for (const ps of raw.phoneticShadow) {
-        console.log('sanctions-screen: PHONETIC-SHADOW ' + subjectLogRef(s) + ' ~ "' + ps.hitName
-          + '" [' + ps.list + '] ' + ps.shape + ' key match, score ' + ps.score + ' — no hit emitted');
+        console.log('sanctions-screen: PHONETIC-SHADOW ' + subjectLogRef(s) + ' ~ an entry on ['
+          + ps.list + '] ' + ps.shape + ' key match, score ' + ps.score + ' — no hit emitted');
       }
     }
     const lists = raw.lists.map(h => {

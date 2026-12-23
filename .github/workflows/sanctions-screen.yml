@@ -181,15 +181,18 @@ jobs:
           # set the branch carries <file>.enc instead of subject-data
           # plaintext (P30): decrypt restores the working files; an .enc with
           # no key fails loudly rather than running with amnesia.
-          if git fetch origin screen-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh screen-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             for f in data/sanctions-screen-state.json data/screening-cases-state.json; do
               git checkout FETCH_HEAD -- "$f" 2>/dev/null || true
               git checkout FETCH_HEAD -- "$f.enc" 2>/dev/null || true
             done
             node scripts/state-crypto.mjs decrypt data/sanctions-screen-state.json data/screening-cases-state.json
             echo "state overlaid from screen-state"
-          else
+          elif [ "$rc" -eq 2 ]; then
             echo "no screen-state branch yet — using state from main"
+          else
+            exit 1
           fi
           # Worldwide PEP list artifact (weekly Wikidata harvest, CC0 —
           # public-officials data, unencrypted). Absent branch = layer off,

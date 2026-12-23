@@ -63,12 +63,15 @@ jobs:
           # black/grey list state and risk-data backups live on a dedicated
           # data branch. Without the overlay a list move would re-alert daily
           # and diff against a stale baseline.
-          if git fetch origin fatf-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh fatf-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/fatf-state.json 2>/dev/null || true
             git checkout FETCH_HEAD -- data/risk-overrides-backup.json 2>/dev/null || true
             echo "state overlaid from fatf-state"
-          else
+          elif [ "$rc" -eq 2 ]; then
             echo "no fatf-state branch yet — using state from main"
+          else
+            exit 1
           fi
 
       - name: Run watchdog
