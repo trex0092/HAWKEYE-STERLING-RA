@@ -1217,15 +1217,26 @@ check('retention: a filed (registered) assessment is NEVER purged', A.purgeStale
       + 'Acme Gold,United Kingdom,Non-Manufactured Precious Metal Trading,Potential match,unknown\n')[0];
     check('scoreBatch treats an unrecognised sanctions value as Yes, never a clean No',
       unk.prohibited===true && unk.notes.some(n=>/sanctions value "Potential match" not recognised/.test(n)));
+    const act = ',Non-Manufactured Precious Metal Trading\n';
+    const byName = n => A.scoreBatch('name,jurisdiction,activity\nX,' + n + act)[0];
+    check('scoreBatch prohibits a no-business country under its everyday name',
+      ['Iran','iran','IRAN (Islamic Republic of)','DPRK','north korea','Burma'].every(n => byName(n).prohibited===true));
+    check('scoreBatch maps everyday country names to the list',
+      byName('Russia').jurisdiction==='Russian Federation' && byName('UAE').jurisdiction==='United Arab Emirates'
+      && byName('Türkiye').jurisdiction==='Turkey' && byName('united kingdom').outcome===byName('United Kingdom').outcome);
+    check('scoreBatch never scores an unidentified or missing country low',
+      ['Persia','Congo','constructor',''].every(n => byName(n).outcome==='EDD' && byName(n).notes.some(t=>/jurisdiction/.test(t)))
+      && byName('Persia').total===byName('United Kingdom').total+2);
+    check('scoreBatch scores an unrecognised activity high, not low',
+      A.scoreBatch('name,jurisdiction,activity\nX,United Kingdom,Unknown thing\n')[0].total===byName('United Kingdom').total);
     const nocol = A.scoreBatch('name,jurisdiction,activity\nAcme Gold,United Kingdom,Non-Manufactured Precious Metal Trading\n')[0];
     check('scoreBatch names screening flags that were not supplied',
       nocol.notes.some(n=>/sanctions, PEP, adverse media, TF, PF not supplied/.test(n)));
-    const act = ',Non-Manufactured Precious Metal Trading\n';
     const forb = A.scoreBatch('name,jurisdiction,activity\n' + ['Iran','iran','DPRK','myanmar','Burma','"Iran, Islamic Republic of"','Iran (Islamic Republic of)',"Democratic People's Republic of Korea"].map(c=>'X,'+c+act).join(''));
     check('scoreBatch prohibits a forbidden country however it is spelled', forb.length===8 && forb.every(r=>r.prohibited && r.outcome==='PROHIBITED'));
     const odd = A.scoreBatch('name,jurisdiction,activity\nX,Irann' + act + 'Y,uae' + act);
     check('scoreBatch never clears a row whose country it cannot identify',
-      odd[0].outcome==='EDD' && odd[0].escalations.some(e=>/not recognised/.test(e)) && odd[1].jurisdiction==='United Arab Emirates' && odd[1].outcome==='CDD');
+      odd[0].outcome==='EDD' && odd[0].escalations.some(e=>/not identified/.test(e)) && odd[1].jurisdiction==='United Arab Emirates' && odd[1].outcome==='CDD');
     const quo = A.scoreBatch('name,jurisdiction\nAl Noor 5" Bars,United Kingdom\nBad Co,North Korea\n"C ""Q"" Ltd",Myanmar\n');
     check('a quote inside a name does not swallow the rows after it',
       quo.length===3 && quo[0].name==='Al Noor 5" Bars' && quo[1].prohibited && quo[2].name==='C "Q" Ltd' && quo[2].prohibited);

@@ -1964,10 +1964,10 @@ function computeAssessment() {
   const s = state, parts = [];
 
   const jC = effCountry(s.entity.jurisdiction);
-  parts.push({label:'Jurisdiction of incorporation & operation', value:s.entity.jurisdiction, score:jC?jC.score:1, ov:(jC && jC.overridden)?jC:null});
+  parts.push({label:'Jurisdiction of incorporation & operation', value:s.entity.jurisdiction, score:jC?jC.score:3, ov:(jC && jC.overridden)?jC:null});
 
   const aAct = effOf('activities', s.profile.activity);
-  parts.push({label:'Nature & complexity of business activities', value:s.profile.activity, score:aAct?aAct.score:1, ov:(aAct && aAct.overridden)?aAct:null});
+  parts.push({label:'Nature & complexity of business activities', value:s.profile.activity, score:aAct?aAct.score:3, ov:(aAct && aAct.overridden)?aAct:null});
 
   QUESTIONS_OC.forEach(q => {
     const val = s.questions[q.id];
@@ -1998,6 +1998,8 @@ function computeAssessment() {
   QUESTIONS_OC.forEach(q => {
     if(q.eddTrigger && s.questions[q.id]==='Yes') escalations.push({level:'edd', reason:q.short+' (FATF R.12)'});
   });
+  /* A country we cannot identify may be one we do no business with. */
+  if(!jC) escalations.push({level:'edd', reason:'Country not identified — it may be a no-business country'});
   if(jC && jC.forbidden) escalations.push({level:'prohibit', country:true, reason:'Forbidden jurisdiction, no business ('+s.entity.jurisdiction+')'});
   if(jC && jC.cfa) escalations.push({level:'edd', reason:'FATF call-for-action jurisdiction ('+s.entity.jurisdiction+')'});
   if(isHighRiskCountry(jC) && s.suppliers.mined.includes(ASM_SOURCE)) escalations.push({level:'edd', reason:'OECD Annex II red flag — artisanal (ASM) gold from a high-risk jurisdiction'});
@@ -2472,6 +2474,38 @@ function batchParseCsv(text){
   });
   return { headers, rows };
 }
+/* Everyday names for countries whose list name differs. Without these, "Iran"
+   missed "Islamic Republic of Iran" and scored low instead of PROHIBITED.
+   Ambiguous names ("Congo", "Palestine") are left out on purpose: they stay
+   unrecognised, which requires EDD. Keys are in countryKey() form. */
+const COUNTRY_ALIASES = {
+  'iran':'Islamic Republic of Iran', 'iran islamic republic of':'Islamic Republic of Iran',
+  'dprk':'North Korea', 'korea north':'North Korea', 'korea democratic peoples republic of':'North Korea',
+  'democratic peoples republic of korea':'North Korea', 'burma':'Myanmar',
+  'russia':'Russian Federation', 'syrian arab republic':'Syria', 'laos':"Lao People's Democratic Republic",
+  'drc':'The Democratic Republic Of Congo', 'dr congo':'The Democratic Republic Of Congo',
+  'democratic republic of the congo':'The Democratic Republic Of Congo',
+  'democratic republic of congo':'The Democratic Republic Of Congo',
+  'ivory coast':"Cote D'Ivoire", 'viet nam':'Vietnam', 'turkiye':'Turkey',
+  'bosnia and herzegovina':'Bosnia-Herzegovina', 'uae':'United Arab Emirates', 'uk':'United Kingdom',
+  'great britain':'United Kingdom', 'usa':'United States', 'us':'United States',
+  'united states of america':'United States', 'republic of korea':'South Korea', 'korea south':'South Korea',
+  'republic of the union of myanmar':'Myanmar', 'myanmar burma':'Myanmar', 'korea republic of':'South Korea',
+  'lao pdr':"Lao People's Democratic Republic", 'emirates':'United Arab Emirates',
+  'ir':'Islamic Republic of Iran', 'irn':'Islamic Republic of Iran', 'kp':'North Korea', 'prk':'North Korea',
+  'mm':'Myanmar', 'mmr':'Myanmar', 'ae':'United Arab Emirates', 'gb':'United Kingdom',
+  'czechia':'Czech Republic', 'swaziland':'Eswatini', 'macao':'Macau', 'ksa':'Saudi Arabia'
+};
+function countryKey(v){
+  return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+}
+/* The list name for what a CSV calls a country, or the input unchanged. */
+function resolveCountryName(v){
+  const k = countryKey(v);
+  const hit = COUNTRIES.find(c => countryKey(c.name)===k);
+  return hit ? hit.name : Object.prototype.hasOwnProperty.call(COUNTRY_ALIASES, k) ? COUNTRY_ALIASES[k] : v;
+}
 function batchPick(o, keys){ for(const k of keys){ if(o[k]!=null && o[k]!=='') return o[k]; } return ''; }
 function batchYes(v){ return /^(y|yes|true|1)$/i.test(String(v==null?'':v).trim()); }
 /* Screening flags are tri-state. A blank or absent column, or a value that is
@@ -2512,34 +2546,6 @@ function mapBatchRow(o){
     ...batchFlags(o)
   };
 }
-/* Batch files carry hand-typed names; the risk data has one formal name each.
-   An exact-match lookup scored a plain "Iran" as Low. Compared without case,
-   accents, punctuation or a leading "the". */
-const BATCH_COUNTRY_ALIASES = {
-  'iran':'Islamic Republic of Iran', 'iran islamic republic of':'Islamic Republic of Iran', 'ir':'Islamic Republic of Iran', 'irn':'Islamic Republic of Iran',
-  'dprk':'North Korea', 'd p r k':'North Korea', 'democratic peoples republic of korea':'North Korea', 'korea democratic peoples republic of':'North Korea', 'korea north':'North Korea', 'kp':'North Korea', 'prk':'North Korea',
-  'burma':'Myanmar', 'myanmar burma':'Myanmar', 'republic of the union of myanmar':'Myanmar', 'mm':'Myanmar', 'mmr':'Myanmar',
-  'uae':'United Arab Emirates', 'u a e':'United Arab Emirates', 'ae':'United Arab Emirates', 'emirates':'United Arab Emirates',
-  'uk':'United Kingdom', 'u k':'United Kingdom', 'gb':'United Kingdom', 'great britain':'United Kingdom',
-  'usa':'United States', 'us':'United States', 'u s':'United States', 'u s a':'United States', 'united states of america':'United States',
-  'russia':'Russian Federation', 'south korea republic of':'South Korea', 'republic of korea':'South Korea', 'korea republic of':'South Korea',
-  'laos':"Lao People's Democratic Republic", 'lao pdr':"Lao People's Democratic Republic",
-  'drc':'The Democratic Republic Of Congo', 'dr congo':'The Democratic Republic Of Congo', 'democratic republic of the congo':'The Democratic Republic Of Congo', 'congo democratic republic of the':'The Democratic Republic Of Congo',
-  'czechia':'Czech Republic', 'syrian arab republic':'Syria', 'viet nam':'Vietnam', 'turkiye':'Turkey', 'ksa':'Saudi Arabia'
-};
-function batchKey(v){
-  return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-    .replace(/['\u2018\u2019`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the /,'');
-}
-function batchResolve(kind, name){
-  if(effOf(kind, name)) return name;
-  const key = batchKey(name);
-  if(!key) return '';
-  const alias = kind==='countries' && Object.prototype.hasOwnProperty.call(BATCH_COUNTRY_ALIASES, key) ? BATCH_COUNTRY_ALIASES[key] : '';
-  if(alias && effOf(kind, alias)) return alias;
-  const hit = RD_KINDS[kind].list.find(x => batchKey(x.name)===key);
-  return hit ? hit.name : '';
-}
 /* Years must be a plain number, optionally with a unit. "6 months" used to be
    read as 6 years, the lowest risk. Unreadable text scores as under a year. */
 function batchYears(raw, label, notes, fallback){
@@ -2553,16 +2559,16 @@ function batchYears(raw, label, notes, fallback){
    live state, then restoring it (synchronous; no renders fire in between). */
 function scoreBatchRow(m){
   const saved = state, notes = [];
-  let unknownCountry = false;
   try{
     /* defaultState() — NOT freshState(): freshState() calls newRef() which
        increments the persisted RA sequence (hsra.seq). Batch rows are never
        filed, so they must not consume real reference numbers. */
     const s = defaultState();
     s.entity.name = m.name || '';
-    if(m.jurisdiction){ const known = batchResolve('countries', m.jurisdiction); s.entity.jurisdiction = known || m.jurisdiction; unknownCountry = !known; if(!known) notes.push('jurisdiction not in risk data — confirm the country'); }
-    else notes.push('no jurisdiction provided — scored on the default');
-    if(m.activity){ const known = batchResolve('activities', m.activity); s.profile.activity = known || m.activity; if(!known) notes.push('activity not in risk data — scored low'); }
+    s.entity.jurisdiction = resolveCountryName(m.jurisdiction || '');
+    if(!m.jurisdiction) notes.push('no jurisdiction provided — scored high; add the country');
+    else if(!effCountry(s.entity.jurisdiction)) notes.push('jurisdiction not in risk data — scored high; correct the country name');
+    if(m.activity){ const act = ACTIVITIES.find(x => countryKey(x.name)===countryKey(m.activity)); s.profile.activity = act ? act.name : m.activity; if(!effOf('activities', m.activity)) notes.push('activity not in risk data — scored high'); }
     else notes.push('no activity provided — scored on the default');
     s.profile.onboard = m.onboard;
     (m.flagNotes || []).forEach(n => notes.push(n));
@@ -2571,12 +2577,8 @@ function scoreBatchRow(m){
     if(m.flags){ Object.keys(m.flags).forEach(k => { if(s.questions[k]!==undefined && m.flags[k]==='Yes') s.questions[k]='Yes'; }); }
     state = s;
     const r = computeAssessment();
-    const escalations = r.escalations.map(e=>e.reason);
-    /* An unidentified country cannot be cleared as low risk: it may be a
-       forbidden one spelled in a way the lookup does not know. */
-    if(unknownCountry) escalations.push('Jurisdiction "'+m.jurisdiction+'" not recognised — EDD until the country is confirmed');
     return { name:m.name||'', jurisdiction:s.entity.jurisdiction, activity:s.profile.activity,
-      total:r.total, outcome:(unknownCountry && !r.prohibited) ? 'EDD' : r.outcome, prohibited:r.prohibited, escalations, notes };
+      total:r.total, outcome:r.outcome, prohibited:r.prohibited, escalations:r.escalations.map(e=>e.reason), notes };
   } finally { state = saved; }
 }
 function scoreBatch(text){ return batchParseCsv(text).rows.map(o => scoreBatchRow(mapBatchRow(o))); }
