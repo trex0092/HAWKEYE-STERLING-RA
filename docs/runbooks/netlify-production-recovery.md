@@ -149,6 +149,25 @@ Only actual Netlify site/deploy records can distinguish those causes.
 Do not repeatedly trigger paid builds until the account-level blocker is
 resolved and an exact Site Currency result is green.
 
+## Netlify credits: check this first
+
+On 2026-12-23 every production deploy since 2026-12-22 14:47 UTC was marked
+**"Skipped due to account credit usage exceeded"** in the Netlify Deploys list,
+while the build hook still returned HTTP 200. The Free plan has a hard limit of
+300 credits a month, and each successful production deploy costs 15
+([How credits work](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/)).
+Deploy Previews and failed deploys cost nothing.
+
+- Production has one deploy path: the build hook in
+  `netlify-production-deploy.yml`. The `ignore` command in `netlify.toml` stops
+  Netlify from also deploying every merge to `main`.
+- The workflow publishes only when the live site is not verified current, so
+  the daily run costs nothing on an unchanged site.
+- After changing a Netlify environment variable, run the workflow by hand with
+  **force** ticked, because the served files do not change.
+- When credits run out, wait for the monthly reset or add credits. The daily run
+  then publishes the pending commit. Repeating the hook does not help.
+
 ## Operator recovery steps
 
 1. Open the Netlify deploy list for **hawkeye-sterling-ra** and verify the

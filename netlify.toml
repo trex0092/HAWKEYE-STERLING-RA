@@ -6,6 +6,12 @@
 [build]
   command = "node scripts/netlify-deploy-meta.mjs"
   publish = "."
+  # Exit 0 = stop the build. Production is published ONLY by the build hook in
+  # .github/workflows/netlify-production-deploy.yml, which Netlify never cancels
+  # through this command. Without it, every merge to main (docs included) is a
+  # production deploy at 15 credits, and an app change deploys twice. Deploy
+  # Previews build under another branch name, cost nothing and are unaffected.
+  ignore = '[ "$BRANCH" = "main" ]'
 
 # Serve every checked-in file BYTE-FOR-BYTE — never let Netlify's post-processing
 # (HTML/CSS/JS bundling & minification, image compression, snippet injection,

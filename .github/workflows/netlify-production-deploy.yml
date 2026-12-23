@@ -15,14 +15,19 @@ name: Netlify Production Deploy (build hook)
 #   "Add build hook" (branch: main) -> copy the URL, then GitHub repo ->
 #   Settings -> Secrets and variables -> Actions -> New repository secret:
 #     NETLIFY_BUILD_HOOK_URL = <that URL>
-# (Re-linking the repository under Build & deploy -> Continuous deployment
-#  fixes push-triggered production builds permanently and is the better fix;
-#  this workflow is the GitHub-native lever until/alongside that.)
+# This hook is the ONLY production deploy path: the `ignore` command in
+# netlify.toml stops Netlify's Git integration from also deploying main.
 #
-# NOTE: a Netlify build consumes the team's build minutes/credits.
+# NOTE: each successful production deploy costs 15 Netlify credits (Free plan:
+# 300 a month, hard limit).
 
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Publish even if the live site already matches main (needed after changing a Netlify environment variable). Costs 15 Netlify credits.'
+        type: boolean
+        default: false
   # Self-sufficient CD: once the NETLIFY_BUILD_HOOK_URL secret exists, every
   # merge to main that touches the SERVED app re-publishes production even if
   # Netlify's own Git integration stays broken (it has been since 27 Jun).
@@ -46,20 +51,13 @@ on:
       # proposed country-risk score reductions or change scoring methodology.
       - 'data/country-score-suggested.json'
   # Daily safety net (07:00 UTC, one hour ahead of the Site Currency alarm):
-  # the path filter above is deliberately narrow, so a merge that changes what
-  # main ships WITHOUT touching a served path (a Docker-only config, a script
-  # the served app doesn't load, etc.) never fires this workflow on its own -
-  # it only gets deployed as a side effect of some LATER served-path push
-  # dragging main's current HEAD along with it (observed 26 Sep: a sws.toml-
-  # only commit reached production only because the build hook fired for the
-  # next push and Netlify built whatever was at HEAD by then, not the commit
-  # that triggered it). This unconditional daily re-fire closes that gap and
-  # self-heals a day's worth of "Netlify's Git integration is still broken"
-  # without waiting on a qualifying push. Missing hook credentials fail,
-  # and do not trigger a pointless re-dispatch. `retry` stays push-only
-  # after an accepted hook. Failed scheduled runs try again
-  # at tomorrow's 07:00 UTC, with Site Currency as the independent alarm in
-  # between.
+  # retries any publish that has not reached the live site, for example one
+  # Netlify skipped because the account was out of credits. It publishes ONLY
+  # when the live site does not verifiably match main. Until 23 Dec 2026 it
+  # published every day regardless: 15 credits x 30 days = 450 a month against
+  # the Free plan's 300, so a real fix could not be published. Missing hook
+  # credentials fail, and do not trigger a pointless re-dispatch. `retry` stays
+  # push-only after an accepted hook. Site Currency is the independent alarm.
   schedule:
     - cron: '0 7 * * *'
 
@@ -97,8 +95,42 @@ jobs:
             nodejs.org:443
             *.githubapp.com:443
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # A successful production deploy costs 15 Netlify credits, so publish only
+      # when needed. Skipping requires PROOF: exit 0 with no grace means every
+      # served file matches and no deploy-relevant path (functions included)
+      # changed since the live commit. Drift, an unreadable site or an
+      # unavailable comparison all exit non-zero, and the publish goes ahead.
+      - name: Check whether the live site already matches this commit
+        id: live
+        env:
+          LIVE_ORIGIN: https://hawkeye-sterling-ra.netlify.app
+          GRACE_SECONDS: '0'
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -u
+          if [ "${FORCE:-}" = "true" ]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Forced publish requested."
+          elif node scripts/site-currency.mjs --quiet; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::The live site already matches this commit. No publish triggered, no Netlify credits spent."
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "The live site is not verified current, so a publish is needed."
+          fi
+
       - name: Trigger Netlify production build via build hook
         id: kick
+        if: steps.live.outputs.current != 'true'
         env:
           HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
           EVENT: ${{ github.event_name }}
@@ -159,16 +191,6 @@ jobs:
           fi
           echo "kicked=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.kick.outputs.kicked == 'true'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.kick.outputs.kicked == 'true'
-        with:
-          node-version-file: .nvmrc
-
       # Optional early diagnosis. Never uses the build hook as API read access:
       # Netlify has a separate token and site identifier, both configured by
       # the project owner. Without them, the existing exact-byte poll stays in
@@ -221,7 +243,7 @@ jobs:
             sleep 20
           done
           cat /tmp/currency.txt
-          echo "::error::Build hook returned HTTP success, but production did not publish this commit in ~18 minutes. The trigger is NOT evidence of a deploy. In Netlify verify Build status ACTIVE, production deploy UNLOCKED, correct project/branch and the latest hook-triggered deploy status; then review docs/runbooks/netlify-production-recovery.md. Do not repeat hooks blindly."
+          echo "::error::Build hook returned HTTP success, but production did not publish this commit in ~18 minutes. The trigger is NOT evidence of a deploy. In Netlify check the latest deploy for 'Skipped due to account credit usage exceeded' first, then verify Build status ACTIVE, production deploy UNLOCKED, correct project/branch and the latest hook-triggered deploy status; then review docs/runbooks/netlify-production-recovery.md. Do not repeat hooks blindly."
           exit 1
 
   # Self-heal — register item 26's first half. On 2026-08-04 four consecutive
@@ -243,7 +265,7 @@ jobs:
   #     eyes, not another build.
   refresh-health:
     needs: deploy
-    if: ${{ success() }}
+    if: ${{ success() && needs.deploy.outputs.hook_accepted == 'true' }}
     permissions:
       actions: write
       contents: read
