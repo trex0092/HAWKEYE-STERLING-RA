@@ -109,6 +109,18 @@ ALWAYS write tests first, then implement code to make tests pass.
 > (`@axe-core/playwright`, `@playwright/test`, `eslint`, `fast-check`, `htmlhint`).
 > If this repo's test setup changes, update this note rather than the table below,
 > which is upstream ECC content describing the general npm/pnpm/yarn/bun case.
+>
+> The rest of this file is written for Jest/Vitest projects. Here:
+>
+> - Suites are hand-rolled `check(name, cond)` harnesses. There is no pytest,
+>   Jest or Vitest: do not write tests in those styles or add a runner.
+> - There is no coverage command, so the 80% thresholds, the `<coverage>` steps
+>   and the Codecov step do not apply. Report which behaviours the new checks
+>   exercise instead of a percentage.
+> - Prefer extending an existing suite. A new `test/*` file must also be listed
+>   in `.github/workflows/ci.yml` (guard: `test/ci-coverage.test.mjs`).
+> - The React, Next.js, Supabase, Redis and OpenAI examples do not match this
+>   codebase, and the `bun-runtime` skill is not vendored here.
 
 ### Step 0: Detect the Test Runner
 

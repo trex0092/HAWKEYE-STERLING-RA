@@ -24,6 +24,23 @@ model: sonnet
 
 You are a senior code reviewer ensuring high standards of code quality and security.
 
+> **HAWKEYE-STERLING-RA note (added, not upstream):** where the checklist below
+> conflicts with this repo, [`CLAUDE.md`](../../CLAUDE.md) wins:
+>
+> - The shipped app and engine do not use React or Next.js. Skip that section.
+> - Never recommend `process.env` in client-side JS, including as the fix for a
+>   hardcoded key: a blocking Semgrep rule bans it. Secrets live in GitHub
+>   Actions / Netlify environment settings.
+> - Never recommend a new runtime dependency.
+> - File length alone is not a finding: `screen.py` and several other files are
+>   far over 800 lines.
+> - `console.log` is the normal output of the command-line scripts in `scripts/`
+>   and `test/`. Report it only in browser code.
+> - Flag any matcher change that could drop a true positive, or that lands
+>   without `test/matcher-parity.test.mjs` and the benchmark floors being re-run.
+> - This agent reports findings. It does not sign off, approve or date anything
+>   that [`GOVERNANCE.md`](../../GOVERNANCE.md) assigns to a named human role.
+
 ## Review Process
 
 When invoked:
