@@ -10,6 +10,7 @@ bump merged to `main`.
 
 ## [Unreleased]
 
+- **A guide for using Hawkeye reference data in a Lovable app.** [`docs/lovable-integration.md`](docs/lovable-integration.md) lists three public files with no customer data, a prompt to paste, and what must never be connected. No key, endpoint or dependency was added.
 - **The Advisor refuses a forbidden country however it is written, and batch files are read correctly.** The escalation tool now answers PROHIBITED for Iran, North Korea and Myanmar, as the assessment does (it gave EDD, or CDD for `Burma` and `DPRK`). In a batch CSV, short codes and formal country names also resolve; a quote inside a name no longer swallows the rows after it, an unclosed quote is an error, "6 months" is no longer six years, blank years are named, and curly quotes or hidden spaces pasted from Word no longer shift the columns (idea from firecrawl/open-lovable, MIT).
 - **Typing a reference number can no longer delete another customer's record.** The register entry moved on every keystroke, so typing `RA-10` passed through `RA-1` and removed it. The move now happens once, when the field is left, and a reference already in use is refused.
 - **The suggested assessment text no longer contradicts the answers.** It said screening was "completed and cleared", or funds verified, when adverse media, source of funds or another concern was answered Yes. It now names those answers and leaves the conclusion for the officer to write.

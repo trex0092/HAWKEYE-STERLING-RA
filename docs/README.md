@@ -64,6 +64,7 @@ under `docs/` is linked from this page (see [Keeping this map true](#keeping-thi
 | [`architecture.md`](architecture.md) | System architecture incl. the STRIDE threat model |
 | [`mcp-server.md`](mcp-server.md) | MCP server reference: tools, resources, prompts, safety, client config |
 | [`composio-integration.md`](composio-integration.md) | Optional governed Composio orchestration: sessions, connected apps, tools, triggers, webhook verification, MCP metadata and kill switches |
+| [`lovable-integration.md`](lovable-integration.md) | Using the public reference data in a Lovable app, and what must stay out of it |
 | [`app-setup-runbook.md`](app-setup-runbook.md) | Stand up a second operator environment from zero |
 | [`regulatory-watch.md`](regulatory-watch.md) | The regulatory-watch sources and how the watcher works |
 | [`asana-integration-audit.md`](asana-integration-audit.md) | The Asana integration, audited end to end |
