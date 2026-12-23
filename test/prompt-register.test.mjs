@@ -176,5 +176,27 @@ for (const [label, bad] of [
   check('the agent guard rejects ' + label, bad !== sample && agentProblems(sampleFile, bad).length > 0);
 }
 
+/* ── 5. Claude Code agents and skills ───────────────────────────────────────
+   Claude Code reads the header only when it opens the file. A licence comment
+   above it hid the name and description of code-reviewer and tdd-workflow. */
+const headerOk = (text, name) => {
+  const front = (text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n/) || [])[1] || '';
+  return front.split('\n').includes('name: ' + name) && /^description: \S.{20,}$/m.test(front);
+};
+const claudeFiles = [
+  ...readdirSync(abs('.claude/agents')).map((f) => ['.claude/agents/' + f, f.replace(/\.md$/, '')]),
+  ...readdirSync(abs('.claude/skills')).map((d) => ['.claude/skills/' + d + '/SKILL.md', d]),
+];
+const licences = readFileSync(abs('.claude/THIRD_PARTY_LICENSES.md'), 'utf8');
+for (const [file, name] of claudeFiles) {
+  const text = readFileSync(abs(file), 'utf8');
+  check(file + ' opens with its own name and a description', headerOk(text, name));
+  if (text.includes('Sourced from affaan-m/ECC')) {
+    check(file + ' is credited in the third-party licences', licences.includes('`' + file + '`'));
+  }
+}
+check('the header guard rejects a comment above the header',
+  !headerOk('<!-- licence -->\n' + readFileSync(abs(claudeFiles[0][0]), 'utf8'), claudeFiles[0][1]));
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed\n');
 if (failed) process.exitCode = 1;

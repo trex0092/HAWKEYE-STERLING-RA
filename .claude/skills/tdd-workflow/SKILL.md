@@ -1,11 +1,3 @@
-<!--
-  Sourced from affaan-m/ECC (https://github.com/affaan-m/ECC), MIT License.
-  Copyright (c) 2026 Affaan Mustafa. Reproduced under the MIT License terms;
-  see .claude/THIRD_PARTY_LICENSES.md for the full license text.
-  Content below is unmodified from the upstream source unless marked
-  "HAWKEYE-STERLING-RA note" inline.
--->
-
 ---
 name: tdd-workflow
 description: Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven development with 80%+ coverage including unit, integration, and E2E tests.
@@ -13,6 +5,14 @@ argument-hint: <path/to/*.plan.md>
 metadata:
   origin: ECC
 ---
+
+<!--
+  Sourced from affaan-m/ECC (https://github.com/affaan-m/ECC), MIT License.
+  Copyright (c) 2026 Affaan Mustafa. Reproduced under the MIT License terms;
+  see .claude/THIRD_PARTY_LICENSES.md for the full license text.
+  Content below is unmodified from the upstream source unless marked
+  "HAWKEYE-STERLING-RA note" inline.
+-->
 
 # Test-Driven Development Workflow
 

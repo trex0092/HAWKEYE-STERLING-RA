@@ -6674,6 +6674,13 @@ finally:
         os.environ["GITHUB_ACTIONS"] = _prev_gha2
 check("mask: on GitHub Actions the default path emits ::add-mask:: to stdout (masking is live)",
       _n_prod > 0 and "::add-mask::John Example Staff" in _buf.getvalue())
+# The repeat-pattern subjects come from the evidence ledger, not the masked population.
+import re as _re_rap
+_rap = [ln for ln in open(screen.__file__, encoding="utf-8").read().split("\n") if "REPEAT ADVERSE PATTERN" in ln]
+check("the repeat-pattern log line gives a count and names no subject",
+      len(_rap) == 1 and "{len(repeat_patterns)}" in _rap[0]
+      and not _re_rap.search(r"for \w+, \w+ in sorted\(repeat_patterns\.items\(\)\):\s*log\(",
+                        open(screen.__file__, encoding="utf-8").read()))
 check("subject_log_ref identifies a row by gid, never by name",
       screen.subject_log_ref(_cust) == "subject gid 111" and "Example" not in screen.subject_log_ref(_cust))
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "screen.py"), encoding="utf-8").read()

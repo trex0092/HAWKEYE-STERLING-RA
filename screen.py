@@ -8977,8 +8977,12 @@ def screen_subject_set(customers, all_lists, list_meta, run_time, mode="daily"):
     adverse_evidence_error = None
     try:
         repeat_patterns = update_adverse_evidence(adverse_findings, run_time.strftime("%Y-%m-%d"))
-        for s_, n_ in sorted(repeat_patterns.items()):
-            log(f"REPEAT ADVERSE PATTERN: {s_} — {n_} distinct stories in {REPEAT_WINDOW_DAYS}d — escalate to MLRO")
+        # A COUNT only: these subjects come from the 90-day evidence ledger, not
+        # from the current population that mask_population() registers. The names
+        # are in the report, in Asana.
+        if repeat_patterns:
+            log(f"REPEAT ADVERSE PATTERN: {len(repeat_patterns)} subject(s) with {REPEAT_THRESHOLD}+ distinct "
+                f"stories in {REPEAT_WINDOW_DAYS}d — named in the Asana report — escalate to MLRO")
     except Exception as e:
         # Degrade loudly: the failure is carried into §② of the report (the
         # repeat signal was NOT evaluated), not just this log line.
