@@ -1172,6 +1172,18 @@ check('retention: a filed (registered) assessment is NEVER purged', A.purgeStale
       + 'Acme Gold,United Kingdom,Non-Manufactured Precious Metal Trading,Potential match,unknown\n')[0];
     check('scoreBatch treats an unrecognised sanctions value as Yes, never a clean No',
       unk.prohibited===true && unk.notes.some(n=>/sanctions value "Potential match" not recognised/.test(n)));
+    const act = ',Non-Manufactured Precious Metal Trading\n';
+    const byName = n => A.scoreBatch('name,jurisdiction,activity\nX,' + n + act)[0];
+    check('scoreBatch prohibits a no-business country under its everyday name',
+      ['Iran','iran','IRAN (Islamic Republic of)','DPRK','north korea','Burma'].every(n => byName(n).prohibited===true));
+    check('scoreBatch maps everyday country names to the list',
+      byName('Russia').jurisdiction==='Russian Federation' && byName('UAE').jurisdiction==='United Arab Emirates'
+      && byName('Türkiye').jurisdiction==='Turkey' && byName('united kingdom').outcome===byName('United Kingdom').outcome);
+    check('scoreBatch never scores an unidentified or missing country low',
+      ['Persia','Congo','constructor',''].every(n => byName(n).outcome==='EDD' && byName(n).notes.some(t=>/jurisdiction/.test(t)))
+      && byName('Persia').total===byName('United Kingdom').total+2);
+    check('scoreBatch scores an unrecognised activity high, not low',
+      A.scoreBatch('name,jurisdiction,activity\nX,United Kingdom,Unknown thing\n')[0].total===byName('United Kingdom').total);
     const nocol = A.scoreBatch('name,jurisdiction,activity\nAcme Gold,United Kingdom,Non-Manufactured Precious Metal Trading\n')[0];
     check('scoreBatch names screening flags that were not supplied',
       nocol.notes.some(n=>/sanctions, PEP, adverse media, TF, PF not supplied/.test(n)));

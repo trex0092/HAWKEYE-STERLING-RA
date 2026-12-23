@@ -1936,10 +1936,10 @@ function computeAssessment() {
   const s = state, parts = [];
 
   const jC = effCountry(s.entity.jurisdiction);
-  parts.push({label:'Jurisdiction of incorporation & operation', value:s.entity.jurisdiction, score:jC?jC.score:1, ov:(jC && jC.overridden)?jC:null});
+  parts.push({label:'Jurisdiction of incorporation & operation', value:s.entity.jurisdiction, score:jC?jC.score:3, ov:(jC && jC.overridden)?jC:null});
 
   const aAct = effOf('activities', s.profile.activity);
-  parts.push({label:'Nature & complexity of business activities', value:s.profile.activity, score:aAct?aAct.score:1, ov:(aAct && aAct.overridden)?aAct:null});
+  parts.push({label:'Nature & complexity of business activities', value:s.profile.activity, score:aAct?aAct.score:3, ov:(aAct && aAct.overridden)?aAct:null});
 
   QUESTIONS_OC.forEach(q => {
     const val = s.questions[q.id];
@@ -1970,6 +1970,8 @@ function computeAssessment() {
   QUESTIONS_OC.forEach(q => {
     if(q.eddTrigger && s.questions[q.id]==='Yes') escalations.push({level:'edd', reason:q.short+' (FATF R.12)'});
   });
+  /* A country we cannot identify may be one we do no business with. */
+  if(!jC) escalations.push({level:'edd', reason:'Country not identified — it may be a no-business country'});
   if(jC && jC.forbidden) escalations.push({level:'prohibit', country:true, reason:'Forbidden jurisdiction, no business ('+s.entity.jurisdiction+')'});
   if(jC && jC.cfa) escalations.push({level:'edd', reason:'FATF call-for-action jurisdiction ('+s.entity.jurisdiction+')'});
   if(isHighRiskCountry(jC) && s.suppliers.mined.includes(ASM_SOURCE)) escalations.push({level:'edd', reason:'OECD Annex II red flag — artisanal (ASM) gold from a high-risk jurisdiction'});
@@ -2422,6 +2424,34 @@ function batchParseCsv(text){
   });
   return { headers, rows };
 }
+/* Everyday names for countries whose list name differs. Without these, "Iran"
+   missed "Islamic Republic of Iran" and scored low instead of PROHIBITED.
+   Ambiguous names ("Congo", "Palestine") are left out on purpose: they stay
+   unrecognised, which requires EDD. Keys are in countryKey() form. */
+const COUNTRY_ALIASES = {
+  'iran':'Islamic Republic of Iran', 'iran islamic republic of':'Islamic Republic of Iran',
+  'dprk':'North Korea', 'korea north':'North Korea', 'korea democratic peoples republic of':'North Korea',
+  'democratic peoples republic of korea':'North Korea', 'burma':'Myanmar',
+  'russia':'Russian Federation', 'syrian arab republic':'Syria', 'laos':"Lao People's Democratic Republic",
+  'drc':'The Democratic Republic Of Congo', 'dr congo':'The Democratic Republic Of Congo',
+  'democratic republic of the congo':'The Democratic Republic Of Congo',
+  'democratic republic of congo':'The Democratic Republic Of Congo',
+  'ivory coast':"Cote D'Ivoire", 'viet nam':'Vietnam', 'turkiye':'Turkey',
+  'bosnia and herzegovina':'Bosnia-Herzegovina', 'uae':'United Arab Emirates', 'uk':'United Kingdom',
+  'great britain':'United Kingdom', 'usa':'United States', 'us':'United States',
+  'united states of america':'United States', 'republic of korea':'South Korea', 'korea south':'South Korea',
+  'czechia':'Czech Republic', 'swaziland':'Eswatini', 'macao':'Macau', 'ksa':'Saudi Arabia'
+};
+function countryKey(v){
+  return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+}
+/* The list name for what a CSV calls a country, or the input unchanged. */
+function resolveCountryName(v){
+  const k = countryKey(v);
+  const hit = COUNTRIES.find(c => countryKey(c.name)===k);
+  return hit ? hit.name : Object.prototype.hasOwnProperty.call(COUNTRY_ALIASES, k) ? COUNTRY_ALIASES[k] : v;
+}
 function batchPick(o, keys){ for(const k of keys){ if(o[k]!=null && o[k]!=='') return o[k]; } return ''; }
 function batchYes(v){ return /^(y|yes|true|1)$/i.test(String(v==null?'':v).trim()); }
 /* Screening flags are tri-state. A blank or absent column, or a value that is
@@ -2472,9 +2502,10 @@ function scoreBatchRow(m){
        filed, so they must not consume real reference numbers. */
     const s = defaultState();
     s.entity.name = m.name || '';
-    if(m.jurisdiction){ s.entity.jurisdiction = m.jurisdiction; if(!effCountry(m.jurisdiction)) notes.push('jurisdiction not in risk data — scored low'); }
-    else notes.push('no jurisdiction provided — scored on the default');
-    if(m.activity){ s.profile.activity = m.activity; if(!effOf('activities', m.activity)) notes.push('activity not in risk data — scored low'); }
+    s.entity.jurisdiction = resolveCountryName(m.jurisdiction || '');
+    if(!m.jurisdiction) notes.push('no jurisdiction provided — scored high; add the country');
+    else if(!effCountry(s.entity.jurisdiction)) notes.push('jurisdiction not in risk data — scored high; correct the country name');
+    if(m.activity){ s.profile.activity = m.activity; if(!effOf('activities', m.activity)) notes.push('activity not in risk data — scored high'); }
     else notes.push('no activity provided — scored on the default');
     s.profile.onboard = m.onboard;
     (m.flagNotes || []).forEach(n => notes.push(n));
