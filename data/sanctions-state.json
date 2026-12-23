@@ -50,13 +50,13 @@
       "errStreak": 0
     },
     "uk-ofsi": {
-      "hash": "6a68637296bf0d70b8909015f479bbcd7adf92c4234cadb183114eb9f53c5ba5",
-      "bytes": 48477847,
+      "hash": "7b9518c35a222b105de9fc28e22b9318c0c5bcbf6d0b8c8caa890a3bbd674ad4",
+      "bytes": 48478203,
       "checkedAt": "2026-12-23",
-      "changedAt": "2026-12-22",
+      "changedAt": "2026-12-23",
       "contentAsOf": "2026-12-23",
       "status": 200,
-      "prevHash": "d707b07676edd9ddcd5075007989e7594d28e4956ee173cfde5a13a037043f19",
+      "prevHash": "6a68637296bf0d70b8909015f479bbcd7adf92c4234cadb183114eb9f53c5ba5",
       "fp": 2,
       "count": 59077,
       "errStreak": 0
@@ -83,9 +83,9 @@
       "prevHash": "d2ace0b6642fd524b2bc2f5881ceb485f4e96da086337d072f13741bf64e5c4b",
       "fp": 2,
       "count": 23379,
-      "errStreak": 31,
+      "errStreak": 32,
       "error": "fetch failed <- UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gels-avoirs.dgtresor.gouv.fr:443, timeout: 10000ms)",
-      "errorStreak": 31
+      "errorStreak": 32
     }
   }
 }
