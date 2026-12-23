@@ -23,6 +23,8 @@ for (const item of targets) {
   try {
     const response = await fetchPatiently(item.url,()=>({headers:{'User-Agent':'HawkeyeSterling-PublicSourceDiagnostic/1.0 (https://github.com/trex0092/HAWKEYE-STERLING-RA)','Accept':item.kind==='rss'?'application/rss+xml,application/xml':'application/json'},redirect:'error',signal:globalThis.AbortSignal.timeout(20000)}));
     entry.httpStatus=response.status;
+    // Name a refusal as one: a 429 page is not JSON and was reported as a SyntaxError.
+    if(!response.ok) throw new Error('http_'+response.status);
     const body=await response.text();
     if(body.length>250000) throw new Error('response_too_large');
     if(item.kind==='rss') entry.responseKindVerified=/<rss[\s>]/i.test(body)&&/<channel[\s>]/i.test(body);
@@ -30,7 +32,7 @@ for (const item of targets) {
     entry.ok=response.ok&&entry.responseKindVerified;
   } catch(error) {
     const name=String(error?.name||'error');
-    entry.errorCode=/^(AbortError|TimeoutError|SyntaxError|TypeError)$/.test(name)?name:'provider_response_unusable';
+    entry.errorCode=/^http_\d{3}$/.test(error?.message||'')?error.message:/^(AbortError|TimeoutError|SyntaxError|TypeError)$/.test(name)?name:'provider_response_unusable';
   }
   entry.elapsedMs=Date.now()-start;
   result.checks.push(entry);
