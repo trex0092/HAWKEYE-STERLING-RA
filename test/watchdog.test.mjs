@@ -219,6 +219,8 @@ check('injected text around a stamp cannot reach the file',
   check('removalsStillNamed: a country named only in the delisted section is a real delisting',
     removalsStillNamed(fatfPage(['Kenya', 'Bolivia'], ['South Africa']), ['South Africa']).length === 0
     && removalsStillNamed(fatfPage(['Kenya', 'South Africa'], []), ['South Africa']).join() === 'South Africa');
+  check('removalsStillNamed: a heading split across lines or hyphenated still opens its list',
+    ['increased\nmonitoring', 'increased-monitoring'].every(h => removalsStillNamed('<h2>Call for action</h2>Iran<p>Find out more about this</p>' + '<p>text</p>'.repeat(12) + '<h2>' + h + '</h2>Kenya, Yemen', ['Kenya'], {}, ['Iran', 'Yemen']).join() === 'Kenya'));
   check('removalsStillNamed: a longer name does not stand in for a shorter one, and a move between lists is not a loss',
     removalsStillNamed(fatfPage(['Nigeria'], []), ['Niger'], undefined, ['Nigeria']).length === 0
     && removalsStillNamed(fatfPage(['Kenya'], []), ['Kenya'], undefined, ['Kenya']).length === 0);

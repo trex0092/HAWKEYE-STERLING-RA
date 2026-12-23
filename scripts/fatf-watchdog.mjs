@@ -258,7 +258,9 @@ export function recordedPlenary(path = 'data/fatf-assessments.json') {
    named" silenced every genuine delisting. `present` holds the names read into
    the lists, so "Nigeria" on the page is not evidence for "Niger". */
 export function listRegions(html) {
-  const text = foldEntities(html);
+  /* The same 1:1 fold classifyCountries uses, so a heading split across lines
+     or written with a hyphen is found by both. */
+  const text = foldEntities(html).replace(/[\u2010-\u2014-]/g, ' ').replace(/\s/g, ' ');
   const rx = /no longer subject to|find out more|related publication|related material|call for action|increased monitoring/gi;
   let out = '', from = -1, lastEnd = -Infinity, headings = 0, m;
   while ((m = rx.exec(text)) !== null) {

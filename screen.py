@@ -4423,6 +4423,13 @@ def _skip_token_hit(n, tokens=None):
 # surname, and a person carrying it was never screened.
 _PLACEHOLDER_TOKENS = ("N/A", "PENDING")
 
+# Labels that end a name when form fields are pasted onto one line. "PEP" also
+# ends it when glued to the name ("QelimPEP: No", "QELIMPEP Status"), but not
+# inside a surname ("PEPPER").
+_FIELD_END = (r"Shares\b|Nationality|Passport|Date of\b|Gender\b|Emirates\b|Proof\b|"
+              r"(?<![A-Za-z])PEP(?![A-Za-z])|(?<=[a-z])PEP(?![a-z])|"
+              r"PEP(?=\s*(?:Status\b|[:\-–—]|(?:Yes|No)\b))")
+
 def extract_individuals(notes):
     if not notes: return []
     # Script-agnostic capture (was a Latin-only char class): a "Name: محمد صالح"
@@ -4433,8 +4440,7 @@ def extract_individuals(notes):
     # foreign char or lost entirely at an inline comma ("Name: John Smith,
     # Director" previously extracted NOTHING — the class could not span ","
     # and no alternation matched there).
-    pattern = r"Name:[ \t]*([^\n]+?)(?:\n|Shares\b|Nationality|Passport|Date of\b|Gender\b|Emirates\b|Proof\b|(?<![A-Za-z])PEP(?![A-Za-z])|$)"
-    found = re.findall(pattern, notes)
+    found = re.findall(r"Name:[ \t]*([^\n]+?)(?:\n|" + _FIELD_END + r"|$)", notes)
     cleaned = []
     for n in found:
         n = re.sub(r"\([^)]*\)", " ", n)          # share %, role notes
@@ -4493,9 +4499,11 @@ def extract_entity_owners(notes):
     # this it was screened by neither extractor.
     named = []
     for m in _NAME_LINE_RE.finditer(notes):
-        cand = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", m.group(1))).strip().strip(".,;").strip()
-        if len(cand) >= 5 and not _OWNER_JUNK_RE.match(cand):
-            named.append(cand)
+        # The whole line, and the name alone when other fields share the line.
+        for raw in (m.group(1), re.split(_FIELD_END + r"|,\s*(?=\w[\w ]*:)", m.group(1))[0]):
+            cand = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", raw)).strip().strip(".,;").strip()
+            if len(cand) >= 5 and not _OWNER_JUNK_RE.match(cand):
+                named.append(cand)
     return list(dict.fromkeys(c for c in [*_owner_candidates(notes), *named] if _looks_corporate(c)))
 def extract_owner_individuals(notes):
     """Owner/UBO/shareholder lines naming a party WITHOUT a corporate token — a

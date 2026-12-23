@@ -3958,6 +3958,14 @@ for _r in _xs.values():
 check("a hit the old rule had hidden opens its case; an ordinary standing hit does not",
       _excl_run(_excl_pm("1990", "UAE EOCN"), dict(_xs), "2026-12-02") == 1
       and _excl_run(_excl_pm("1951", "UAE EOCN"), {k: dict(v, **{}) for k, v in _xs.items() if v.pop("excl", 1) is not None}, "2026-12-02") == 0)
+check("a PEP label glued to a name ends the name; a surname containing PEP stays whole",
+      [screen.extract_individuals("Name: " + n) for n in
+       ("Zorvan QelimPEP: No", "ZORVAN QELIMPEP Status: No", "Zorvan QelimPEP Yes", "ZORVAN PEPPER")]
+      == [["Zorvan Qelim"], ["ZORVAN QELIM"], ["Zorvan Qelim"], ["ZORVAN PEPPER"]])
+check("a company on a Name: line is screened when other fields share the line",
+      all("Velmori Holdings LLC" in screen.extract_entity_owners(n) for n in
+          ("Name: Velmori Holdings LLC Shares: 100%", "Name: Velmori Holdings LLC, Nationality: UAE",
+           "Name: Velmori Holdings LLC, Licence No: 12")))
 check("plural owner labels are screened, each party on the line",
       screen._individuals_union([], "UBOs: Quillon Darzeth") == ["Quillon Darzeth"]
       and {"Marla Vint", "Bo Terrin"} <= set(screen._individuals_union([], "Shareholders: Marla Vint and Bo Terrin"))
