@@ -38,15 +38,19 @@ vm.runInContext([
 const { COUNTRIES, countryIntelUrl, KYC_SLUG_OVERRIDES, ocIndexUrl, OC_SLUG_OVERRIDES, OC_INDEX_SLUGS } = ctx.out;
 
 const PREFIX = 'https://www.knowyourcountry.com/country-aml-intelligence/country/';
-const unmatched = COUNTRIES.filter(c => {
+const NO_PAGE = COUNTRIES.filter(c => KYC_SLUG_OVERRIDES[c.name] === '').map(c => c.name);
+check('only the five uninhabited territories without a page go to the index', NO_PAGE.length === 5
+  && NO_PAGE.every(n => countryIntelUrl(n) === 'https://www.knowyourcountry.com/country-aml-intelligence/'));
+const PAGED = COUNTRIES.filter(c => !NO_PAGE.includes(c.name));
+const unmatched = PAGED.filter(c => {
   const u = countryIntelUrl(c.name);
   return !u.startsWith(PREFIX) || !KNOWN_SLUGS.has(u.slice(PREFIX.length).replace(/\/$/, ''));
 }).map(c => c.name);
-check('every app jurisdiction (' + COUNTRIES.length + ') links to a listed KnowYourCountry page'
+check('every other app jurisdiction (' + PAGED.length + ') links to a listed KnowYourCountry page'
   + (unmatched.length ? ' - unmatched: ' + unmatched.join(', ') : ''), unmatched.length === 0);
 check('the links are one-to-one (no two jurisdictions share a page)',
-  new Set(COUNTRIES.map(c => countryIntelUrl(c.name))).size === COUNTRIES.length);
-check('every override targets a listed page', Object.values(KYC_SLUG_OVERRIDES).every(s => KNOWN_SLUGS.has(s)));
+  new Set(PAGED.map(c => countryIntelUrl(c.name))).size === PAGED.length);
+check('every override targets a listed page', Object.values(KYC_SLUG_OVERRIDES).every(s => s === '' || KNOWN_SLUGS.has(s)));
 check('diacritics, ampersands and apostrophes fold to the site slug',
   countryIntelUrl('Åland Islands') === PREFIX + 'aland-islands/'
   && countryIntelUrl('St Kitts & Nevis') === PREFIX + 'st-kitts-nevis/'

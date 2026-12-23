@@ -287,8 +287,8 @@ button:focus-visible{outline:2px solid rgba(210,166,72,0.55);outline-offset:2px}
 .ov-form input::placeholder{color:#4A5468}
 .ov-hint{font-size:9px;color:var(--text3);font-family:var(--mono);line-height:1.4}
 .sb-bar-track{display:flex;height:4px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,0.06)}
-.sb-seg-low{background:rgba(59,196,143,0.5);flex:0 0 63.3%}
-.sb-seg-med{background:rgba(255,148,52,0.55);flex:0 0 10%}
+.sb-seg-low{background:rgba(59,196,143,0.5);flex:0 0 66.7%}
+.sb-seg-med{background:rgba(255,148,52,0.55);flex:0 0 6.7%}
 .sb-seg-high{background:rgba(255,87,87,0.55);flex:1}
 .sb-bar-pointer-wrap{position:relative;height:14px;margin-top:3px}
 .sb-bar-pointer{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);transition:left .45s cubic-bezier(.22,.7,.25,1)}
@@ -544,7 +544,7 @@ button:focus-visible{outline:2px solid rgba(210,166,72,0.55);outline-offset:2px}
 @media(max-width:520px){
   .field-row,.field-row.three{grid-template-columns:1fr}.supplier-grid{grid-template-columns:1fr}
   .attest-grid{grid-template-columns:1fr}
-  .form-panel{padding:16px 14px 40px}.q-num{display:none}
+  .form-panel{padding:16px 14px 40px}
 }
   /* MASK — field-level masking toggle for sensitive identifiers (DPMS PII) */
   body.mask-on .mask-field{ -webkit-text-security:disc; text-security:disc; }
@@ -625,3 +625,5 @@ button:focus-visible{outline:2px solid rgba(210,166,72,0.55);outline-offset:2px}
   .legal-page h2, .legal-page tr { break-inside: avoid; }
   .legal-page h2 { break-after: avoid; }
 }
+.q-help { display: block; margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--text2); }
+.q-ref { font-family: var(--mono); color: var(--text3); }

@@ -8,6 +8,7 @@
    · setup-sections (create the risk-band sections) · digest (monthly
    "Reviews due" task listing clients whose next review falls due)
    · backup-risk-data (commit the Asana risk-data mirror to the repo)
+   · drift (fail when the app's own FATF list differs from the recorded one)
    · probe (diagnostic: print source, classified lists, name contexts).
 */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -518,7 +519,31 @@ export function extractSheet(notes) {
   } catch (e) { return null; }
 }
 
+/* The lists the watchdog last recorded against the list the risk scoring reads
+   (data/jurisdiction-risk.json). The October 2026 removals reached the state
+   branch by 30 November, but nobody updated the repository and every run stayed
+   green. Returns the differences as text; empty means the two agree. */
+export function appListDrift(state, risk) {
+  if (!state || !Array.isArray(state.black) || !Array.isArray(state.grey)
+    || !risk || !Array.isArray(risk.high) || !Array.isArray(risk.grey)) return ['a list is missing or unreadable'];
+  const d = diffLists({ black: risk.high, grey: risk.grey }, state);
+  return [
+    ...d.blackAdded.map(n => n + ' is on the FATF black list but not in the app'),
+    ...d.blackRemoved.map(n => n + ' is on the app black list but no longer on the FATF one'),
+    ...d.greyAdded.map(n => n + ' is on the FATF grey list but not in the app'),
+    ...d.greyRemoved.map(n => n + ' is on the app grey list but no longer on the FATF one')
+  ];
+}
+
 export async function main(mode) {
+  if (mode === 'drift') {
+    const read = p => JSON.parse(readFileSync(p, 'utf8'));
+    const drift = appListDrift(read(STATE_FILE), read('data/jurisdiction-risk.json'));
+    if (drift.length) throw new Error('data/jurisdiction-risk.json does not match the last recorded FATF lists: '
+      + drift.join('; ') + '. Check ' + FATF_URL + ' and update it with data/fatf-assessments.json and data/sanctions-country-coverage.json.');
+    console.log('app FATF lists match the last recorded lists');
+    return;
+  }
   if (!process.env.ASANA_ACCESS_TOKEN) throw new Error('ASANA_ACCESS_TOKEN secret is not configured in GitHub Actions');
 
   if (mode === 'test-alert') {

@@ -241,7 +241,6 @@
         "UN",
         "EU"
       ],
-      "fatf": "grey",
       "note": "screened from 2026-10-03: the National Terrorism Financing List kept by the State Agency for National Security (dataset bg_mft_national, source dans.bg/bg/28) is listed as a member of the OpenSanctions `sanctions` collection with an official publisher (catalogue read by source-probe run 37147223927, 2026-10-03) and parsed on the runner (run 37147471222): 30 names. This is the maintained list, so the BNB consolidated PDF no longer has to be reconciled with its amendments (registry entry bg-bnb-lmft stays disabled)."
     },
     {
@@ -370,7 +369,6 @@
       "baseline": [
         "UN"
       ],
-      "fatf": "grey",
       "note": "screened from 2026-10-03: CENTIF's consolidated national UNSCR 1373 list (update of 4 July 2025, 78 persons) is screened from data/ci-centif-curated-list.json, transcribed from the primary PDF."
     },
     {
@@ -427,7 +425,6 @@
       "baseline": [
         "UN"
       ],
-      "fatf": "grey",
       "note": "researched 2026-10-08: CENAREF (cenaref.org) home page and its CONASAFIC article (cenaref.org/installation-et-operationnalisation-du-conasafic-en-rdc/, 18 Apr 2025) describe the national targeted financial sanctions committee (installed 17 Apr 2025, chaired by the Finance Minister) as coordinating asset freezes and disseminating sanctions lists \"in accordance with UN resolutions\". The site's \"Avis au public\" notices are AML supervisory penalties, not designations (e.g. cenaref.org/avis-au-public-3/). No published national designation list was found on cenaref.org (home, CONASAFIC article, avis-au-public-3). Covered by the UN list (screened daily)."
     },
     {
@@ -1042,8 +1039,7 @@
       ],
       "baseline": [
         "UN"
-      ],
-      "fatf": "grey"
+      ]
     },
     {
       "country": "Mongolia",

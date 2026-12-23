@@ -121,3 +121,7 @@ jobs:
           else
             echo "state unchanged"
           fi
+      - name: App list must match the recorded FATF lists
+        # Last, so a red result never blocks the alert or the saved state.
+        if: ${{ !cancelled() }}
+        run: node scripts/fatf-watchdog.mjs drift

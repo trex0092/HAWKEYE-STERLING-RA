@@ -45,13 +45,13 @@ if (baseline.status !== 0) {
 const mutants = [
   {
     id: 'band-cdd-upper-bound',
-    from: "const numericBand = total<=19 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
-    to: "const numericBand = total<=18 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
+    from: "const numericBand = total<=20 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
+    to: "const numericBand = total<=19 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
   },
   {
     id: 'band-sdd-upper-bound',
-    from: "const numericBand = total<=19 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
-    to: "const numericBand = total<=19 ? 'CDD' : total<=23 ? 'SDD' : 'EDD';",
+    from: "const numericBand = total<=20 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';",
+    to: "const numericBand = total<=20 ? 'CDD' : total<=23 ? 'SDD' : 'EDD';",
   },
   {
     id: 'disable-prohibited-floor',

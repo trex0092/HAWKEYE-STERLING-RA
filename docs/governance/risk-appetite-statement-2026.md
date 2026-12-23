@@ -22,7 +22,7 @@
 | ID | Domain | Position | The line |
 |---|---|---|---|
 | RA-01 | Sanctions & TFS | **ZERO** | No dealing with a designated party, and no silent clear. An unloadable core list reads DEGRADED rather than passing |
-| RA-02 | Customer acceptance | **BANDED** | CDD ≤ 19 · SDD ≤ 22 · EDD above, on the 0–30 score. Prohibited outcomes are never onboarded; diligence may only be raised, never lowered |
+| RA-02 | Customer acceptance | **BANDED** | CDD ≤ 20 · SDD ≤ 22 · EDD above, on the 0–30 score. Prohibited outcomes are never onboarded; diligence may only be raised, never lowered |
 | RA-03 | AI in compliance decisions | **ZERO** | No AI decides, files, freezes or records. No model call declares tools; no generative prose enters a filed report |
 | RA-04 | Personal data & cross-border transfer | **ZERO** | No personal data to a processor without an executed DPA and a confirmed basis. Unconfirmed means gated OFF, not documented as a risk |
 | RA-05 | Prompt & agent change control | **ZERO** | No instruction set reaches production unreviewed; no agent holds an unregistered action |
@@ -92,8 +92,8 @@ unmentioned; see [`risk-glossary.md`](risk-glossary.md) §1.
 
 | Band | Score | Meaning |
 |---|---|---|
-| CDD | 0–19 | Within appetite on the numeric score alone |
-| SDD | 20–22 | Simplified/standard handling per the methodology |
+| CDD | 0–20 | Within appetite on the numeric score alone |
+| SDD | 21–22 | Simplified/standard handling per the methodology |
 | EDD | 23–30 | Enhanced due diligence mandatory |
 
 Three hard rules sit above the score: a prohibit-flagged answer forces
