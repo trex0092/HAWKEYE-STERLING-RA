@@ -22,7 +22,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183618",
       "error": "HTTP 403",
-      "errorStreak": 33
+      "errorStreak": 34
     },
     "uae-namlcftc": {
       "hash": "974234e337221e78a0a19a718f70910d559f55213a571374ff5ce8acb2bd4f7f",
@@ -34,7 +34,7 @@
       "prevHash": "8a9d28812faae18ecb74b740b1afe3cb99c776671d030838563cc80e7fcaced0",
       "via": "web.archive.org save-page-now 20261208183635",
       "error": "HTTP 403",
-      "errorStreak": 33
+      "errorStreak": 34
     },
     "uae-eocn": {
       "hash": "3fb4feea5d90986bf8dbf3cef45a931c1fabfc5e85c50eb87e79b972f41d4ade",
@@ -84,7 +84,7 @@
       "fp": 2,
       "via": "web.archive.org save-page-now 20261208183549",
       "error": "HTTP 403",
-      "errorStreak": 33
+      "errorStreak": 34
     },
     "wolfsberg": {
       "hash": "953666f3803a6b5a8f259d8a7fe32c63e3d77d2d84f61375378ded9d7989a20a",
@@ -127,7 +127,7 @@
       "fp": 2,
       "via": "web.archive.org snapshot 20261207211555",
       "error": "HTTP 403",
-      "errorStreak": 33
+      "errorStreak": 34
     },
     "ofac": {
       "hash": "aac47f846ba908d41f2ec66cfbe0a3c211709d40b67ad2adb6179741ec0e7edc",
