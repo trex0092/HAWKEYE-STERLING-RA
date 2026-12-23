@@ -243,7 +243,7 @@ export function latestSuccessDay(runs) {
 }
 
 async function recentRuns(repo, token, workflowId) {
-  const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflowId}/runs?per_page=50`;
+  const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflowId}/runs?branch=main&per_page=50`;
   const res = await fetch(url, {
     headers: {
       'Authorization': `Bearer ${token}`,

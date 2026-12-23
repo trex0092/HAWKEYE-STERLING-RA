@@ -18,7 +18,7 @@
         — the workflow then falls back to opening a labelled GitHub issue so the
         change is never lost. */
 import { readFileSync } from 'node:fs';
-import { notifyAsana, asana, asanaEnabled, runUrl, buildHtmlBody, REG_PROJECT_GID,
+import { notifyAsana, asana, asanaEnabled, runUrl, buildHtmlBody, changeTag, REG_PROJECT_GID,
   refreshOpenAdvisorEvaluationOutage } from './asana-notify.mjs';
 import { REG_REVIEW_CHECKLIST } from './reg-watch.mjs';
 import { SECTIONS } from './asana-sections.mjs';
@@ -117,7 +117,8 @@ try {
     ? [{ project: process.env.ASANA_MIRROR_PROJECT_GID,
          section: process.env.ASANA_MIRROR_SECTION_GID || undefined }]
     : [];
-  const url = await notifyAsana(title, notes, { project: REG_PROJECT_GID, html, section, mirror });
+  const tag = changeTag(changes);
+  const url = await notifyAsana(tag ? title + ' · ' + tag : title, notes, { project: REG_PROJECT_GID, html, section, mirror });
   console.log('watch-notify: Asana card created' + (url ? ' — ' + url : ''));
   process.exit(0);
 } catch (e) {

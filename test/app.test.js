@@ -499,6 +499,15 @@ check('high narrative covers EDD measures and three-month cycle', nar.includes('
   && nar.includes('Enhanced due diligence') && nar.includes('every three months')
   && nar.includes('senior management approval') && nar.indexOf('—') === -1);
 reset();
+A.setToggle('adverse','Yes');
+nar = A.buildNarrative();
+check('narrative never says screening was cleared when adverse media is Yes', !/completed and cleared/.test(nar)
+  && nar.includes('Q06') && !/is approved\./.test(nar) && nar.indexOf('—') === -1);
+A.setToggle('sof','Yes'); A.setToggle('criminal','Yes');
+nar = A.buildNarrative();
+check('narrative never says funds are verified when source of funds is a concern', !/can be verified|is verifiable|found no concerns/.test(nar)
+  && nar.includes('Q08') && nar.includes('Q05') && !/approval is recorded/.test(nar));
+reset();
 A.setToggle('sanctions_entity','Yes');
 nar = A.buildNarrative();
 check('prohibited narrative cites the law + FIU (no article number), freeze, no em-dash',
@@ -646,6 +655,23 @@ A.saveDraft();
 check('renaming the reference moves its register entry (no duplicate)',
   A.regAll()[renameFrom] == null && A.regAll()[renameFrom + 'B'] != null
   && A.regAll()[renameFrom + 'B'].summary.entity === 'Rename Co');
+{
+  // another customer's reference can never be taken over, deleted or overwritten
+  const taken = renameFrom + 'B';
+  reset();
+  A.state.entity.name = 'Second Co';
+  A.saveDraft();
+  const own = A.state.meta.ref;
+  A.onField('meta','ref', taken);
+  A.saveDraft();
+  check('a reference that belongs to another filed assessment is refused',
+    own !== taken && A.state.meta.ref === own && A.regAll()[taken].summary.entity === 'Rename Co'
+    && A.regAll()[own].summary.entity === 'Second Co');
+  A.onField('meta','ref', '  ');
+  check('an empty reference is refused', A.state.meta.ref === own);
+  check('the reference field commits on change, never per keystroke',
+    /id="refInput"[^>]*data-evt="change"/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')));
+}
 const badDate = { value: '31/02/2026' };
 let badGot = 'x';
 A.dateFieldChanged(badDate, v => badGot = v);
@@ -808,6 +834,25 @@ check('retention: a filed (registered) assessment is NEVER purged', A.purgeStale
     && calls.some(c => c.opts.method === 'PUT' && c.url.endsWith('/tasks/m-log'))
     && calls.filter(c => c.url.endsWith('/sections/s-act/addTask')).length === 2
     && !calls.some(c => c.opts.method === 'POST' && c.url.endsWith('/tasks')));
+  {
+    const row = (ref, savedAt, entity) => ({ ref, savedAt, entity });
+    const del = (ref, ts) => ({ ts, event:'register.delete', detail:ref });
+    const stored = [row('RA-1','2026-12-01T00:00:00Z','One'), row('RA-2','2026-12-01T00:00:00Z','Two')];
+    const m = mirror._mergeRegister;
+    check('asana-mirror: a device with no records leaves the backup alone', m(stored, [], []).length === 2);
+    check('asana-mirror: the newer copy of a reference wins', m(stored, [row('RA-1','2026-12-02T00:00:00Z','New')], [])[0].entity === 'New'
+      && m(stored, [row('RA-1','2026-11-02T00:00:00Z','Old')], [])[0].entity === 'One');
+    check('asana-mirror: a logged deletion removes the reference, an older one does not',
+      m(stored, [], [del('RA-1','2026-12-03T00:00:00Z')]).map(x=>x.ref).join() === 'RA-2'
+      && m(stored, [], [del('RA-1','2026-11-03T00:00:00Z')]).length === 2);
+    const many = Array.from({length:1000}, (_, i) => ({ ts:'2026-12-01T00:00:00.' + String(i).padStart(3,'0') + 'Z', who:'Officer', ref:'RA-20261201-001', event:'assessment.save', detail:'x'.repeat(60), hash:'a'.repeat(64) }));
+    calls = []; projectTasksOnServer = [];
+    r = await mirror.handler({httpMethod:'POST', body: JSON.stringify({action:'write', register:stored, audit:many})});
+    const fit = mirror._fitAudit(many);
+    check('asana-mirror: a long activity log is trimmed to the newest rows, never refused', r.statusCode === 200
+      && fit.length > 150 && fit.length < 1000 && fit[fit.length-1] === many[999]
+      && mirror._buildNotes('activity log', fit).length <= 60000 && mirror._parseSheet(mirror._buildNotes('x', fit)).length === fit.length);
+  }
   const baseFetch = global.fetch;
   global.fetch = async (url, opts) => { if (String(url).includes('/addTask')) throw new Error('section boom'); return baseFetch(url, opts); };
   calls = []; projectTasksOnServer = [];
@@ -1187,6 +1232,23 @@ check('retention: a filed (registered) assessment is NEVER purged', A.purgeStale
     const nocol = A.scoreBatch('name,jurisdiction,activity\nAcme Gold,United Kingdom,Non-Manufactured Precious Metal Trading\n')[0];
     check('scoreBatch names screening flags that were not supplied',
       nocol.notes.some(n=>/sanctions, PEP, adverse media, TF, PF not supplied/.test(n)));
+    const forb = A.scoreBatch('name,jurisdiction,activity\n' + ['Iran','iran','DPRK','myanmar','Burma','"Iran, Islamic Republic of"','Iran (Islamic Republic of)',"Democratic People's Republic of Korea"].map(c=>'X,'+c+act).join(''));
+    check('scoreBatch prohibits a forbidden country however it is spelled', forb.length===8 && forb.every(r=>r.prohibited && r.outcome==='PROHIBITED'));
+    const odd = A.scoreBatch('name,jurisdiction,activity\nX,Irann' + act + 'Y,uae' + act);
+    check('scoreBatch never clears a row whose country it cannot identify',
+      odd[0].outcome==='EDD' && odd[0].escalations.some(e=>/not identified/.test(e)) && odd[1].jurisdiction==='United Arab Emirates' && odd[1].outcome==='CDD');
+    const quo = A.scoreBatch('name,jurisdiction\nAl Noor 5" Bars,United Kingdom\nBad Co,North Korea\n"C ""Q"" Ltd",Myanmar\n');
+    check('a quote inside a name does not swallow the rows after it',
+      quo.length===3 && quo[0].name==='Al Noor 5" Bars' && quo[1].prohibited && quo[2].name==='C "Q" Ltd' && quo[2].prohibited);
+    const word = A.scoreBatch('\uFEFFname,jurisdiction\n\u201CAl Noor, LLC\u201D,North\u00A0Korea\n');
+    check('curly quotes and hidden spaces from Word do not shift the columns',
+      word.length===1 && word[0].name==='Al Noor, LLC' && word[0].prohibited);
+    check('an unclosed quoted field is an error, not a short result',
+      /never closed/.test(A.batchParseCsv('name,jurisdiction\n"Open,United Kingdom\nBad Co,North Korea\n').error || ''));
+    const yrs = A.scoreBatch('name,jurisdiction,entityYears,relYears\nA,United Kingdom,6 months,soon\nB,United Kingdom,,\nC,United Kingdom,3 years,1.2\n');
+    check('batch years: months are months, unreadable text scores highest, blanks are named',
+      yrs[0].total===yrs[1].total+4 && yrs[0].notes.some(n=>/"soon" not recognised/.test(n))
+      && yrs[1].notes.some(n=>/entity years not supplied/.test(n)) && yrs[2].total===yrs[1].total+1);
     check('scoreBatch accepts an explicit "No" without a note',
       !results[0].notes.some(n=>/sanctions|PEP value/.test(n)));
   }

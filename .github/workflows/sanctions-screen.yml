@@ -504,6 +504,6 @@ jobs:
                 'This public issue intentionally omits customer, principal, employee, and case identifiers.',
                 'Review restricted operational records and reconcile the screening outcome.',
                 'Workflow run: ' + runUrl,
-              ].join('\\n'),
+              ].join('\n'),
               labels: ['sanctions-screen'],
             });

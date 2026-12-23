@@ -123,6 +123,11 @@ check('Super Tools: all 187 subjects run + render a cited result', tBad === 0 &&
 
 /* Escalation rule engine — decision correctness across scenarios */
 const esc = (v) => api.escalationRun(v);
+check('escalation: a country the firm does no business with is PROHIBITED, however it is written',
+  ['IR','KP','MM','DPRK','Burma','Islamic Republic of Iran','iran (islamic republic of)'].every(j => esc({ subject:'X', jurisdictions:j }).verdict.startsWith('PROHIBITED'))
+  && !/freeze any funds/.test(esc({ subject:'X', jurisdictions:'IR' }).summary)
+  && /freeze any funds/.test(esc({ subject:'X', jurisdictions:'IR', sanctions:'UN' }).summary)
+  && esc({ subject:'X', jurisdictions:'AE' }).verdict.startsWith('CDD'));
 check('Escalation: sanctions hit → PROHIBITED',
   esc({subject:'X', sanctions:'OFAC', risk:'10'}).verdict.startsWith('PROHIBITED'));
 check('Escalation: PEP over low score → EDD',

@@ -2827,13 +2827,20 @@ def update_adverse_evidence(adverse_findings, today_iso, path=None):
     adverse-media history — every flagged headline, source, URL and typology,
     by date; the count is the "3rd hit in 90 days" escalation signal."""
     path = path or EVIDENCE_FILE
+    unreadable = False
     try:
         with open(path, encoding="utf-8") as f:
             entries = json.load(f)
         if not isinstance(entries, list):
-            entries = []
-    except Exception:
+            raise ValueError("not a list")
+    except FileNotFoundError:
         entries = []
+    except Exception as e:
+        # The log is the examiner trail. Starting again from [] would overwrite
+        # 400 days of it, so a damaged file is reported and left as it is.
+        log(f"  ERROR adverse-media evidence log '{path}' is unreadable ({e.__class__.__name__}) — "
+            "NOT updated; restore it from the state history. Repeat counts cover today only.")
+        entries, unreadable = [], True
     seen = {(e.get("subject"), e.get("title")) for e in entries}
     for f_ in adverse_findings or []:
         subj = f_.get("subject_name") or ""
@@ -2875,7 +2882,7 @@ def update_adverse_evidence(adverse_findings, today_iso, path=None):
     entries = [e for e in entries if _age_days(e) <= EVIDENCE_RETENTION_DAYS]
     # Atomic write (temp + os.replace): a crash mid-write must never leave a
     # half-written evidence file that the next run reads as corrupt.
-    if not _atomic_write_text(path, json.dumps(entries, ensure_ascii=False, indent=1)):
+    if not unreadable and not _atomic_write_text(path, json.dumps(entries, ensure_ascii=False, indent=1)):
         log("  evidence log write failed — screening output unaffected")
     # Repeat-pattern signal, hardened: count DISTINCT story fingerprints (the
     # same article re-served across days under rotating tracking params counts
@@ -3644,11 +3651,17 @@ def download(url, label):
 LIST_ENTRY_ATTRS = {}
 _OFAC_ENT_ATTRS = {}   # ent_num -> (dobs, nationalities), links alt.csv aliases
 
-def _note_entry_attrs(name, dobs=None, nationalities=None, sources=None):
+def _note_entry_attrs(name, dobs=None, nationalities=None, sources=None, list_name=None):
+    """`list_name` records WHICH list published the identity, and whether every
+    entry of that name on it did. Two designations can share a name: one entry's
+    birth date must never answer for a namesake that publishes none."""
     key = normalize(name or "")
-    if not key or not (dobs or nationalities or sources):
+    if not key or not (dobs or nationalities or sources or list_name):
         return
     slot = LIST_ENTRY_ATTRS.setdefault(key, {"dob": set(), "nationality": set()})
+    if list_name:
+        full = slot.setdefault("complete", {})
+        full[list_name] = full.get(list_name, True) and bool(dobs) and bool(nationalities)
     for src in sources or ():
         src = str(src).strip()
         if src: slot.setdefault("source", set()).add(src)
@@ -3708,16 +3721,67 @@ def dob_years(value):
 def _country_key(value):
     return re.sub(r"[^a-z]", "", str(value or "").lower())
 
-def identity_exclusion_reason(matched_entry, rec):
+# Spellings of one country that the KYC notes and the lists write differently.
+# Extends kyc._JURISDICTION_ALIASES; applied to BOTH sides of the comparison.
+_NATIONALITY_ALIASES = {
+    "russian federation": "russia", "uae": "united arab emirates",
+    "u.a.e.": "united arab emirates", "emirates": "united arab emirates",
+    "uk": "united kingdom", "great britain": "united kingdom",
+    "usa": "united states", "us": "united states",
+    "united states of america": "united states", "turkey": "türkiye",
+    "czech republic": "czechia", "republic of korea": "south korea",
+    "korea, republic of": "south korea", "macedonia": "north macedonia",
+}
+
+def _canonical_country(text):
+    key = kyc._norm(kyc.nationality_country(text))
+    key = _NATIONALITY_ALIASES.get(key, key)
+    return kyc._JURISDICTION_ALIASES.get(key, key)
+
+def _known_countries():
+    table = set((kyc.demonym_table().get("demonyms") or {}).values()) | set(kyc._DEMONYMS.values())
+    return {_canonical_country(c) for c in table}
+
+def nationality_countries(value, known=None):
+    """The set of countries a nationality field names, or None when any part of
+    it is not a recognised country. None means "cannot compare"."""
+    known = _known_countries() if known is None else known
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    if _canonical_country(raw) in known and not re.search(r"[/;&]|,|\band\b", raw):
+        return {_canonical_country(raw)}
+    if kyc._JURISDICTION_ALIASES.get(kyc._norm(raw)):
+        return {_canonical_country(raw)}
+    out = set()
+    whole = kyc._norm(raw)
+    parts = [raw] if whole in known else re.split(r"\s*[/,;&]\s*|\s+and\s+", raw)
+    for part in parts:
+        if not part.strip():
+            continue
+        country = _canonical_country(part)
+        if country not in known:
+            return None
+        out.add(country)
+    return out or None
+
+def identity_exclusion_reason(matched_entry, rec, list_name=None, legacy=False):
     """Why this candidate cannot be the customer — or None to leave it in the
     primary queue. Both axes must be known on both sides and both must
-    disagree; anything unknown keeps the candidate."""
+    disagree; anything unknown keeps the candidate.
+
+    `list_name` is the list the hit came from. When given, that list itself must
+    publish the identity for every entry of this name. `legacy` reproduces the
+    rule used before nationalities were resolved to countries; it exists only so
+    classify_deltas can recognise a hit the old rule hid."""
     if not IDENTITY_EXCLUSION or not rec:
         return None
     attrs = LIST_ENTRY_ATTRS.get(normalize(matched_entry or "")) or {}
     list_dobs, list_nats = attrs.get("dob") or set(), attrs.get("nationality") or set()
     if not list_dobs or not list_nats:
         return None                      # the designation does not publish both
+    if list_name is not None and not (attrs.get("complete") or {}).get(list_name):
+        return None                      # THIS list's entry does not publish both
     cust_years = dob_years(rec.get("dob"))
     cust_nat = _country_key(rec.get("nationality"))
     if not cust_years or not cust_nat:
@@ -3733,6 +3797,14 @@ def identity_exclusion_reason(matched_entry, rec):
     list_nat_keys = {_country_key(n) for n in list_nats if _country_key(n)}
     if not list_nat_keys or cust_nat in list_nat_keys:
         return None                      # nationality agrees (or is unusable)
+    if not legacy:
+        # "Iraqi" and "Iraq", "Syria" and "Syrian Arab Republic" are the same
+        # country. Exclude only on two recognised, different countries.
+        known = _known_countries()
+        ours = nationality_countries(rec.get("nationality"), known)
+        theirs = [nationality_countries(n, known) for n in list_nats]
+        if not ours or any(not s for s in theirs) or ours & set().union(*theirs):
+            return None
     return (f"customer born {min(cust_years)}, {rec.get('nationality')} · "
             f"designation born {sorted(list_years)[0]}, {sorted(list_nats)[0]} — "
             f"{gap}-year gap AND a different nationality")
@@ -3752,11 +3824,13 @@ def parse_ofac(data):
                     # attributes as prose ("DOB 08 Aug 1962; POB ...;
                     # nationality Iraq; alt. DOB 1955"). Best-effort capture;
                     # a "-0-" placeholder simply matches nothing.
-                    if len(row) > 11:
+                    if len(row) <= 11:
+                        _note_entry_attrs(n, list_name="OFAC SDN")
+                    else:
                         dobs = re.findall(r"DOB\s+([^;]+)", row[11])
                         nats = re.findall(r"nationality\s+([^;]+)", row[11])
+                        _note_entry_attrs(n, dobs, nats, list_name="OFAC SDN")
                         if dobs or nats:
-                            _note_entry_attrs(n, dobs, nats)
                             ent = row[0].strip()
                             if ent.isdigit():
                                 _OFAC_ENT_ATTRS[ent] = (dobs, nats)
@@ -3783,9 +3857,8 @@ def parse_ofac_alt(data):
                     # An alias designates the same party: inherit the primary
                     # entry's DOB/nationality via the shared ent_num so an
                     # alias match shows the same adjudication context.
-                    attrs = _OFAC_ENT_ATTRS.get(row[0].strip())
-                    if attrs:
-                        _note_entry_attrs(n, attrs[0], attrs[1])
+                    attrs = _OFAC_ENT_ATTRS.get(row[0].strip()) or ((), ())
+                    _note_entry_attrs(n, attrs[0], attrs[1], list_name="OFAC SDN")
     except Exception as e:
         log(f"  OFAC alt parse error: {e}")
     return aliases
@@ -4020,9 +4093,8 @@ def parse_un(data):
                     for el in nat.findall("VALUE"):
                         if el.text and el.text.strip():
                             nats.append(el.text.strip())
-                if dobs or nats:
-                    for n in entry_names:
-                        _note_entry_attrs(n, dobs, nats)
+                for n in entry_names:
+                    _note_entry_attrs(n, dobs, nats, list_name="UN Consolidated")
     except Exception as e:
         log(f"  UN parse error: {e}")
     return names, date_str, sha256_of(data)
@@ -4338,16 +4410,28 @@ SKIP_TOKENS = [
     "ANONIM SIRKETI","ANONİM ŞİRKETİ","KIYMETLI MADENLER",
 ]
 
-def _skip_token_hit(n):
+def _skip_token_hit(n, tokens=None):
     """A SKIP_TOKENS entry only counts on token boundaries: 'LLC' must skip
     'ACME LLC' but not the surname 'WILLCOX' — the old bare-substring test
     silently dropped real people whose names embed a legal-form fragment."""
     up = n.upper()
     return any(re.search(r"(?<![A-Z0-9])" + re.escape(s) + r"(?![A-Z0-9])", up)
-               for s in SKIP_TOKENS)
+               for s in (SKIP_TOKENS if tokens is None else tokens))
+
+# Words that mean "this is not a person's name". The firm's own list of company
+# names is applied only to a name that reads as a company: "VECCHIA" is also a
+# surname, and a person carrying it was never screened.
+_PLACEHOLDER_TOKENS = ("N/A", "PENDING")
+
+# Labels that end a name when form fields are pasted onto one line. "PEP" also
+# ends it when glued to the name ("QelimPEP: No", "QELIMPEP Status"), but not
+# inside a surname ("PEPPER").
+_FIELD_END = (r"Shares\b|Nationality|Passport|Date of\b|Gender\b|Emirates\b|Proof\b|"
+              r"(?<![A-Za-z])PEP(?![A-Za-z])|(?<=[a-z])PEP(?![a-z])|"
+              r"PEP(?=\s*(?:Status\b|[:\-–—]|(?:Yes|No)\b))")
 
 def extract_individuals(notes):
-    if not notes or len(notes.strip()) < 100: return []
+    if not notes: return []
     # Script-agnostic capture (was a Latin-only char class): a "Name: محمد صالح"
     # line must still be EXTRACTED so the subject reaches the _unscreenable
     # manual-review net — the old pattern matched nothing for non-Latin names,
@@ -4356,14 +4440,14 @@ def extract_individuals(notes):
     # foreign char or lost entirely at an inline comma ("Name: John Smith,
     # Director" previously extracted NOTHING — the class could not span ","
     # and no alternation matched there).
-    pattern = r"Name:[ \t]*([^\n]+?)(?:\n|Shares|Nationality|Passport|Date of|Gender|Emirates|Proof|PEP|$)"
-    found = re.findall(pattern, notes)
+    found = re.findall(r"Name:[ \t]*([^\n]+?)(?:\n|" + _FIELD_END + r"|$)", notes)
     cleaned = []
     for n in found:
         n = re.sub(r"\([^)]*\)", " ", n)          # share %, role notes
         n = re.sub(r"\s+", " ", n).strip().strip(".,;:-–—").strip()
         if len(n) < 5: continue
-        if _skip_token_hit(n): continue
+        if _skip_token_hit(n) and (_looks_corporate(n) or _skip_token_hit(n, _PLACEHOLDER_TOKENS)):
+            continue
         if re.search(r"\d", n): continue
         cleaned.append(n)
     return list(dict.fromkeys(cleaned))
@@ -4373,17 +4457,20 @@ def extract_individuals(notes):
 # control rule applies to corporate owners, and extract_individuals only yields
 # natural persons, so this closes a false-negative gap.
 _ENTITY_OWNER_RE = re.compile(
-    r"(?:Parent(?:\s+Company)?|Shareholder|Ultimate\s+Beneficial\s+Owner|UBO|Holding(?:\s+Company)?|"
+    r"(Parent(?:\s+Company)?|Shareholders?|Ultimate\s+Beneficial\s+Owners?|UBOs?|Holding(?:\s+Company)?|"
     # Separator class carries the EN-dash (U+2013) as well as hyphen/em-dash:
     # word processors auto-convert " - " to " – ", and an owner recorded as
     # "UBO – Al Qaeda Holdings LLC" previously extracted nothing (the same
     # typing-drift class kyc.py fixed for its own header regex).
-    r"Owner|Owned\s+by|Beneficial\s+Owner)\s*(?:\([^)]*\))?\s*[:\-–—]\s*([^\n]+)", re.IGNORECASE)
+    r"Owners?|Owned\s+by|Beneficial\s+Owners?)\s*(?:\([^)]*\))?\s*[:\-–—]\s*([^\n]+)", re.IGNORECASE)
 # A name carrying a legal-form token is a corporate entity, not a natural person.
 _CORP_FORM_RE = re.compile(
     r"\b(llc|l\.l\.c|fze|fzco|fzc|dmcc|dwc|pjsc|psc|plc|ltd|limited|inc|incorporated|corp|"
     r"corporation|company|group|holdings?|gmbh|sarl|bv|nv|s\.a|ag|pte|sdn|bhd|establishment|"
     r"industries|international|enterprises|trust|foundation|stiftung|waqf|anstalt)\b", re.IGNORECASE)
+_OWNER_SPLIT_RE = re.compile(
+    r"\s*;\s*|\s*,\s*(?!(?:llc|l\.l\.c|fze|fzco|fzc|dmcc|ltd|limited|inc|corp|plc|s\.a|gmbh|bv|nv)\b)|\s+and\s+",
+    re.IGNORECASE)
 # Owner-line values that are placeholders, not names.
 _OWNER_JUNK_RE = re.compile(r"^(?:n/?a|none|nil|not\s+applicable|pending|tbc|tbd|unknown|[-–—_]+)$",
                             re.IGNORECASE)
@@ -4392,15 +4479,32 @@ def _looks_corporate(name):
 def _owner_candidates(notes):
     """Cleaned party names from Parent/Shareholder/UBO/Owner lines."""
     for m in _ENTITY_OWNER_RE.finditer(notes or ""):
-        cand = re.sub(r"\([^)]*\)", " ", m.group(1))   # share %, role notes
-        cand = re.sub(r"\s+", " ", cand).strip().strip(".,;").strip()
-        if cand and len(cand) >= 5 and not _OWNER_JUNK_RE.match(cand):
-            yield cand
+        text = re.sub(r"\([^)]*\)", " ", m.group(2))   # share %, role notes
+        cands = [text]
+        # "Shareholders: A, B and C": the whole line is screened, and each party
+        # on it. A comma before a legal form ("Acme, LLC") is not a separator.
+        if m.group(1).lower().endswith("s"):
+            cands += [c for c in _OWNER_SPLIT_RE.split(text) if c.strip() != text.strip()]
+        for cand in cands:
+            cand = re.sub(r"\s+", " ", cand).strip().strip(".,;").strip()
+            if cand and len(cand) >= 5 and not _OWNER_JUNK_RE.match(cand):
+                yield cand
+_NAME_LINE_RE = re.compile(r"(?m)^[ \t\-*•\d.)]*Name[ \t]*:[ \t]*([^\n]+)")
 def extract_entity_owners(notes):
     if not notes: return []
     # Corporate owners (carry a legal-form / arrangement token) — screened as
     # ENTITY subjects under the 50%/control rule.
-    return list(dict.fromkeys(c for c in _owner_candidates(notes) if _looks_corporate(c)))
+    # A corporate shareholder is often written as "Name: Velmori Holdings LLC" in
+    # its own block. extract_individuals drops it (it is no person), so without
+    # this it was screened by neither extractor.
+    named = []
+    for m in _NAME_LINE_RE.finditer(notes):
+        # The whole line, and the name alone when other fields share the line.
+        for raw in (m.group(1), re.split(_FIELD_END + r"|,\s*(?=\w[\w ]*:)", m.group(1))[0]):
+            cand = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", raw)).strip().strip(".,;").strip()
+            if len(cand) >= 5 and not _OWNER_JUNK_RE.match(cand):
+                named.append(cand)
+    return list(dict.fromkeys(c for c in [*_owner_candidates(notes), *named] if _looks_corporate(c)))
 def extract_owner_individuals(notes):
     """Owner/UBO/shareholder lines naming a party WITHOUT a corporate token — a
     natural person, or an unincorporated designated organisation ("UBO: Islamic
@@ -4675,7 +4779,8 @@ def get_all_customers():
             # Corporate owners/parents named in the note that are NOT natural persons
             # (already in `individuals`) — screened as ENTITY subjects (50%/control).
             entity_owners = [e for e in extract_entity_owners(notes)
-                             if _norm_lower(e) not in {_norm_lower(i) for i in individuals}]
+                             if _norm_lower(e) not in {_norm_lower(i) for i in individuals}
+                             and _norm_lower(e) != _norm_lower(t["name"])]
             customers.append({
                 "gid": t["gid"],
                 "name": t["name"],
@@ -5658,6 +5763,21 @@ def prune_delta_state(state, today, retention_days=DELTA_RETENTION_DAYS):
         del state[key]
     return len(dropped)
 
+def annotate_identity_exclusions(possible_matches):
+    """Set h["identity_excluded"] on every individual hit. Runs BEFORE
+    classify_deltas, which must know it: a hidden hit has not been seen."""
+    for m in possible_matches:
+        inds = {kyc._norm(i.get("name", "")): i
+                for i in (m.get("kyc") or {}).get("individuals", [])}
+        for h in m["hits"]:
+            rec = inds.get(kyc._norm(h.get("subject_name", ""))) if h.get("subject_type") == "INDIVIDUAL" else None
+            if not rec:
+                continue
+            h["identity_excluded"] = identity_exclusion_reason(
+                h.get("matched_entry"), rec, list_name=h.get("list"))
+            h["_was_excluded"] = bool(identity_exclusion_reason(
+                h.get("matched_entry"), rec, legacy=True))
+
 def classify_deltas(possible_matches, adverse_findings, pep_findings, state, today):
     """Annotate every hit/finding with is_new / first_seen. Returns new-counts."""
     n_s = n_a = n_p = 0
@@ -5671,7 +5791,20 @@ def classify_deltas(possible_matches, adverse_findings, pep_findings, state, tod
             # re-key and re-surface once for review — the conservative outcome.)
             key = (f"SANC|{_name_sig(m['name'])}|{h.get('subject_type','')}|"
                    f"{_name_sig(h.get('subject_name',''))}|{h['list']}|{normalize(h['matched_entry'])}")
+            # A hit excluded on identity raises no case. If the KYC is corrected
+            # later, the hit comes back into the queue and must count as NEW, or
+            # it is "standing" and no case is ever opened. A record written before
+            # the exclusion was stored falls back to what the old rule would say.
+            prev = state.get(key)
+            was_excluded = (prev["excl"] if isinstance(prev, dict) and "excl" in prev
+                            else bool(prev) and h.get("_was_excluded", False))
+            h.pop("_was_excluded", None)
+            excluded = bool(h.get("identity_excluded"))
             is_new, first = _delta_mark(state, key, today)
+            if was_excluded and not excluded and not is_new:
+                is_new, first = True, today
+                state[key]["first"] = today
+            state[key]["excl"] = excluded
             h["is_new"], h["first_seen"] = is_new, first
             if is_new: n_s += 1; m_new = True
         m["is_new"] = m_new
@@ -8900,6 +9033,7 @@ def screen_subject_set(customers, all_lists, list_meta, run_time, mode="daily"):
     state = load_delta_state()
     NOTES_BUDGET["stored"] = _clamp_notes_budget(state.get(NOTES_BUDGET_KEY))
     NOTES_BUDGET["learned"] = None
+    annotate_identity_exclusions(possible_matches)
     delta = classify_deltas(possible_matches, adverse_findings, pep_findings, state, today)
     # Worldwide-rotation ledger: stamp this run's swept markets (only if the
     # news sweep genuinely ran — a breaker-open or all-subjects-lost run stamps
@@ -8989,9 +9123,8 @@ def screen_subject_set(customers, all_lists, list_meta, run_time, mode="daily"):
                     # both known and both disagree, this candidate is a
                     # different person. The hit stays in the record and in the
                     # report; it just stops competing for MLRO attention with
-                    # the candidates that are still open questions.
-                    h["identity_excluded"] = identity_exclusion_reason(
-                        h.get("matched_entry"), rec)
+                    # the candidates that are still open questions. Set by
+                    # annotate_identity_exclusions before the delta step.
         nationalities = [i.get("nationality", "") for i in kyc_data.get("individuals", [])]
         jtier, jreason = kyc.jurisdiction_risk_for(m.get("country", ""), nationalities, jtable)
         m["jurisdiction"] = {"tier": jtier, "reason": jreason}

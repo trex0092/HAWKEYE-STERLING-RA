@@ -40,6 +40,9 @@ Two-way mirror of the on-device register and audit log.
 **Response (write)** `{ ok, register: {gid,url}, audit: {gid,url} }` ·
 **(read)** `{ ok, register: [...], audit: [...] }`.
 **Guards** — 2 MB body cap, ≤10 000 register items, per-field 2 000-char clip.
+**Merge** — a write merges with the stored backup: the newer `savedAt` wins per
+reference, and only a `register.delete` audit row removes one. The audit note
+keeps the newest rows that fit; a register too large for one note returns 413.
 
 ## `risk-backup` — risk-data override mirror
 Mirrors the officer's Risk Data overrides into one dedicated task (monthly git

@@ -252,13 +252,36 @@ export function recordedPlenary(path = 'data/fatf-assessments.json') {
 /* A REMOVAL must be corroborated: the removed name may not still be spelt
    inside the list region of the page under a looser, letters-only comparison
    (which ignores apostrophes, entities, accents and spacing entirely). If it
-   is, the parser lost it — a drift to report, never a delisting to announce. */
-export function removalsStillNamed(html, removed, aliases = ALIASES) {
+   is, the parser lost it — a drift to report, never a delisting to announce.
+   Only the list regions count: the FATF names a delisted country under "no longer
+   subject to increased monitoring" on the same page, and reading that as "still
+   named" silenced every genuine delisting. `present` holds the names read into
+   the lists, so "Nigeria" on the page is not evidence for "Niger". */
+export function listRegions(html) {
+  /* The same 1:1 fold classifyCountries uses, so a heading split across lines
+     or written with a hyphen is found by both. */
+  const text = foldEntities(html).replace(/[\u2010-\u2014-]/g, ' ').replace(/\s/g, ' ');
+  const rx = /no longer subject to|find out more|related publication|related material|call for action|increased monitoring/gi;
+  let out = '', from = -1, lastEnd = -Infinity, headings = 0, m;
+  while ((m = rx.exec(text)) !== null) {
+    const isHeading = /^(call|increased)/i.test(m[0]);
+    if (isHeading && m.index - lastEnd <= 60) continue;   /* the needle inside a delisted heading */
+    if (from >= 0) out += ' ' + text.slice(from, m.index);
+    from = isHeading ? m.index : -1;
+    if (isHeading) headings++; else lastEnd = m.index;
+  }
+  if (from >= 0) out += ' ' + text.slice(from);
+  return headings ? out : text;
+}
+export function removalsStillNamed(html, removed, aliases = ALIASES, present = []) {
   const letters = (x) => foldEntities(x).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/<[^>]*>/g, ' ').replace(/[^a-z]/g, '');
-  const page = letters(html);
+  const region = letters(listRegions(html));
   const out = [];
   for (const name of removed || []) {
     const forms = [name, ...Object.entries(aliases).filter(([, c]) => c === name).map(([a]) => a)].map(letters).filter(f => f.length >= 4);
+    if (present.includes(name)) continue;   /* moved between the lists, not lost */
+    const longer = present.map(letters).filter(p => forms.some(f => p !== f && p.includes(f)));
+    const page = longer.sort((a, b) => b.length - a.length).reduce((t, p) => t.split(p).join('#'), region);
     if (forms.some(f => page.includes(f))) out.push(name);
   }
   return out;
@@ -641,15 +664,19 @@ export async function main(mode) {
   const recordGap = async (why) => {
     console.log('FATF lists NOT verified this run — skipping (state unchanged): ' + why
       + '. Verify manually on ' + FATF_URL);
+    let st = {};
     try {
       /* read-and-catch (no existsSync pre-check) — avoids a TOCTOU race between
          the check and the read; a missing/garbled file simply starts a fresh {}. */
-      let st = {};
       try { st = JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { st = {}; }
       st.skipStreak = (Number(st.skipStreak) || 0) + 1;
       st.lastSkip = new Date().toISOString().slice(0, 10);
       mkdirSync('data', { recursive: true });
       writeFileSync(STATE_FILE, JSON.stringify(st, null, 2) + '\n');
+    } catch (e) { console.error('FATF skip-streak bookkeeping failed: ' + e.message); process.exitCode = 1; }
+    /* The alert itself is outside that catch: if it cannot be filed, nobody knows
+       the lists are unmonitored, and the run must be red. */
+    try {
       if (st.skipStreak >= FATF_SKIP_ALERT && REG_PROJECT_GID) {
         const url = await createTask(
           '⚠ FATF monitoring GAP — lists not verified ' + st.skipStreak + ' consecutive run(s)',
@@ -659,7 +686,7 @@ export async function main(mode) {
           undefined, REG_PROJECT_GID, FATF_GAP_SECTION_GID);
         console.log('FATF monitoring-gap alert filed (skipStreak=' + st.skipStreak + '): ' + url);
       }
-    } catch (e) { console.error('FATF skip-streak bookkeeping failed: ' + e.message); }
+    } catch (e) { console.error('FATF monitoring-gap alert could NOT be filed: ' + e.message); process.exitCode = 1; }
   };
 
   if (!fetched) { await recordGap('no capture reachable at all (direct 403 + archive down)'); return; }
@@ -719,13 +746,6 @@ export async function main(mode) {
 
   console.log('list source: ' + fetched.source);
   const source = fetched.source;
-  /* Source reachable again → clear any accumulated skip-streak so a later gap
-     alerts fresh. Read-and-catch (no existsSync pre-check — TOCTOU-safe): a
-     missing state file simply means there is no streak to clear. */
-  try {
-    const st = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
-    if (st.skipStreak) { st.skipStreak = 0; writeFileSync(STATE_FILE, JSON.stringify(st, null, 2) + '\n'); }
-  } catch (e) { /* no state yet / unreadable — nothing to reset */ }
   const current = classifyCountries(fetched.html, baseline);
   /* Safety: an empty/tiny list, an implausibly large "black" list, or black/grey
      overlap all mean the source was parsed wrong — stop before alerting or persisting. */
@@ -747,7 +767,13 @@ export async function main(mode) {
 
   const diff = diffLists(prev, current);
   const changed = [...diff.blackAdded, ...diff.blackRemoved, ...diff.greyAdded, ...diff.greyRemoved];
-  if (!changed.length) { console.log('no FATF list changes — staying silent'); return; }
+  if (!changed.length) {
+    /* The lists were READ and agree, so the gap is over. Reachability alone does
+       not end it: a page that keeps losing a name must keep counting. */
+    if (prev.skipStreak) writeFileSync(STATE_FILE, JSON.stringify({ ...prev, skipStreak: 0 }, null, 2) + '\n');
+    console.log('no FATF list changes — staying silent');
+    return;
+  }
 
   /* The page agrees exactly with the recorded plenary statements: the lists
      have not moved, so the difference is in the STORED state (written by an
@@ -761,19 +787,26 @@ export async function main(mode) {
   }
   /* A removal whose name is still spelt in the page is a parse loss, not a
      delisting: report the drift loudly, keep the stored state, never alert a move. */
-  const lost = removalsStillNamed(fetched.html, [...diff.blackRemoved, ...diff.greyRemoved]);
-  if (lost.length) {
-    await recordGap('the parser lost ' + lost.join(', ') + ' — still named on the page (' + source
-      + ') but not read into either list. Treated as parser drift, not a delisting; stored lists kept');
-    return;
-  }
+  const lost = removalsStillNamed(fetched.html, [...diff.blackRemoved, ...diff.greyRemoved], ALIASES,
+    [...current.black, ...current.grey]);
+  const keep = l => l.filter(n => !lost.includes(n));
+  diff.blackRemoved = keep(diff.blackRemoved);
+  diff.greyRemoved = keep(diff.greyRemoved);
+  const real = [...diff.blackAdded, ...diff.blackRemoved, ...diff.greyAdded, ...diff.greyRemoved];
+  const lostGap = () => recordGap('the parser lost ' + lost.join(', ') + ' — still named on the page (' + source
+      + ') but not read into either list. Treated as parser drift, not a delisting; stored entry kept');
+  /* A lost name never hides the other moves of the same plenary. */
+  if (!real.length) { await lostGap(); return; }
 
   const today = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
-  const affected = await findAffected(changed);
+  const affected = await findAffected(real);
   const notes = buildAlert(diff, baseline, affected, today) + '\n\nDetected via: ' + source + '. Verify on the official FATF site before acting.';
-  const url = await createTask('FATF list change: ' + changed.join(', '), notes, undefined, REG_PROJECT_GID, REG_FATF_SECTION_GID);
+  const url = await createTask('FATF list change: ' + real.join(', '), notes, undefined, REG_PROJECT_GID, REG_FATF_SECTION_GID);
   console.log('alert task created: ' + url);
-  writeFileSync(STATE_FILE, JSON.stringify({ ...current, updated: new Date().toISOString().slice(0, 10) }, null, 2) + '\n');
+  const withLost = side => [...current[side], ...lost.filter(n => prev[side].includes(n))];
+  writeFileSync(STATE_FILE, JSON.stringify({ ...current, black: withLost('black'), grey: withLost('grey'),
+    updated: new Date().toISOString().slice(0, 10), ...(lost.length ? { skipStreak: prev.skipStreak || 0 } : {}) }, null, 2) + '\n');
+  if (lost.length) await lostGap();
 }
 
 if (process.argv[1] && process.argv[1].endsWith('fatf-watchdog.mjs')) {
