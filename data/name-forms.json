@@ -1,0 +1,375 @@
+{
+ "version": 1,
+ "description": "Additive name-form rules shared by BOTH matchers (screen.py name_forms and scripts/sanctions-match.mjs nameForms). A form is an extra spelling screened alongside the recorded name; it can add a possible match and can never remove, lower or replace one. legal_forms spellings fold to one short form (never dropped: the legal form can tell two companies apart), abbreviations (and a few variant spellings) are expanded, and native_words then letters romanise alphabets that have a deterministic letter-for-letter rendering. Scripts without one (Arabic, Hebrew, Burmese, CJK) are deliberately absent: those names keep their MANUAL REVIEW routing. All phrases are written as the matcher's own lower-case key.",
+ "alias_markers": [
+  "formerly known as",
+  "previously known as",
+  "also known as",
+  "formerly",
+  "previously",
+  "trading as",
+  "doing business as",
+  "alias",
+  "f/k/a",
+  "a/k/a",
+  "d/b/a",
+  "t/a",
+  "f.k.a.",
+  "a.k.a.",
+  "fka",
+  "aka",
+  "dba",
+  "ex"
+ ],
+ "branch_words": [
+  "branch",
+  "sucursal",
+  "succursale",
+  "filiale",
+  "zweigniederlassung"
+ ],
+ "vessel_prefixes": [
+  "m/v",
+  "m/t",
+  "m/s",
+  "m.v.",
+  "m.t.",
+  "m.s.",
+  "t/b",
+  "s/v",
+  "f/v",
+  "mv",
+  "mt",
+  "mts",
+  "barka"
+ ],
+ "legal_forms": {
+  "plc": [
+   "public limited company",
+   "p l c"
+  ],
+  "ltd": [
+   "private limited company",
+   "l t d"
+  ],
+  "llc": [
+   "limited liability company",
+   "l l c",
+   "obshchestvo s ogranichennoy otvetstvennostyu"
+  ],
+  "pvt ltd": [
+   "private limited"
+  ],
+  "llp": [
+   "limited liability partnership"
+  ],
+  "lp": [
+   "limited partnership"
+  ],
+  "jsc": [
+   "joint stock company",
+   "aktsionernoe obshchestvo"
+  ],
+  "ojsc": [
+   "open joint stock company"
+  ],
+  "cjsc": [
+   "closed joint stock company"
+  ],
+  "pjsc": [
+   "public joint stock company"
+  ],
+  "fze": [
+   "free zone establishment",
+   "f z e"
+  ],
+  "fzc": [
+   "free zone company",
+   "f z c"
+  ],
+  "fzco": [
+   "f z c o"
+  ],
+  "fzllc": [
+   "f z l l c"
+  ],
+  "dmcc": [
+   "d m c c"
+  ],
+  "wll": [
+   "with limited liability",
+   "w l l"
+  ],
+  "spzoo": [
+   "sp z o o",
+   "sp zoo",
+   "spolka z ograniczona odpowiedzialnoscia"
+  ],
+  "spj": [
+   "sp j",
+   "spolka jawna"
+  ],
+  "spk": [
+   "sp k",
+   "spolka komandytowa"
+  ],
+  "ska": [
+   "s k a",
+   "spolka komandytowo akcyjna"
+  ],
+  "sdn bhd": [
+   "sendirian berhad"
+  ],
+  "bhd": [
+   "berhad"
+  ],
+  "pt": [
+   "perseroan terbatas"
+  ],
+  "cv": [
+   "commanditaire vennootschap",
+   "c v"
+  ],
+  "kft": [
+   "korlatolt felelossegu tarsasag"
+  ],
+  "zrt": [
+   "zartkoruen mukodo reszvenytarsasag"
+  ],
+  "nyrt": [
+   "nyilvanosan mukodo reszvenytarsasag"
+  ],
+  "doo": [
+   "d o o",
+   "drustvo s ogranicenom odgovornoscu",
+   "drustvo sa ogranicenom odgovornoscu",
+   "druzba z omejeno odgovornostjo"
+  ],
+  "sro": [
+   "s r o",
+   "spolecnost s rucenim omezenym"
+  ],
+  "sas": [
+   "s a s",
+   "societe par actions simplifiee"
+  ],
+  "sac": [
+   "s a c",
+   "sociedad anonima cerrada"
+  ],
+  "snc": [
+   "s n c",
+   "societa in nome collettivo",
+   "societe en nom collectif"
+  ],
+  "sa de cv": [
+   "s a de c v",
+   "sociedad anonima de capital variable"
+  ],
+  "s de rl de cv": [
+   "s de r l de c v"
+  ],
+  "sa": [
+   "sociedad anonima",
+   "societe anonyme",
+   "s a"
+  ],
+  "srl": [
+   "s r l",
+   "sociedad de responsabilidad limitada",
+   "societa a responsabilita limitata"
+  ],
+  "sarl": [
+   "s a r l",
+   "societe a responsabilite limitee"
+  ],
+  "spa": [
+   "s p a",
+   "societa per azioni"
+  ],
+  "gmbh": [
+   "gesellschaft mit beschrankter haftung",
+   "g m b h"
+  ],
+  "ag": [
+   "aktiengesellschaft"
+  ],
+  "bv": [
+   "b v",
+   "besloten vennootschap"
+  ],
+  "nv": [
+   "n v",
+   "naamloze vennootschap"
+  ],
+  "kk": [
+   "k k",
+   "kabushiki kaisha"
+  ]
+ },
+ "abbreviations": {
+  "bros": "brothers",
+  "mfg": "manufacturing",
+  "mfrs": "manufacturers",
+  "mgmt": "management",
+  "mgt": "management",
+  "engg": "engineering",
+  "engrg": "engineering",
+  "assoc": "associates",
+  "assocs": "associates",
+  "trdg": "trading",
+  "shpg": "shipping",
+  "svcs": "services",
+  "svc": "service",
+  "natl": "national",
+  "govt": "government",
+  "dept": "department",
+  "univ": "university",
+  "inds": "industries",
+  "constr": "construction",
+  "distr": "distribution",
+  "pharma": "pharmaceutical",
+  "petrochem": "petrochemical",
+  "agri": "agricultural",
+  "f lli": "fratelli",
+  "flli": "fratelli",
+  "abdalla": "abdullah",
+  "abdala": "abdullah",
+  "cia": "compania",
+  "hnos": "hermanos",
+  "gebr": "gebruder",
+  "etablissements": "ets",
+  "societe": "ste"
+ },
+ "native_words": {
+  "შპს": "llc",
+  "სს": "jsc",
+  "սպը": "llc",
+  "փբը": "cjsc",
+  "բբը": "ojsc",
+  "εε": "lp",
+  "αε": "sa",
+  "επε": "ltd"
+ },
+ "digraphs": [
+  [
+   "ու",
+   "u"
+  ],
+  [
+   "ου",
+   "ou"
+  ],
+  [
+   "μπ",
+   "b"
+  ],
+  [
+   "ντ",
+   "nt"
+  ],
+  [
+   "γγ",
+   "ng"
+  ]
+ ],
+ "letters": {
+  "ა": "a",
+  "ბ": "b",
+  "გ": "g",
+  "დ": "d",
+  "ე": "e",
+  "ვ": "v",
+  "ზ": "z",
+  "თ": "t",
+  "ი": "i",
+  "კ": "k",
+  "ლ": "l",
+  "მ": "m",
+  "ნ": "n",
+  "ო": "o",
+  "პ": "p",
+  "ჟ": "zh",
+  "რ": "r",
+  "ს": "s",
+  "ტ": "t",
+  "უ": "u",
+  "ფ": "p",
+  "ქ": "k",
+  "ღ": "gh",
+  "ყ": "q",
+  "შ": "sh",
+  "ჩ": "ch",
+  "ც": "ts",
+  "ძ": "dz",
+  "წ": "ts",
+  "ჭ": "ch",
+  "ხ": "kh",
+  "ჯ": "j",
+  "ჰ": "h",
+  "ա": "a",
+  "բ": "b",
+  "գ": "g",
+  "դ": "d",
+  "ե": "e",
+  "զ": "z",
+  "է": "e",
+  "ը": "y",
+  "թ": "t",
+  "ժ": "zh",
+  "ի": "i",
+  "լ": "l",
+  "խ": "kh",
+  "ծ": "ts",
+  "կ": "k",
+  "հ": "h",
+  "ձ": "dz",
+  "ղ": "gh",
+  "ճ": "ch",
+  "մ": "m",
+  "յ": "y",
+  "ն": "n",
+  "շ": "sh",
+  "ո": "o",
+  "չ": "ch",
+  "պ": "p",
+  "ջ": "j",
+  "ռ": "r",
+  "ս": "s",
+  "վ": "v",
+  "տ": "t",
+  "ր": "r",
+  "ց": "ts",
+  "ւ": "w",
+  "փ": "p",
+  "ք": "k",
+  "օ": "o",
+  "ֆ": "f",
+  "և": "ev",
+  "α": "a",
+  "β": "v",
+  "γ": "g",
+  "δ": "d",
+  "ε": "e",
+  "ζ": "z",
+  "η": "i",
+  "θ": "th",
+  "ι": "i",
+  "κ": "k",
+  "λ": "l",
+  "μ": "m",
+  "ν": "n",
+  "ξ": "x",
+  "ο": "o",
+  "π": "p",
+  "ρ": "r",
+  "σ": "s",
+  "ς": "s",
+  "τ": "t",
+  "υ": "y",
+  "φ": "f",
+  "χ": "ch",
+  "ψ": "ps",
+  "ω": "o"
+ }
+}

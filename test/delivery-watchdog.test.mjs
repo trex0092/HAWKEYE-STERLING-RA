@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { TITLE as FALLBACK_TITLE, sanitizedAlert, findOpenDuplicate,
   deliverSecondaryAlert } from '../scripts/github-fallback-alert.mjs';
-import { findTodaysReports, TITLE_PREFIX, reportDayToVerify, REPORT_DUE_UTC_HOUR,
+import { findTodaysReports, reportTitleDay, TITLE_PREFIX, reportDayToVerify, REPORT_DUE_UTC_HOUR,
   hasFullResults, fullResultsRequired, FULL_RESULTS_SINCE, reportEvidence } from '../scripts/delivery-watchdog.mjs';
 
 let passed = 0, failed = 0;
@@ -41,6 +41,22 @@ check('title match is prefix-based, not exact (real titles carry a stats suffix)
   && matching.name !== TITLE_PREFIX);
 check('a custom titlePrefix argument is honoured (site-currency style reuse)',
   findTodaysReports([{ name: 'Custom Report XYZ', created_at: TODAY }], TODAY, 'Custom Report').length === 1);
+
+/* 23 Dec 2026: the "23 Dec 2026" report was filed at 20:53 UTC on 22 Dec, which
+   is 00:53 on 23 Dec in the UAE. The guard judged the UTC filing date, re-ran the
+   screen twice and raised a false missed-deadline alarm. */
+{
+  const late = { name: TITLE_PREFIX + ' — ACTION REQUIRED — Sanctions 1 · Adverse Media 2 · PEP 3 — 23 Dec 2026', created_at: '2026-12-22T20:53:00.000Z' };
+  check('a report filed after midnight UAE counts for the UAE day in its title',
+    findTodaysReports([late], '2026-12-23').length === 1);
+  check('...and not for the UTC day it was filed on: one report never covers two days',
+    findTodaysReports([late], '2026-12-22').length === 0);
+  check('the title day is read exactly, and is empty when absent or malformed',
+    reportTitleDay(late.name) === '2026-12-23' && reportTitleDay(matching.name) === TODAY
+    && reportTitleDay(TITLE_PREFIX) === '' && reportTitleDay('x — 23 Foo 2026') === '' && reportTitleDay(undefined) === '');
+  check('a report with no date in its title falls back to the filing date',
+    findTodaysReports([{ name: TITLE_PREFIX, created_at: TODAY + 'T01:00:00Z' }], TODAY).length === 1);
+}
 
 /* The report is due at REPORT_DUE_UTC_HOUR (the workflow's 18:00 UTC cron).
    control-retry dispatched this watchdog just after midnight UTC and it judged

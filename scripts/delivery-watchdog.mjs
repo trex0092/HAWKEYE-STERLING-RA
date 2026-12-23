@@ -54,15 +54,30 @@ import { listProjectTasks, asana } from './asana-notify.mjs';
 export const PROJECT_GID = process.env.SCREENING_PROJECT_GID || '1216203370612914';
 export const TITLE_PREFIX = 'Daily AML/CFT Screening Report';
 
-/* Pure: which tasks are a screening report filed on `today` (UTC date
-   string, e.g. "2026-09-08")? Split out so this can be unit-tested without
-   a live Asana project -- the exact same reasoning advisor-bias-eval.mjs
-   gives for exporting level() rather than only testing it via main(). */
+/* The day a report is FOR: the date screen.py prints at the end of its title,
+   which is the UAE date (now_uae()). "" when the title carries none. Judging by
+   Asana's UTC created_at instead was wrong between 20:00 and 24:00 UTC, when it
+   is already the next day in the UAE: on 22 Dec 2026 a recovery run filed the
+   "23 Dec 2026" report at 20:53 UTC, screen.py's own same-day check (which reads
+   the title) then kept the morning runs from posting a second one, and the
+   deadline guard found no report "filed on" 23 Dec. It re-ran the screen twice
+   and raised a missed-deadline alarm for a report that was there. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function reportTitleDay(name) {
+  const m = /— (\d{2}) ([A-Z][a-z]{2}) (\d{4})\s*$/.exec(String(name || ''));
+  const month = m ? MONTHS.indexOf(m[2]) + 1 : 0;
+  return month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[1]}` : '';
+}
+
+/* Pure: which tasks are the screening report FOR `today` ("2026-09-08")? The
+   title date decides; a title without one falls back to the filing date. One
+   report therefore counts for one day only, never for two. Split out so this
+   can be unit-tested without a live Asana project. */
 export function findTodaysReports(tasks, today, titlePrefix = TITLE_PREFIX) {
   return (tasks || []).filter(t => {
     const name = String((t && t.name) || '');
     if (!name.startsWith(titlePrefix)) return false;
-    return String((t && t.created_at) || '').slice(0, 10) === today;
+    return (reportTitleDay(name) || String((t && t.created_at) || '').slice(0, 10)) === today;
   });
 }
 
@@ -134,10 +149,10 @@ export async function reportEvidence(day, {
 
   const todays = findTodaysReports(tasks, day);
   if (!todays.length) {
-    return { delivered: false, reason: 'NO "' + TITLE_PREFIX + '" task found for ' + day + ' (UTC) in project ' + project };
+    return { delivered: false, reason: 'NO "' + TITLE_PREFIX + '" task found for ' + day + ' in project ' + project };
   }
   if (!fullResultsRequired(day)) {
-    return { delivered: true, reason: todays.length + ' report(s) filed for ' + day + ' (UTC)',
+    return { delivered: true, reason: todays.length + ' report(s) filed for ' + day + '',
       url: todays.map(t => t.permalink_url || t.name).join(', ') };
   }
   // At least one of the day's reports must carry BOTH full-results files.
@@ -151,11 +166,11 @@ export async function reportEvidence(day, {
     }
     const names = (res && Array.isArray(res.data) ? res.data : []).map(a => a && a.name);
     if (hasFullResults(names)) {
-      return { delivered: true, reason: 'report with full results filed for ' + day + ' (UTC)',
+      return { delivered: true, reason: 'report with full results filed for ' + day + '',
         url: t.permalink_url || t.name };
     }
   }
-  return { delivered: false, reason: 'report(s) filed for ' + day + ' (UTC) but NONE carries the full-results '
+  return { delivered: false, reason: 'report(s) filed for ' + day + ' but NONE carries the full-results '
     + 'attachments (full-screening-report-*.txt + screening-results-register-*.csv) -- only the capped '
     + 'card reached Asana: ' + todays.map(t => t.permalink_url || t.name).join(', ') };
 }
@@ -166,7 +181,7 @@ async function main() {
     process.exit(2);
   }
 
-  const today = reportDayToVerify(Date.now()); // the UTC day whose report is due (matches Asana's created_at)
+  const today = reportDayToVerify(Date.now()); // the UTC day whose report is due (matched against the date in the report title)
   let ev;
   try {
     ev = await reportEvidence(today);

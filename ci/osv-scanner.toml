@@ -23,3 +23,9 @@
 # OSV returned no vulnerabilities for either version, and the Semgrep gate gave
 # identical results before and after (0 findings, 7 rules, 123 targets), with a
 # planted eval() still detected.
+#
+# On 2026-12-22 GHSA-5fhc-4v76-7q52 (wcmatch <= 12.0.4, fixed in 13.0) was
+# cleared the same way: the lock pins wcmatch 13.0 and bracex 3.2.4 (wcmatch
+# 13.0 requires bracex>=3.2.3). OSV returned no vulnerabilities for either
+# version, and the Semgrep gate gave identical results before and after
+# (0 findings, 124 targets), with a planted eval() still detected.

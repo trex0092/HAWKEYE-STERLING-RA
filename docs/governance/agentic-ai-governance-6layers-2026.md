@@ -26,6 +26,9 @@ The **RA scoring engine** (`index.html`), the **operations console** (`console.h
 **deterministic, rules-based automations — not AI**. They are auditable code on schedules, not
 models. The only **AI surfaces** are the **MLRO Advisor** (`brain-soul.js` → Anthropic Claude) and
 the optional **Regulatory-Watch AI draft** (`reg-draft.mjs`) — both inventoried in the asset register.
+The same register also lists the adverse-media triage in `ai.py` and, since 22 December 2026, 135
+read-only **GitHub compliance agents** (`.github/agents/`), which run on GitHub only when a person
+selects one and use public repository material only.
 
 This matters for the framework: the *generative-AI* obligations (Layer 4 assurance, AI inventory in
 Layer 1) bite on the Advisor; the Asana automations are governed as **deterministic data

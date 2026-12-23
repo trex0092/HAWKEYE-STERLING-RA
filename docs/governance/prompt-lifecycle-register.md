@@ -37,6 +37,7 @@ row is pinned to a SHA-256 of the exact source region that defines it.
 | `triage-classify-user` | `ai-triage` | user template | `ai.py` (classification call) | The minimised payload actually sent: name + one headline, JSON output contract, 120-token budget |
 | `triage-narrative-user` | `ai-triage` | user template | `ai.py` (`REPORT_ALLOW_LLM` gate) | The only template whose output could reach a filed report — off in production |
 | `reg-draft-analyst` | `reg-draft` | user template | `scripts/reg-draft.mjs` | Delta-grounded drafting, severity line, do-not-invent-citations clause |
+| `github-agent-*` (135 rows) | `github-compliance-agents` | system | `.github/agents/*.agent.md` | One read-only compliance subject each, with identical shared rules on data, decisions and citations |
 
 Each row in the JSON also carries its **purpose**, the **risk if changed
 unreviewed**, its **runtime guards**, the **assurance controls** attached to it,

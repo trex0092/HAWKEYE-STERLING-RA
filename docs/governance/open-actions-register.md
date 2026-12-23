@@ -6,7 +6,14 @@
 > complete and evidenced (see the hardening checklist Section 7, the
 > third-party register, and the readiness review addendum).
 >
-> **Last updated:** 2026-10-07 — completed the eighth six-layer reconciliation.
+> **Last updated:** 2026-12-22 — opened items 45 and 46. The obligation register
+> marked two regulatory duties *pending* (OB-10, the business-wide risk
+> assessment, and OB-16, supervisor and goAML registration) but neither had a
+> numbered closure row, because CI required one only for *partial* duties. CI now
+> requires it for both. Neither duty was marked complete by this edit, and no
+> Asana task was created for either row.
+>
+> **Previous update (2026-10-07):** completed the eighth six-layer reconciliation.
 > Item 44 now tracks the BCP/vendor-exit exercise and second-operator drill that
 > the AI risk register names as the mitigation for R-17 key-person dependency
 > and that the annual control-testing calendar already requires. No completed
@@ -109,11 +116,11 @@
 > they carry `—` until R7 is minuted, and KRI-09 (overdue issue rate) stays
 > *not instrumented*. The remaining maintainer-owned engineering items
 > (20–24 and 26–28) carry dates under the maintainer's own authority. Items
-> 29–38 and 40–44 are vendor/governance/assurance actions whose deadlines belong to their
+> 29–38 and 40–46 are vendor/governance/assurance actions whose deadlines belong to their
 > named human owners, so no deadline is invented here. The gap stays counted:
 > `openActionsWithoutTargetDate` in
 > [`../../data/grc-metrics.json`](../../data/grc-metrics.json) now measures
-> per row — 32 of 40 undated at this update.
+> per row — 34 of 42 undated at the 2026-12-22 update.
 
 | # | Action | Owner | What closes it | Target date | Asana |
 |---|---|---|---|---|---|
@@ -157,6 +164,8 @@
 | 42 | Reconcile the adverse-media LLM-triage go-live control. [`../aims/ai-impact-assessment.md`](../aims/ai-impact-assessment.md) requires the DPA, PDPL transfer basis, processing/retention terms, DPIA residual-risk acceptance, authorised sign-off and explicit `LLM_TRIAGE=1` before egress; those checklist fields remain blank. The third-party register nevertheless records a 2026-07-16 owner attestation that `LLM_TRIAGE=1` was enabled. Repository code proves only a default-OFF fail-closed gate, not the live variable value. | MLRO / DPO + Repo owner | Verify the current production `LLM_TRIAGE` state. If ON, either complete and evidence every go-live prerequisite immediately or set it to `0` until they are complete. Record the verified runtime state, authorised sign-off and supporting DPA/PDPL evidence consistently across the AI impact assessment, AI asset register, model card and third-party register | — | [OA-42](https://app.asana.com/1/1213645083721316/project/1216203370612914/task/1219253583495667) |
 | 43 | Run and record the first annual manual penetration test of the live application and Netlify functions. The assurance matrix requires testing beyond the automated ZAP baseline, and the roadmap still lists the first annual penetration test as outstanding. | Repo owner / MLRO; independent or suitably qualified tester | A dated report covers authenticated-flow abuse, business-logic abuse, rate-limit bypass, CORS/origin edge cases and relevant confidential-read paths; findings are severity-rated and entered into CAPA/open actions with owners and verification evidence | — | [OA-43](https://app.asana.com/1/1213645083721316/project/1216203370612914/task/1215593499879679) |
 | 44 | Run and record the first BCP/vendor-exit exercise with a second trained operator. Risk `R-17` identifies single-operator dependency and states that mitigation requires a BCP drill in which a second person can operate the service; the annual control-testing calendar also requires this exercise. No completed exercise record was found. | MLRO / Repo owner; second trained operator | A completed [`../aims/bcp-exercise-record.md`](../aims/bcp-exercise-record.md) identifies the second operator, demonstrates recovery/operation without the primary operator, records observed RTO and any gaps, routes findings to CAPA/open actions, records the next annual exercise date, and updates the BCP evidence and R-17 treatment record | — | [OA-44](https://app.asana.com/1/1213645083721316/project/1216203370612914/task/1219256293828350) |
+| 45 | Produce the firm's business-wide ML/TF/PF risk assessment (obligation `OB-10`). The method exists as a draft in [`../policies/risk-assessment-methodology.md`](../policies/risk-assessment-methodology.md) and a blank workpaper is ready in [`business-wide-risk-assessment-workpaper.md`](business-wide-risk-assessment-workpaper.md). The figures come from the business, and the completed copy must stay out of this public repository. | MLRO (prepares) / Board (approves) | The MLRO confirms that a completed assessment is held in the firm's own records, covers ML, TF and PF separately, and carries a dated Board approval | — | — |
+| 46 | Confirm that supervisor and goAML registration are current and the filing credentials work (obligation `OB-16`). The checks are listed in [section 7 of the workpaper](business-wide-risk-assessment-workpaper.md#7-supervisor-and-goaml-registration-check). | MLRO | The MLRO confirms every check from the firm's own records, and the known renewal dates are in [`data/compliance-calendar.json`](../../data/compliance-calendar.json) | — | — |
 
 > Maintenance rule: automation edits this table only to reflect verified state
 > changes (an item closes on evidence, a new item opens with an owner), one

@@ -82,11 +82,11 @@
   ],
   "governance_signals": {
     "control_effectiveness_rate": 100,
-    "third_party_assessment_coverage": 62.5,
+    "third_party_assessment_coverage": 55.6,
     "audit_finding_closure_rate": 95.2,
     "governance_drift_count": 0,
     "residual_above_appetite": 2,
-    "open_actions_without_target_date": 32
+    "open_actions_without_target_date": 34
   },
   "interpretation": [
     "Layer status is derived from control-register status plus repository evidence-path validation.",

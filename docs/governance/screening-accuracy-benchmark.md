@@ -127,7 +127,18 @@ caveats in its README. JS engine, at the commit that added it:
 | 1 (300 pairs) | 62.1% (87/140) | 58.1% (93/160) |
 | 2 (185 pairs: Hebrew/Burmese vs Latin, former names) | 28.0% (33/118) | 97.0% (65/67) |
 
-These numbers are far below the internal corpus's, and that gap is the point of
+On 2026-12-22 the additive name-form layer (`data/name-forms.json`) raised the
+JS engine to **81.4% (114/140)** on lot 1 and **34.7% (41/118)** on lot 2 with
+negative clear unchanged at 93/160 and 65/67. The Python engine moved from
+86/140 to 112/140 and from 35/118 to 41/118, negatives unchanged at 90/160 and
+65/67. **Caveat:** the rules were written after reading which pairs were missed,
+so for those shapes this corpus is no longer unseen data, and the new figures
+are a regression bar rather than an independent estimate. Most pairs still
+missed in lot 2 are in Hebrew or Burmese script; a customer recorded in such a
+script is routed to MANUAL REVIEW, not cleared. `scripts/live-recall-proof.mjs`
+repeats a recall check on the OFAC and UN files as published on the day it runs.
+
+The figures in the table are far below the internal corpus's, and that gap is the point of
 measuring them: they mark where the matcher is weakest today (legal-form
 spellings, numerals, plurals, homophones, translated generic words, Hebrew and
 Burmese script). `test/external-benchmark.test.mjs` pins them as ratchet floors
@@ -143,3 +154,4 @@ the same honesty constraint as §6.
 | 2026-07-28 | Floors ratcheted to v2 (the 95% programme targets) after phases 1-4 landed. Achieved, all three backends: sanctions recall **97.5%** (118/121; the 3 misses are the documented residuals), hard negatives **100%** unnoted (py; js keeps its 3 pre-baseline boilerplate FPs at 96.5%), adverse classification **100%**, repeat-signal **100%**. Floors: recall ≥0.95 with fn cap 3, adverse/repeat ≥1.0, negatives ≥1.0 (py) / ≥0.964 (js). bias_eval floors raised 70→90%/group, gap 30→10%, + Cyrillic/CJK/Phonetic groups at 100% under both backends | Model owner (this hardening programme) |
 | 2026-08-05 | JS engine's decisive score ported to `min(full, core)` (screen.py `match_score` parity), replacing the collapse-to-core `max()` scorer whose token component also ran over sig tokens — any two corporates sharing ONE distinctive token scored 100/critical. Recall the collapse used to provide is kept honestly by porting the Python short-entry and near-exact-core gates; subset/phonetic-only hits now band review/medium with mechanism + confidence labels (nothing suppressed — still material matches). JS harness `pairHits` aligned to the Python list-hit definition (equivalence proven on the unchanged engine: identical 131/132 + 85/85 under both). Corpus +2 recall pins (r133 short-entry, r134 near-exact-core) and +5 hard negatives (n086-n090, the single-shared-distinctive-token corporate class). Measured: js 133/134 recall (r120 the sole residual) · 90/90 negatives; py 134/134 · 90/90 both backends. **js `negative_clear_min` ratcheted 0.964 → 1.0.** | Maintainer (engineering; floors ratcheted up only) |
 | 2026-10-02 | Independent external corpus added (§6a): 485 MIT Cascade company/vessel name pairs, JS engine measured at recall 87/140 + 33/118 and negative clear 93/160 + 65/67; pinned as ratchet floors in `test/fixtures/external-benchmark/floors.json`. Internal corpus and floors unchanged | Maintainer (engineering; new floors at measured values, ratchet up only) |
+| 2026-12-22 | Additive name-form layer in both engines (§6a). External floors ratcheted 87 → 114 and 33 → 41, negative floors unchanged; internal corpus and floors unchanged | Maintainer (engineering; floors ratcheted up only). MLRO validation: not recorded |

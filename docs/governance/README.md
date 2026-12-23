@@ -59,6 +59,7 @@ flow to the [CAPA log](../aims/corrective-actions.md) and the
 
 | Document | What it is | Framework ref |
 |---|---|---|
+| [business-wide-risk-assessment-workpaper.md](business-wide-risk-assessment-workpaper.md) | **Blank** ML/TF/PF business-wide risk assessment workpaper plus a supervisor and goAML registration checklist. Copy it out of this public repository before filling it in | UAE FDL 10/2025; CR 134/2025 |
 | [dpia-2026.md](dpia-2026.md) | Data Protection Impact Assessment | UAE PDPL; GDPR-style |
 | [stakeholder-impact-assessment-2026.md](stakeholder-impact-assessment-2026.md) | Stakeholder harms & mitigations (ratified 2026-07-02) | ISO 42001 A.5 |
 | [advisor-bias-review-2026.md](advisor-bias-review-2026.md) | Paired-prompt bias review method + log | ISO 42001 A.5.4 |

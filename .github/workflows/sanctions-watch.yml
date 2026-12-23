@@ -88,13 +88,16 @@ jobs:
           # Branch protection blocks direct pushes to main (GH006), so the
           # fingerprint state lives on a dedicated data branch. Without the
           # overlay every run re-alerts the same list changes.
-          if git fetch origin sanctions-watch-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh sanctions-watch-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/sanctions-state.json 2>/dev/null || true
             git checkout FETCH_HEAD -- data/retention 2>/dev/null || true
             git checkout FETCH_HEAD -- data/tfs-update-log.json 2>/dev/null || true
             echo "state overlaid from sanctions-watch-state"
-          else
+          elif [ "$rc" -eq 2 ]; then
             echo "no sanctions-watch-state branch yet — using state from main"
+          else
+            exit 1
           fi
 
       - name: Verify TFS evidence-log integrity (tamper-evident chain)

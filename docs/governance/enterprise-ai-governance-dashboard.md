@@ -22,11 +22,11 @@
 | Signal | Current value | Source |
 |---|---:|---|
 | Automated proof-path coverage (GRC control-effectiveness metric) | 100% | `data/grc-metrics.json` |
-| Third-party assessment coverage | 62.5% | `data/grc-metrics.json` |
+| Third-party assessment coverage | 55.6% | `data/grc-metrics.json` |
 | Audit finding closure rate | 95.2% | `data/grc-metrics.json` |
 | Governance drift count | 0 | `data/grc-metrics.json` |
 | Risks above appetite | 2 | `data/grc-metrics.json` |
-| Open actions without target date | 32 | `data/grc-metrics.json` |
+| Open actions without target date | 34 | `data/grc-metrics.json` |
 
 ## Partial and open controls
 
