@@ -15,7 +15,7 @@
     ],
     "bands": "0-2 pts = 1 Low, 3-5 pts = 2 Medium, 6-8 pts = 3 High (the bands of the proposal the user approved; dropping the 2-point CPI factor lowers the maximum from 10 to 8)",
     "not_rated": "No suggestion when FATF has not rated the jurisdiction and it is not FATF-listed: the effectiveness factor carries most of the weight, so a score without it would mislead.",
-    "applied": "2026-10-08: the 17 suggestions above the then-current score were applied to COUNTRIES on the approval of Luisa Fernanda (repository owner); no separate MLRO countersignature is recorded. The 53 lower suggestions were not applied (see lower_than_current). Later differences are suggestions only again.",
+    "applied": "2026-10-08: the 17 suggestions above the then-current score were applied to COUNTRIES on the approval of Luisa Fernanda (repository owner); no separate MLRO countersignature is recorded. The 53 lower suggestions were not applied (see lower_than_current). In December 2026 the baseline was replaced by the country scores of the firm's Excel risk assessment on the repository owner's instruction, which superseded those. Later differences are suggestions only again.",
     "lower_than_current": "A suggestion below the current score is not a recommendation to lower it: the method has no sanctions factor yet, and the MLRO may have reasons the method does not see."
   },
   "inputs": {
@@ -25,11 +25,11 @@
     "euTax": "2026-02-17"
   },
   "summary": {
-    "countries": 245,
-    "same": 151,
-    "higher": 0,
-    "lower": 53,
-    "not_rated": 41
+    "countries": 250,
+    "same": 143,
+    "higher": 25,
+    "lower": 36,
+    "not_rated": 46
   },
   "countries": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "country": "Algeria",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -77,7 +77,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "American Samoa",
@@ -103,14 +103,14 @@
     },
     {
       "country": "Angola",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Anguilla",
@@ -173,14 +173,14 @@
     },
     {
       "country": "Australia",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 5 of 11 High/Substantial (MER+FUR(s) 2024-03, FATF): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Austria",
@@ -218,18 +218,18 @@
     },
     {
       "country": "Bahrain",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 3 of 11 High/Substantial (MER+FUR(s) 2022-05, MENAFATF): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Bangladesh",
-      "current": 3,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
@@ -240,7 +240,7 @@
     },
     {
       "country": "Barbados",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -249,7 +249,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Belarus",
@@ -289,25 +289,25 @@
     },
     {
       "country": "Benin",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-05, GIABA): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Bermuda",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 0,
       "basis": "points",
       "factors": [
         "FATF effectiveness 7 of 11 High/Substantial (MER 2020-01, CFATF): 0 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Bhutan",
@@ -322,18 +322,18 @@
     },
     {
       "country": "Bolivia",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Bonaire, Sint Eustatius and Saba",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -344,25 +344,36 @@
     },
     {
       "country": "Bosnia-Herzegovina",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Botswana",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-09, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
+    },
+    {
+      "country": "Bouvet Island",
+      "current": 1,
+      "suggested": null,
+      "points": null,
+      "basis": "not-rated",
+      "factors": [
+        "Not rated by FATF and not FATF-listed: no suggestion"
+      ],
+      "compare": "n/a"
     },
     {
       "country": "Brazil",
@@ -390,18 +401,18 @@
     },
     {
       "country": "British Virgin Islands",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Brunei Darussalam",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
@@ -409,22 +420,22 @@
         "FATF effectiveness 5 of 11 High/Substantial (MER+FUR(s) 2024-06, APG): 1 pt",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Bulgaria",
-      "current": 3,
-      "suggested": 3,
-      "points": null,
-      "basis": "fatf-grey-list",
+      "current": 2,
+      "suggested": 2,
+      "points": 3,
+      "basis": "points",
       "factors": [
-        "FATF increased monitoring (grey list): suggested 3"
+        "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-06, MONEYVAL): 3 pts"
       ],
       "compare": "same"
     },
     {
       "country": "Burkina Faso",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -432,11 +443,11 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-05, GIABA): 3 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Burundi",
-      "current": 3,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -447,7 +458,7 @@
     },
     {
       "country": "Cambodia",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 7,
       "basis": "points",
@@ -456,18 +467,18 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Cameroon",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Canada",
@@ -483,7 +494,7 @@
     },
     {
       "country": "Cape Verde",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -492,7 +503,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Cayman Islands",
@@ -519,7 +530,7 @@
     },
     {
       "country": "Chad",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -527,22 +538,22 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-03, GABAC): 3 pts",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Chile",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 3 of 11 High/Substantial (MER 2021-09, GAFILAT): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "China",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -551,11 +562,11 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Christmas Island",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -577,7 +588,7 @@
     },
     {
       "country": "Colombia",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
@@ -585,7 +596,7 @@
         "FATF effectiveness 4 of 11 High/Substantial (MER+FUR(s) 2023-01, GAFILAT): 1 pt",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Comoros",
@@ -612,14 +623,14 @@
     },
     {
       "country": "Cook Islands",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 5 of 11 High/Substantial (MER 2018-09, APG): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Costa Rica",
@@ -635,12 +646,12 @@
     },
     {
       "country": "Cote D'Ivoire",
-      "current": 3,
-      "suggested": 3,
-      "points": null,
-      "basis": "fatf-grey-list",
+      "current": 2,
+      "suggested": 2,
+      "points": 3,
+      "basis": "points",
       "factors": [
-        "FATF increased monitoring (grey list): suggested 3"
+        "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-05, GIABA): 3 pts"
       ],
       "compare": "same"
     },
@@ -657,7 +668,7 @@
     },
     {
       "country": "Cuba",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
@@ -665,7 +676,7 @@
         "FATF effectiveness 5 of 11 High/Substantial (MER+FUR(s) 2024-02, GAFILAT): 1 pt",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Curacao",
@@ -693,14 +704,14 @@
     },
     {
       "country": "Czech Republic",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 3 of 11 High/Substantial (MER+FUR(s) 2022-12, MONEYVAL): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Denmark",
@@ -786,14 +797,14 @@
     },
     {
       "country": "Equatorial Guinea",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER 2024-11, GABAC): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Eritrea",
@@ -820,25 +831,25 @@
     },
     {
       "country": "Eswatini",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-09, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Ethiopia",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2022-08, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Falkland Islands (Malvinas)",
@@ -898,7 +909,7 @@
     },
     {
       "country": "French Guiana",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -909,6 +920,17 @@
     },
     {
       "country": "French Polynesia",
+      "current": 2,
+      "suggested": null,
+      "points": null,
+      "basis": "not-rated",
+      "factors": [
+        "Not rated by FATF and not FATF-listed: no suggestion"
+      ],
+      "compare": "n/a"
+    },
+    {
+      "country": "French Southern Territories",
       "current": 1,
       "suggested": null,
       "points": null,
@@ -920,14 +942,14 @@
     },
     {
       "country": "Gabon",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-03, GABAC): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Gambia",
@@ -1032,7 +1054,7 @@
     },
     {
       "country": "Guadeloupe",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1054,7 +1076,7 @@
     },
     {
       "country": "Guatemala",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
@@ -1062,7 +1084,7 @@
         "FATF effectiveness 4 of 11 High/Substantial (MER+FUR(s) 2018-10, GAFILAT): 1 pt",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Guernsey",
@@ -1077,18 +1099,18 @@
     },
     {
       "country": "Guinea",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-11, GIABA): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Guinea Bissau",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1096,7 +1118,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER 2022-05, GIABA): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Guyana",
@@ -1122,8 +1144,19 @@
       "compare": "same"
     },
     {
+      "country": "Heard Island and McDonald Islands",
+      "current": 1,
+      "suggested": null,
+      "points": null,
+      "basis": "not-rated",
+      "factors": [
+        "Not rated by FATF and not FATF-listed: no suggestion"
+      ],
+      "compare": "n/a"
+    },
+    {
       "country": "Honduras",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -1131,7 +1164,7 @@
         "FATF effectiveness 3 of 11 High/Substantial (MER+FUR(s) 2020-01, GAFILAT): 2 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Hong Kong",
@@ -1159,14 +1192,14 @@
     },
     {
       "country": "Iceland",
-      "current": 2,
+      "current": 1,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 1 of 11 High/Substantial (MER+FUR(s) 2021-09, FATF): 3 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "India",
@@ -1194,14 +1227,14 @@
     },
     {
       "country": "Iraq",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Ireland",
@@ -1227,14 +1260,14 @@
     },
     {
       "country": "Isle of Man",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 2 of 11 High/Substantial (MER+FUR(s) 2022-12, MONEYVAL): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Israel",
@@ -1249,7 +1282,7 @@
     },
     {
       "country": "Italy",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
@@ -1257,7 +1290,7 @@
         "FATF effectiveness 8 of 11 High/Substantial (MER 2026-04, FATF): 0 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Jamaica",
@@ -1284,14 +1317,14 @@
     },
     {
       "country": "Jersey",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 0,
       "basis": "points",
       "factors": [
         "FATF effectiveness 7 of 11 High/Substantial (MER 2024-05, MONEYVAL): 0 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Jordan",
@@ -1318,14 +1351,14 @@
     },
     {
       "country": "Kenya",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Kiribati",
@@ -1340,7 +1373,7 @@
     },
     {
       "country": "Kosovo",
-      "current": 3,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1351,18 +1384,18 @@
     },
     {
       "country": "Kuwait",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Kyrgyzstan",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -1371,18 +1404,18 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Lao People's Democratic Republic",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Latvia",
@@ -1397,14 +1430,14 @@
     },
     {
       "country": "Lebanon",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Lesotho",
@@ -1419,7 +1452,7 @@
     },
     {
       "country": "Liberia",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -1428,7 +1461,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Libya",
@@ -1489,14 +1522,14 @@
     },
     {
       "country": "Madagascar",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-04, ESAAMLG/WB): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Malawi",
@@ -1535,14 +1568,14 @@
     },
     {
       "country": "Mali",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-01, GIABA): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Malta",
@@ -1568,7 +1601,7 @@
     },
     {
       "country": "Martinique",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1601,7 +1634,7 @@
     },
     {
       "country": "Mayotte",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1612,7 +1645,7 @@
     },
     {
       "country": "Mexico",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
@@ -1620,7 +1653,7 @@
         "FATF effectiveness 4 of 11 High/Substantial (MER+FUR(s) 2023-05, FATF): 1 pt",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Micronesia",
@@ -1646,12 +1679,12 @@
     },
     {
       "country": "Monaco",
-      "current": 3,
-      "suggested": 3,
-      "points": null,
-      "basis": "fatf-grey-list",
+      "current": 2,
+      "suggested": 2,
+      "points": 3,
+      "basis": "points",
       "factors": [
-        "FATF increased monitoring (grey list): suggested 3"
+        "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2024-11, MONEYVAL): 3 pts"
       ],
       "compare": "same"
     },
@@ -1701,7 +1734,7 @@
     },
     {
       "country": "Mozambique",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1709,7 +1742,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-04, ESAAMLG): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Myanmar",
@@ -1724,14 +1757,14 @@
     },
     {
       "country": "Namibia",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-04, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Nauru",
@@ -1746,18 +1779,18 @@
     },
     {
       "country": "Nepal",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Netherlands",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
@@ -1765,11 +1798,11 @@
         "FATF effectiveness 7 of 11 High/Substantial (MER+FUR(s) 2025-09, FATF): 0 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "New Caledonia",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1791,7 +1824,7 @@
     },
     {
       "country": "Nicaragua",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 7,
       "basis": "points",
@@ -1800,11 +1833,11 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Niger",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -1812,11 +1845,11 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-01, GIABA): 3 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Nigeria",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1824,7 +1857,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2024-11, GIABA): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Niue",
@@ -1839,7 +1872,7 @@
     },
     {
       "country": "Norfolk Island",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -1894,18 +1927,18 @@
     },
     {
       "country": "Oman",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 4 of 11 High/Substantial (MER 2024-12, FATF/MENAFATF): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Pakistan",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1913,7 +1946,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2022-08, APG): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Palau",
@@ -1942,18 +1975,18 @@
     },
     {
       "country": "Papua New Guinea",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Paraguay",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1961,7 +1994,7 @@
         "FATF effectiveness 1 of 11 High/Substantial (MER 2022-11, GAFILAT): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Peru",
@@ -1977,7 +2010,7 @@
     },
     {
       "country": "Philippines",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -1985,7 +2018,7 @@
         "FATF effectiveness 1 of 11 High/Substantial (MER+FUR(s) 2022-08, APG): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Pitcairn",
@@ -2000,14 +2033,14 @@
     },
     {
       "country": "Poland",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 3 of 11 High/Substantial (MER+FUR(s) 2025-12, MONEYVAL): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Portugal",
@@ -2022,7 +2055,7 @@
     },
     {
       "country": "Puerto Rico",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2033,18 +2066,18 @@
     },
     {
       "country": "Qatar",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 4 of 11 High/Substantial (MER 2023-05, FATF/MENAFATF): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Réunion",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2066,7 +2099,7 @@
     },
     {
       "country": "Russian Federation",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2075,11 +2108,11 @@
         "US TIP Tier 3: 2 pts",
         "EU tax list Annex I: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Rwanda",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2087,11 +2120,11 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-08, ESAAMLG): 3 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Saint Barthélemy",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2113,7 +2146,7 @@
     },
     {
       "country": "Saint Martin (French part)",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2124,7 +2157,7 @@
     },
     {
       "country": "Saint Pierre and Miquelon",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2168,18 +2201,18 @@
     },
     {
       "country": "Saudi Arabia",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 4 of 11 High/Substantial (MER+FUR(s) 2020-01, FATF/MENAFATF): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Senegal",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 5,
       "basis": "points",
@@ -2187,7 +2220,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2024-11, GIABA): 3 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Serbia",
@@ -2213,14 +2246,14 @@
     },
     {
       "country": "Sierra Leone",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-11, GIABA): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Singapore",
@@ -2246,14 +2279,14 @@
     },
     {
       "country": "Slovenia",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
       "factors": [
         "FATF effectiveness 2 of 11 High/Substantial (MER 2026-05, MONEYVAL): 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Solomon Islands",
@@ -2280,7 +2313,7 @@
     },
     {
       "country": "South Africa",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -2289,18 +2322,29 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
+    },
+    {
+      "country": "South Georgia and the South Sandwich Islands",
+      "current": 1,
+      "suggested": null,
+      "points": null,
+      "basis": "not-rated",
+      "factors": [
+        "Not rated by FATF and not FATF-listed: no suggestion"
+      ],
+      "compare": "n/a"
     },
     {
       "country": "South Korea",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 1,
       "basis": "points",
       "factors": [
         "FATF effectiveness 5 of 11 High/Substantial (MER+FUR(s) 2024-10, FATF): 1 pt"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "South Sudan",
@@ -2315,7 +2359,7 @@
     },
     {
       "country": "Spain",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 2,
       "basis": "points",
@@ -2323,7 +2367,7 @@
         "FATF effectiveness 10 of 11 High/Substantial (MER+FUR(s)+FUAR 2019-12, FATF): 0 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
       "country": "Sri Lanka",
@@ -2350,7 +2394,7 @@
     },
     {
       "country": "St Lucia",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 6,
       "basis": "points",
@@ -2359,11 +2403,11 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "St Maarten",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": 7,
       "basis": "points",
@@ -2372,7 +2416,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 3: 2 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "St Vincent & Gren",
@@ -2388,7 +2432,7 @@
     },
     {
       "country": "Sudan",
-      "current": 3,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2467,7 +2511,7 @@
     },
     {
       "country": "Tajikistan",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2475,7 +2519,7 @@
         "FATF effectiveness 3 of 11 High/Substantial (MER+FUR(s) 2024-11, EAG): 2 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Tanzania",
@@ -2503,12 +2547,13 @@
     },
     {
       "country": "The Democratic Republic Of Congo",
-      "current": 3,
-      "suggested": 3,
-      "points": null,
-      "basis": "fatf-grey-list",
+      "current": 2,
+      "suggested": 2,
+      "points": 4,
+      "basis": "points",
       "factors": [
-        "FATF increased monitoring (grey list): suggested 3"
+        "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-03, GABAC): 3 pts",
+        "US TIP Tier 2 Watch List: 1 pt"
       ],
       "compare": "same"
     },
@@ -2525,14 +2570,14 @@
     },
     {
       "country": "Togo",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-05, GIABA): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Tokelau",
@@ -2594,7 +2639,7 @@
     },
     {
       "country": "Turkmenistan",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2603,7 +2648,7 @@
         "US INCSR major money-laundering jurisdiction: 2 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Turks & Caicos",
@@ -2630,18 +2675,18 @@
     },
     {
       "country": "Uganda",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2026-03, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Ukraine",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2649,7 +2694,7 @@
         "FATF effectiveness 2 of 11 High/Substantial (MER+FUR(s) 2020-09, MONEYVAL): 2 pts",
         "US INCSR major money-laundering jurisdiction: 2 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "United Arab Emirates",
@@ -2677,17 +2722,17 @@
     },
     {
       "country": "United States",
-      "current": 1,
+      "current": 2,
       "suggested": 1,
       "points": 0,
       "basis": "points",
       "factors": [
         "FATF effectiveness 8 of 11 High/Substantial (MER+FUR(s) 2024-03, FATF): 0 pts"
       ],
-      "compare": "same"
+      "compare": "lower"
     },
     {
-      "country": "United States Virgin Islands",
+      "country": "United States Minor Outlying Islands",
       "current": 1,
       "suggested": null,
       "points": null,
@@ -2698,15 +2743,26 @@
       "compare": "n/a"
     },
     {
-      "country": "Uruguay",
+      "country": "United States Virgin Islands",
       "current": 2,
+      "suggested": null,
+      "points": null,
+      "basis": "not-rated",
+      "factors": [
+        "Not rated by FATF and not FATF-listed: no suggestion"
+      ],
+      "compare": "n/a"
+    },
+    {
+      "country": "Uruguay",
+      "current": 1,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER 2020-01, GAFILAT): 3 pts"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Uzbekistan",
@@ -2757,18 +2813,18 @@
     },
     {
       "country": "Vietnam",
-      "current": 3,
+      "current": 2,
       "suggested": 3,
       "points": null,
       "basis": "fatf-grey-list",
       "factors": [
         "FATF increased monitoring (grey list): suggested 3"
       ],
-      "compare": "same"
+      "compare": "higher"
     },
     {
       "country": "Wallis and Futuna",
-      "current": 1,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2779,7 +2835,7 @@
     },
     {
       "country": "West Bank (Palestinian Territory, Occupied)",
-      "current": 3,
+      "current": 2,
       "suggested": null,
       "points": null,
       "basis": "not-rated",
@@ -2812,18 +2868,18 @@
     },
     {
       "country": "Zambia",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 3,
       "basis": "points",
       "factors": [
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2025-09, ESAAMLG): 3 pts"
       ],
-      "compare": "lower"
+      "compare": "same"
     },
     {
       "country": "Zimbabwe",
-      "current": 3,
+      "current": 2,
       "suggested": 2,
       "points": 4,
       "basis": "points",
@@ -2831,7 +2887,7 @@
         "FATF effectiveness 0 of 11 High/Substantial (MER+FUR(s) 2024-04, ESAAMLG): 3 pts",
         "US TIP Tier 2 Watch List: 1 pt"
       ],
-      "compare": "lower"
+      "compare": "same"
     }
   ]
 }

@@ -158,13 +158,13 @@ by **08:00 UAE**:
 
 ### FATF black and grey lists
 
-[`data/fatf-assessments.json`](data/fatf-assessments.json) holds the FATF lists from the [19 June 2026 statements](https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html) (Paris plenary, 17–19 June 2026), with each jurisdiction's assessment: its FSRB, when it made its high-level political commitment, its MER adoption date where the statement gives one, its action-plan status, and the action-plan items quoted verbatim.
+[`data/fatf-assessments.json`](data/fatf-assessments.json) holds the FATF lists from the [30 October 2026 statements](https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html) (plenary of 28–30 October 2026), with each jurisdiction's assessment: its FSRB, when it made its high-level political commitment, its MER adoption date where the statement gives one, its action-plan status, and the action-plan items quoted verbatim.
 
 - **Black list** (High-Risk Jurisdictions subject to a Call for Action), 3 jurisdictions: DPRK and Iran (call for countermeasures); Myanmar (call for enhanced due diligence).
-- **Grey list** (Jurisdictions under Increased Monitoring), 22 jurisdictions: Angola, Bolivia, Bosnia and Herzegovina, Bulgaria, Cameroon, Côte d'Ivoire, Democratic Republic of the Congo, Haiti, Iraq, Kenya, Kuwait, Lao PDR, Lebanon, Monaco, Nepal, Papua New Guinea, South Sudan, Syria, Venezuela, Vietnam, Virgin Islands (UK) and Yemen.
-- The FATF found that Bulgaria, Côte d'Ivoire, the DRC and Monaco had substantially completed their action plans, which warrants an on-site assessment. Algeria and Namibia were removed in June 2026.
+- **Grey list** (Jurisdictions under Increased Monitoring), 18 jurisdictions: Angola, Bolivia, Bosnia and Herzegovina, Cameroon, Haiti, Iraq, Kenya, Kuwait, Lao PDR, Lebanon, Nepal, Papua New Guinea, South Sudan, Syria, Venezuela, Vietnam, Virgin Islands (UK) and Yemen.
+- Bulgaria, Côte d'Ivoire, the DRC and Monaco were [removed on 30 October 2026](https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions/increased-monitoring-october-2026.html). Algeria and Namibia were removed in June 2026.
 
-The register's `fatf` field marks each listed country, and the MCP server serves the file as `hawkeye://reference/fatf-assessments`. A test fails if this file, the register and the risk-scoring list [`data/jurisdiction-risk.json`](data/jurisdiction-risk.json) disagree. Update all three after every FATF plenary (February, June and October).
+The register's `fatf` field marks each listed country, and the MCP server serves the file as `hawkeye://reference/fatf-assessments`. A test fails if this file, the register and the risk-scoring list [`data/jurisdiction-risk.json`](data/jurisdiction-risk.json) disagree. Update all three after every FATF plenary (February, June and October). The FATF Watchdog turns red when the lists it last recorded differ from the risk-scoring list.
 
 ### Other public country indicators (context, not scored)
 
@@ -267,11 +267,11 @@ wired into CI). Full reference: [`docs/mcp-server.md`](docs/mcp-server.md).
 
 | Factor | Scoring |
 |---|---|
-| Jurisdiction of incorporation & operation | Per-country score (1 Low / 2 Medium / 3 High) from the embedded country list |
+| Jurisdiction of incorporation & operation | Per-country score (1 Low / 2 Medium / 3 High) from the embedded country list, which follows the firm's Excel risk assessment |
 | Nature & complexity of business activities | Per-activity score (Regulated Financial Entities = 1; trading, mining, refining, jewellery, wholesale/pawn = 3) |
 | Ownership, control & compliance (11 questions) | Yes = 3, No = 1 - except *AML/CFT control adequacy*, which is inverted (Yes = 1, No = 3) |
 | Onboarding channel | In-person = 1, Remote / non-face-to-face = 3 |
-| Operational history & relationship duration | < 1 year = 3, 1 year = 2, 2+ years = 1 |
+| Operational history & relationship duration | < 1 year = 3, 1 to < 1.5 years = 2, 1.5+ years = 1 (decimals accepted) |
 | Supply chain - recycled sources (×3 suppliers) | Per-material score 0–3 (e.g. LBMA Good Delivery = 1, gold-processing chemicals = 3) |
 | Supply chain - mined sources (×3 suppliers) | LSM / MSM = 2, ASM (artisanal) = 3, N/A = 0 |
 
@@ -279,8 +279,8 @@ wired into CI). Full reference: [`docs/mcp-server.md`](docs/mcp-server.md).
 
 | Total score | Band | Outcome | Suggested review cycle |
 |---|---|---|---|
-| 0–19 | **CDD** | Customer Due Diligence | 12 months |
-| 20–22 | **SDD** | Simplified Due Diligence review | 6 months |
+| 0–20 | **CDD** | Customer Due Diligence | 12 months |
+| 21–22 | **SDD** | Simplified Due Diligence review | 6 months |
 | 23+ | **EDD** | Enhanced Due Diligence | 3 months |
 
 Review cycles follow the firm's Know Your Customer procedure: low-risk customers are reviewed at least every 12 months, medium-risk every 6 months, and high-risk at least every 3 months with EDD.
@@ -295,14 +295,15 @@ The numeric score is always displayed unchanged; the operative outcome is layere
 - Sanctions - the legal entity itself
 - Terrorist financing connections
 - Proliferation financing connections
+- Forbidden jurisdiction (Iran, North Korea, Myanmar): no business, EDD does not apply. The freeze-and-report step is for the designated-party answers above, not for this one.
 
 **2 · Mandatory EDD floor.** When not prohibited, any of the following forces **EDD** regardless of the total score:
 
 | Trigger | Basis |
 |---|---|
 | PEP exposure = Yes | FATF Recommendation 12 |
-| Jurisdiction on the FATF call-for-action list (Iran, North Korea, Myanmar) | FATF public statements |
-| Any mined source = ASM **and** jurisdiction risk score 3 | OECD Due Diligence Guidance, Annex II red flag |
+| Jurisdiction carrying the FATF call-for-action flag (the three listed today are already prohibited above) | FATF public statements |
+| Any mined source = ASM **and** jurisdiction risk score 3 or flagged high-risk | OECD Due Diligence Guidance, Annex II red flag |
 
 **3 ·** Otherwise the numeric band applies.
 

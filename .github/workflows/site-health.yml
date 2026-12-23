@@ -48,9 +48,13 @@ jobs:
           # ('HAWKEYE STERLING', line ~528) and title ('Hawkeye Sterling — Entity
           # Risk Assessment', the <title>) are the real source strings — same
           # assertions ci.yml uses against this index.html.
-          for s in 'HAWKEYE STERLING' 'Entity Risk Assessment' 'CDD — Customer Due Diligence' 'stroke-dasharray: 250.8, 600'; do
+          for s in 'HAWKEYE STERLING' 'Entity Risk Assessment' 'CDD — Customer Due Diligence'; do
             grep -q "$s" /tmp/dom.html || { echo "MISSING: $s"; exit 1; }
           done
+          # The gauge must show a computed opening score: 18 (237.6) now, or 19
+          # (250.8) on a deploy from before the supplier default was removed.
+          # Which version is live is Site Currency's check, not an outage.
+          grep -qE 'stroke-dasharray: (237\.6|250\.8), 600' /tmp/dom.html || { echo "MISSING: computed gauge"; exit 1; }
           echo "live site healthy — renders and computes"
       - name: Alert in Asana
         if: failure()

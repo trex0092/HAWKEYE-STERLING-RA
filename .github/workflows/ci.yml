@@ -295,10 +295,10 @@ jobs:
             --virtual-time-budget=5000 \
             --dump-dom "file://$PWD/index.html" > /tmp/dom.html || echo "chrome exit tolerated; asserting content"
           test -s /tmp/dom.html
-          for s in 'HAWKEYE STERLING' 'Entity Risk Assessment' 'CDD — Customer Due Diligence' 'stroke-dasharray: 250.8, 600' 'AI Risk Advisor'; do
+          for s in 'HAWKEYE STERLING' 'Entity Risk Assessment' 'CDD — Customer Due Diligence' 'stroke-dasharray: 237.6, 600' 'AI Risk Advisor'; do
             grep -q "$s" /tmp/dom.html || { echo "MISSING: $s"; exit 1; }
           done
-          echo "smoke ok — app renders, engine computes 19/CDD, gauge wired, advisor present"
+          echo "smoke ok — app renders, engine computes 18/CDD, gauge wired, advisor present"
       - name: Browser smoke test (motion enabled — animation paths)
         run: |
           # Second run without prefers-reduced-motion exercises the gauge draw-in
