@@ -1618,9 +1618,19 @@ function qType(id){
 }
 function onField(section, key, val) {
   if(section==='meta' && key==='ref'){
-    /* Renaming the reference MOVES its register entry instead of duplicating it. */
+    /* Renaming the reference MOVES its register entry instead of duplicating it.
+       Called on commit (change), never per keystroke: typing RA-10 passes through
+       RA-1, and each step used to delete or overwrite whichever customer was filed
+       under it. A reference that belongs to another filed assessment is refused. */
     const prev = String(state.meta.ref||'').trim(), next = String(val||'').trim();
-    if(prev && prev!==next) regDelete(prev);
+    if(prev===next) return;
+    if(!next || regAll()[next]){
+      $('refInput').value = state.meta.ref;
+      toast(next ? 'Reference '+next+' already belongs to a filed assessment — kept '+prev : 'A reference is required — kept '+prev);
+      return;
+    }
+    val = next;
+    if(prev) regDelete(prev);
   }
   state[section][key] = val;
   if(section==='entity' && (key==='principals' || key==='name')) renderUboGraph();
@@ -1649,6 +1659,13 @@ function buildNarrative(){
     'a medium risk jurisdiction under our country risk assessment',
     'a high risk jurisdiction under our country risk assessment'][isHighRiskCountry(jC) ? 3 : jScore];
   const score = a.total + ' / 30+';
+  /* Answers that raise a concern. The text below must never say a check was
+     cleared when the assessment itself records the opposite. */
+  const raised = QUESTIONS_OC.filter(q => q.id==='aml' ? s.questions[q.id]==='No' : s.questions[q.id]==='Yes');
+  const has = id => raised.some(q => q.id===id);
+  const concerns = raised.length ? ' The assessment records the following answers that need an explanation: '
+    + raised.map(q => q.ref + ' ' + q.short + ' (' + s.questions[q.id] + ')').join('; ')
+    + '. [Officer to record the facts, the evidence reviewed and the conclusion for each.]' : '';
   let t;
   if(a.prohibited && countryOnlyProhibition(a)){
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + '. The customer is based in ' + s.entity.jurisdiction
@@ -1658,16 +1675,24 @@ function buildNarrative(){
       + a.escalations.filter(e=>e.level==='prohibit').map(e=>e.reason).join('; ')
       + '. The relationship is prohibited under our ' + POLICIES.TFS + ' and our ' + POLICIES.RAS + '. We will not onboard or continue with this customer. Funds are frozen where held, and the Compliance Officer will decide whether a report must be filed with the Financial Intelligence Unit under Federal Decree-Law No. (10) of 2025 and the Cabinet Decision on Targeted Financial Sanctions. No review date is set because the relationship is declined. This note is kept as the record of our decision.';
   } else if(a.outcome==='CDD'){
-    t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the low risk band. The customer operates from ' + jurWord + ', and its licensed activity is within the sectors accepted by our ' + POLICIES.RAS + '. Screening for sanctions, PEP and adverse media was completed and cleared before onboarding under our ' + POLICIES.TFS + '. We found no concerns under our ' + POLICIES.SOFW + ', and the declared material sources fall within our ' + POLICIES.RS + '. Standard due diligence applies. We will review the file at least every twelve months, re-screen the customer annually, and bring the review forward if anything changes, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the low risk cycle. The relationship is within our risk appetite and is approved. This note is kept as the record of our decision.';
+    t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the low risk band. The customer operates from ' + jurWord + ', and its licensed activity is within the sectors accepted by our ' + POLICIES.RAS + '.'
+      + (has('adverse') || has('pep') ? '' : ' Screening for sanctions, PEP and adverse media was completed and cleared before onboarding under our ' + POLICIES.TFS + '.')
+      + (has('sof') ? '' : ' We found no concerns under our ' + POLICIES.SOFW + '.')
+      + concerns
+      + ' The declared material sources fall within our ' + POLICIES.RS + '. Standard due diligence applies. We will review the file at least every twelve months, re-screen the customer annually, and bring the review forward if anything changes, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the low risk cycle. ' + (raised.length ? '[Decision to be recorded once the answers above are resolved.]' : 'The relationship is within our risk appetite and is approved.') + ' This note is kept as the record of our decision.';
   } else if(a.outcome==='SDD'){
     /* SDD can be reached numerically (21-22) or by an analyst override from CDD
        (score 20 or below) — the band sentence must state the band the numbers
        actually support, and the override path must appear in the record. */
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the ' + (a.numericBand==='CDD' ? 'low' : 'medium') + ' risk band.'
       + (a.analystOv ? ' The outcome was raised from ' + a.analystOv.from + ' by an analyst override: ' + a.analystOv.reason + '.' : '')
-      + ' Some factors raise the profile, such as the jurisdiction, the business activity, the material sources or the length of trading history. Screening was completed and cleared under our ' + POLICIES.TFS + ', the source of funds is verifiable under our ' + POLICIES.SOFW + ', and the activity remains within the sectors accepted by our ' + POLICIES.RAS + '.'
+      + ' Some factors raise the profile, such as the jurisdiction, the business activity, the material sources or the length of trading history.'
+      + (has('adverse') || has('pep') ? '' : ' Screening was completed and cleared under our ' + POLICIES.TFS + '.')
+      + (has('sof') ? '' : ' The source of funds is verifiable under our ' + POLICIES.SOFW + '.')
+      + concerns
+      + ' The activity remains within the sectors accepted by our ' + POLICIES.RAS + '.'
       + (a.total===22 ? ' The score is one point below the high risk threshold, so a change in a single factor will raise the required diligence.' : '')
-      + ' Simplified due diligence applies, with closer monitoring where needed. We will review the file every six months, or sooner if a trigger event occurs, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the medium risk cycle. We continue the relationship on a conditional basis under our ' + POLICIES.RCP + '. This note is kept as the record of our decision.';
+      + ' Simplified due diligence applies, with closer monitoring where needed. We will review the file every six months, or sooner if a trigger event occurs, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the medium risk cycle. ' + (raised.length ? '[Decision to be recorded once the answers above are resolved.]' : 'We continue the relationship on a conditional basis under our ' + POLICIES.RCP + '.') + ' This note is kept as the record of our decision.';
   } else {
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the high risk band.'
       + (a.escalations.length ? ' This includes a mandatory escalation: ' + a.escalations.map(e=>e.reason).join('; ') + '.' : '')
@@ -1677,7 +1702,10 @@ function buildNarrative(){
          contradict the escalation recorded above. */
       + ' The main concerns come from factors such as the jurisdiction, the material sources, the delivery channel or the ownership structure. The customer is '
       + ((jC && jC.cfa) ? 'based in a FATF call-for-action (blacklisted) jurisdiction, which drives the escalation above' : 'not based in a FATF blacklisted country')
-      + ', screening returned no matches on the UN, EU, OFAC or UAE lists under our ' + POLICIES.TFS + ', and the source of funds can be verified, so we may continue under enhanced controls within our ' + POLICIES.RAS + '. Enhanced due diligence applies and senior management approval is recorded. We verify the owners and controllers under our ' + POLICIES.UBO + ', obtain documents that support the source of funds and wealth, and carry out enhanced checks under our ' + POLICIES.RS + '. We will review the file at least every three months, or immediately if a trigger event occurs, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the high risk cycle. Approved by [MLRO name] on [DD/MM/YYYY]. This note is kept as the record of our decision.';
+      + ', screening returned no matches on the UN, EU, OFAC or UAE lists under our ' + POLICIES.TFS
+      + (has('sof') ? '.' : ', and the source of funds can be verified' + (raised.length ? '.' : ', so we may continue under enhanced controls within our ' + POLICIES.RAS + '.'))
+      + concerns
+      + ' Enhanced due diligence applies and ' + (raised.length ? '[senior management approval to be recorded]' : 'senior management approval is recorded') + '. We verify the owners and controllers under our ' + POLICIES.UBO + ', obtain documents that support the source of funds and wealth, and carry out enhanced checks under our ' + POLICIES.RS + '. We will review the file at least every three months, or immediately if a trigger event occurs, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the high risk cycle. Approved by [MLRO name] on [DD/MM/YYYY]. This note is kept as the record of our decision.';
   }
   return t.replace(/—/g, '-'); /* narrative stays em-dash free per client style */
 }
@@ -2262,8 +2290,18 @@ function mirrorPush(){
   try{
     const p = mirrorPayload();
     if(!p.register.length && !p.audit.length) return;
-    fetch(ASANA_MIRROR_EP, {method:'POST', headers: fnHeaders(), body: JSON.stringify(p)}).then(()=>{}).catch(()=>{});
+    fetch(ASANA_MIRROR_EP, {method:'POST', headers: fnHeaders(), body: JSON.stringify(p)})
+      .then(r=>mirrorResult(!!(r && r.ok), r && r.status)).catch(()=>mirrorResult(false, 0));
   }catch(e){}
+}
+/* A backup that stops must be seen. Said once per failure, not on every save. */
+let _mirrorFailed = false;
+function mirrorResult(ok, status){
+  if(ok){ _mirrorFailed = false; return; }
+  if(_mirrorFailed) return;
+  _mirrorFailed = true;
+  auditAppend('mirror.failed', status ? 'HTTP '+status : 'network');
+  toast('⚠ Asana backup failed'+(status ? ' ('+status+')' : '')+' — records are saved on this device only');
 }
 function mirrorBeacon(){
   if(typeof navigator==='undefined') return;
@@ -2394,8 +2432,17 @@ function regRender(){
    BATCH SCREENING (CSV triage — pure helpers + UI)
 ══════════════════════════════════════════ */
 /* RFC4180-ish CSV → { headers, rows:[{lower-cased-header: value}] }. */
+/* Text pasted from Word, a PDF or a web page carries curly quotes, non-breaking
+   spaces and invisible characters. A curly quote did not group "Al Noor, LLC",
+   so its columns shifted. (Idea from firecrawl/open-lovable, MIT: sanitizeQuotes.) */
+function cleanPastedText(text){
+  return String(text==null?'':text)
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/[\u00A0\u2007\u202F]/g, ' ')
+    .replace(/[\u200B\u2060\uFEFF]/g, '');
+}
 function batchParseCsv(text){
-  const s = String(text==null?'':text);
+  const s = cleanPastedText(text);
   const grid = [];
   let row = [], field = '', inQ = false;
   for(let i=0;i<s.length;i++){
@@ -2405,12 +2452,15 @@ function batchParseCsv(text){
       else field += c;
       continue;
     }
-    if(c==='"'){ inQ = true; continue; }
+    /* A quote opens a quoted field only at the field's start (RFC 4180). In the
+       middle (Al Noor 5" Bars) it is text; it used to swallow every later row. */
+    if(c==='"' && field.trim()===''){ inQ = true; field = ''; continue; }
     if(c===','){ row.push(field); field=''; continue; }
     if(c==='\r'){ continue; }
     if(c==='\n'){ row.push(field); grid.push(row); row=[]; field=''; continue; }
     field += c;
   }
+  if(inQ) return { headers:[], rows:[], error:'A quoted field is never closed, so the rows after it cannot be read. Nothing was scored.' };
   if(field.length || row.length){ row.push(field); grid.push(row); }
   const nonEmpty = grid.filter(r => r.some(c => String(c).trim()!==''));
   if(!nonEmpty.length) return { headers:[], rows:[] };
@@ -2462,29 +2512,71 @@ function mapBatchRow(o){
     ...batchFlags(o)
   };
 }
+/* Batch files carry hand-typed names; the risk data has one formal name each.
+   An exact-match lookup scored a plain "Iran" as Low. Compared without case,
+   accents, punctuation or a leading "the". */
+const BATCH_COUNTRY_ALIASES = {
+  'iran':'Islamic Republic of Iran', 'iran islamic republic of':'Islamic Republic of Iran', 'ir':'Islamic Republic of Iran', 'irn':'Islamic Republic of Iran',
+  'dprk':'North Korea', 'd p r k':'North Korea', 'democratic peoples republic of korea':'North Korea', 'korea democratic peoples republic of':'North Korea', 'korea north':'North Korea', 'kp':'North Korea', 'prk':'North Korea',
+  'burma':'Myanmar', 'myanmar burma':'Myanmar', 'republic of the union of myanmar':'Myanmar', 'mm':'Myanmar', 'mmr':'Myanmar',
+  'uae':'United Arab Emirates', 'u a e':'United Arab Emirates', 'ae':'United Arab Emirates', 'emirates':'United Arab Emirates',
+  'uk':'United Kingdom', 'u k':'United Kingdom', 'gb':'United Kingdom', 'great britain':'United Kingdom',
+  'usa':'United States', 'us':'United States', 'u s':'United States', 'u s a':'United States', 'united states of america':'United States',
+  'russia':'Russian Federation', 'south korea republic of':'South Korea', 'republic of korea':'South Korea', 'korea republic of':'South Korea',
+  'laos':"Lao People's Democratic Republic", 'lao pdr':"Lao People's Democratic Republic",
+  'drc':'The Democratic Republic Of Congo', 'dr congo':'The Democratic Republic Of Congo', 'democratic republic of the congo':'The Democratic Republic Of Congo', 'congo democratic republic of the':'The Democratic Republic Of Congo',
+  'czechia':'Czech Republic', 'syrian arab republic':'Syria', 'viet nam':'Vietnam', 'turkiye':'Turkey', 'ksa':'Saudi Arabia'
+};
+function batchKey(v){
+  return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/['\u2018\u2019`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the /,'');
+}
+function batchResolve(kind, name){
+  if(effOf(kind, name)) return name;
+  const key = batchKey(name);
+  if(!key) return '';
+  const alias = kind==='countries' && Object.prototype.hasOwnProperty.call(BATCH_COUNTRY_ALIASES, key) ? BATCH_COUNTRY_ALIASES[key] : '';
+  if(alias && effOf(kind, alias)) return alias;
+  const hit = RD_KINDS[kind].list.find(x => batchKey(x.name)===key);
+  return hit ? hit.name : '';
+}
+/* Years must be a plain number, optionally with a unit. "6 months" used to be
+   read as 6 years, the lowest risk. Unreadable text scores as under a year. */
+function batchYears(raw, label, notes, fallback){
+  const v = String(raw==null?'':raw).trim();
+  if(!v){ notes.push(label + ' not supplied — scored as ' + fallback + ' years'); return fallback; }
+  const m = /^(\d+(?:\.\d+)?)\s*(years?|yrs?|y|months?|mths?|mos?)?\.?$/i.exec(v);
+  if(!m){ notes.push(label + ' value "' + v + '" not recognised — scored as under one year'); return 0; }
+  return parseYears(/^m/i.test(m[2]||'') ? parseFloat(m[1])/12 : m[1]);
+}
 /* Score one mapped row through computeAssessment by temporarily swapping the
    live state, then restoring it (synchronous; no renders fire in between). */
 function scoreBatchRow(m){
   const saved = state, notes = [];
+  let unknownCountry = false;
   try{
     /* defaultState() — NOT freshState(): freshState() calls newRef() which
        increments the persisted RA sequence (hsra.seq). Batch rows are never
        filed, so they must not consume real reference numbers. */
     const s = defaultState();
     s.entity.name = m.name || '';
-    if(m.jurisdiction){ s.entity.jurisdiction = m.jurisdiction; if(!effCountry(m.jurisdiction)) notes.push('jurisdiction not in risk data — scored low'); }
+    if(m.jurisdiction){ const known = batchResolve('countries', m.jurisdiction); s.entity.jurisdiction = known || m.jurisdiction; unknownCountry = !known; if(!known) notes.push('jurisdiction not in risk data — confirm the country'); }
     else notes.push('no jurisdiction provided — scored on the default');
-    if(m.activity){ s.profile.activity = m.activity; if(!effOf('activities', m.activity)) notes.push('activity not in risk data — scored low'); }
+    if(m.activity){ const known = batchResolve('activities', m.activity); s.profile.activity = known || m.activity; if(!known) notes.push('activity not in risk data — scored low'); }
     else notes.push('no activity provided — scored on the default');
     s.profile.onboard = m.onboard;
     (m.flagNotes || []).forEach(n => notes.push(n));
-    if(!isNaN(parseFloat(m.entityYears))) s.profile.entityYears = parseYears(m.entityYears);
-    if(!isNaN(parseFloat(m.relYears))) s.profile.relYears = parseYears(m.relYears);
+    s.profile.entityYears = batchYears(m.entityYears, 'entity years', notes, s.profile.entityYears);
+    s.profile.relYears = batchYears(m.relYears, 'relationship years', notes, s.profile.relYears);
     if(m.flags){ Object.keys(m.flags).forEach(k => { if(s.questions[k]!==undefined && m.flags[k]==='Yes') s.questions[k]='Yes'; }); }
     state = s;
     const r = computeAssessment();
+    const escalations = r.escalations.map(e=>e.reason);
+    /* An unidentified country cannot be cleared as low risk: it may be a
+       forbidden one spelled in a way the lookup does not know. */
+    if(unknownCountry) escalations.push('Jurisdiction "'+m.jurisdiction+'" not recognised — EDD until the country is confirmed');
     return { name:m.name||'', jurisdiction:s.entity.jurisdiction, activity:s.profile.activity,
-      total:r.total, outcome:r.outcome, prohibited:r.prohibited, escalations:r.escalations.map(e=>e.reason), notes };
+      total:r.total, outcome:(unknownCountry && !r.prohibited) ? 'EDD' : r.outcome, prohibited:r.prohibited, escalations, notes };
   } finally { state = saved; }
 }
 function scoreBatch(text){ return batchParseCsv(text).rows.map(o => scoreBatchRow(mapBatchRow(o))); }
@@ -2536,8 +2628,10 @@ function renderBatchResults(results){
 function runBatch(){
   const text = ($('batchInput') && $('batchInput').value) || '';
   if(!text.trim()){ toast('Paste CSV or choose a file first'); return; }
+  const parseError = batchParseCsv(text).error;
   batchResults = scoreBatch(text);
   renderBatchResults(batchResults);
+  if(parseError){ const box = $('batchRows'); if(box) box.innerHTML = '<div class="rd-empty">'+esc(parseError)+'</div>'; toast(parseError); }
   const c = $('batchCountLbl'); if(c) c.textContent = batchResults.length + ' entit' + (batchResults.length===1?'y':'ies') + ' scored';
   const prohibited = batchResults.filter(r=>r.prohibited).length;
   const m = $('batchMeta'); if(m) m.textContent = prohibited ? (prohibited + ' PROHIBITED') : '';

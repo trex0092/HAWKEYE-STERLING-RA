@@ -31,7 +31,9 @@ const MAX_FIELD = 2000; /* per-field length cap so one giant string can't bloat 
 
 /* ── pure helpers (exported for unit tests) ───────────────────────────────── */
 function buildNotes(kind, data){
-  const json = JSON.stringify(data, null, 2);
+  /* One row per line: readable in Asana without the indentation that used up a
+     third of the note limit. */
+  const json = Array.isArray(data) ? '[\n' + data.map(r => JSON.stringify(r)).join(',\n') + '\n]' : JSON.stringify(data, null, 2);
   return 'Automatic mirror of the in-app ' + kind + '. Do not edit by hand.\n'
     + 'Updated: ' + new Date().toISOString() + '\n\n'
     + SHEET_OPEN + '\n' + json + '\n' + SHEET_CLOSE;
@@ -81,7 +83,37 @@ function normalizeAudit(audit){
   }));
 }
 
+/* The backup is shared by every device, so a write MERGES. Replacing it let a new
+   or freshly cleared browser overwrite the whole register with an empty one.
+   The newer copy of a reference wins. A reference leaves the backup only when the
+   incoming activity log records its deletion after the stored copy was saved. */
+function mergeRegister(stored, incoming, audit){
+  const deletedAt = {};
+  audit.forEach(e => {
+    if(e.event === 'register.delete' && e.detail && !(deletedAt[e.detail] > e.ts)) deletedAt[e.detail] = e.ts;
+  });
+  const byRef = new Map();
+  stored.forEach(r => { if(!(deletedAt[r.ref] > r.savedAt)) byRef.set(r.ref, r); });
+  incoming.forEach(r => { const have = byRef.get(r.ref); if(!have || !(have.savedAt > r.savedAt)) byRef.set(r.ref, r); });
+  return [...byRef.values()];
+}
+function mergeAudit(stored, incoming){
+  const seen = new Map();
+  stored.concat(incoming).forEach(e => seen.set([e.ts, e.hash, e.event, e.ref, e.detail].join('|'), e));
+  return [...seen.values()].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0).slice(-1000);
+}
+/* Keep the newest activity rows that fit one note. The full log stays in the app;
+   refusing the write once it outgrew the note stopped the backup for good. */
+function fitAudit(rows){
+  let room = MAX_NOTES - 400, i = rows.length;
+  while(i > 0 && (room -= JSON.stringify(rows[i - 1]).length + 2) >= 0) i--;
+  return rows.slice(i);
+}
+
 exports._buildNotes = buildNotes;
+exports._mergeRegister = mergeRegister;
+exports._mergeAudit = mergeAudit;
+exports._fitAudit = fitAudit;
 exports._parseSheet = parseSheet;
 exports._normalizeRegister = normalizeRegister;
 exports._normalizeAudit = normalizeAudit;
@@ -164,18 +196,29 @@ const handle = async (event) => {
     if (!registerOk || !Array.isArray(payload.audit)) {
       return resp(400, { ok: false, error: 'write requires a register and an audit list' });
     }
-    const register = normalizeRegister(payload.register);
-    const audit = normalizeAudit(payload.audit);
+    const incoming = normalizeRegister(payload.register);
+    const incomingAudit = normalizeAudit(payload.audit);
+    const regTask = await findTask(token, project, REG_TASK);
+    const logTask = await findTask(token, project, LOG_TASK);
+    const storedReg = regTask ? parseSheet(regTask.notes) : [];
+    const storedLog = logTask ? parseSheet(logTask.notes) : [];
+    /* An unreadable note cannot be merged. This device's records may replace it;
+       an empty list must not. */
+    if (!Array.isArray(storedReg) && !incoming.length) {
+      return resp(502, { ok: false, error: 'backup note in Asana is unreadable (edited or truncated)' });
+    }
+    const register = mergeRegister(normalizeRegister(storedReg), incoming, incomingAudit);
+    const audit = fitAudit(mergeAudit(normalizeAudit(storedLog), incomingAudit));
     const regNotes = buildNotes('assessment register', register);
     const logNotes = buildNotes('activity log', audit);
-    if (regNotes.length > MAX_NOTES || logNotes.length > MAX_NOTES) {
-      return resp(413, { ok: false, error: 'backup too large for a single Asana note' });
-    }
+    const regFits = regNotes.length <= MAX_NOTES;
     /* Resolve the ACTIVITY LOG section once; a section problem must never lose a backup. */
     let section = null;
     try { section = await ensureSection(token, project, LOG_SECTION); } catch (e) { section = null; }
-    const r1 = await upsertTask(token, project, REG_TASK, regNotes, section);
-    const r2 = await upsertTask(token, project, LOG_TASK, logNotes, section);
+    /* The two notes are independent: an oversized register must not stop the log. */
+    const r1 = regFits ? await upsertTask(token, project, REG_TASK, regNotes, section, regTask) : null;
+    const r2 = await upsertTask(token, project, LOG_TASK, logNotes, section, logTask);
+    if (!r1) return resp(413, { ok: false, error: 'the register is too large for a single Asana note; it was NOT backed up' });
     if (!r1.ok || !r2.ok) return resp(502, { ok: false, error: 'asana write failed' });
     return resp(200, { ok: true, register: { gid: r1.gid }, audit: { gid: r2.gid }, counts: { register: register.length, audit: audit.length } });
   } catch (e) {
@@ -212,8 +255,7 @@ async function findTask(token, project, name) {
 /* Update the dedicated task in place, or create it if missing (no duplicates), then file it
    into `section`. Filing both places new tasks and self-heals existing ones a user dragged
    elsewhere; a section error must never lose the backup. */
-async function upsertTask(token, project, name, notes, section) {
-  const found = await findTask(token, project, name);
+async function upsertTask(token, project, name, notes, section, found) {
   let gid = null, updated = false;
   if (found && found.gid) {
     const upd = await api(token, 'PUT', '/tasks/' + found.gid, { data: { notes } });

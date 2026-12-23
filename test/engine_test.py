@@ -3920,6 +3920,69 @@ check("no overflow line at all when candidates fit (5 -> none)",
 # different people sharing a common Arabic given name. Where BOTH sides publish
 # a DOB and a nationality and BOTH disagree, the candidate cannot be the
 # customer — it leaves the primary queue but stays in the record.
+print("screen — 23 Dec 2026 bug review: hidden hits, dropped names, damaged state")
+screen.LIST_ENTRY_ATTRS.clear()
+screen._note_entry_attrs("Quillon Darzeth", ["1950"], ["Kuwait"], list_name="UN Consolidated")
+_c90 = {"name": "Quillon Darzeth", "dob": "1990", "nationality": "Pakistani"}
+check("an identity on one list never excludes a namesake on another",
+      screen.identity_exclusion_reason("Quillon Darzeth", _c90, list_name="UN Consolidated")
+      and screen.identity_exclusion_reason("Quillon Darzeth", _c90, list_name="UAE EOCN") is None)
+screen._note_entry_attrs("Quillon Darzeth", [], [], list_name="UN Consolidated")
+check("a same-named entry that publishes no identity keeps the hit in the queue",
+      screen.identity_exclusion_reason("Quillon Darzeth", _c90, list_name="UN Consolidated") is None)
+screen.LIST_ENTRY_ATTRS[screen.normalize("Vint Marla")] = {"dob": {"1950"}, "nationality": {"Iraq"}}
+screen.LIST_ENTRY_ATTRS[screen.normalize("Terrin Bo")] = {"dob": {"1950"}, "nationality": {"Syrian Arab Republic"}}
+check("a demonym or formal country name is not a different nationality",
+      screen.identity_exclusion_reason("Vint Marla", {"dob": "1990", "nationality": "Iraqi"}) is None
+      and screen.identity_exclusion_reason("Terrin Bo", {"dob": "1990", "nationality": "Syria"}) is None
+      and screen.identity_exclusion_reason("Terrin Bo", {"dob": "1990", "nationality": "Pakistani / Syrian"}) is None
+      and screen.identity_exclusion_reason("Terrin Bo", {"dob": "1990", "nationality": "Atlantis"}) is None
+      and screen.identity_exclusion_reason("Terrin Bo", {"dob": "1990", "nationality": "Pakistani"}))
+def _excl_pm(dob, lst="UN Consolidated"):
+    return [{"name": "Cust", "kyc": {"individuals": [{"name": "A B", "dob": dob, "nationality": "Pakistan"}]},
+             "hits": [{"list": lst, "matched_entry": "Bo Terrin", "score": 100,
+                       "subject_type": "INDIVIDUAL", "subject_name": "A B"}]}]
+screen._note_entry_attrs("Bo Terrin", ["1950"], ["Kuwait"], list_name="UN Consolidated")
+def _excl_run(pm, st, day):
+    screen.annotate_identity_exclusions(pm)
+    screen.classify_deltas(pm, [], [], st, day)
+    return screen.count_new_case_items(pm, [], [])
+_xs = {}
+check("correcting the KYC of an excluded hit opens its case, once",
+      [_excl_run(_excl_pm("1990"), _xs, "2026-12-01"), _excl_run(_excl_pm("1951"), _xs, "2026-12-02"),
+       _excl_run(_excl_pm("1951"), _xs, "2026-12-03")] == [0, 1, 0])
+_xs = {}
+_excl_run(_excl_pm("1990", "UAE EOCN"), _xs, "2026-12-01")
+for _r in _xs.values():
+    _r.pop("excl")
+check("a hit the old rule had hidden opens its case; an ordinary standing hit does not",
+      _excl_run(_excl_pm("1990", "UAE EOCN"), dict(_xs), "2026-12-02") == 1
+      and _excl_run(_excl_pm("1951", "UAE EOCN"), {k: dict(v, **{}) for k, v in _xs.items() if v.pop("excl", 1) is not None}, "2026-12-02") == 0)
+check("plural owner labels are screened, each party on the line",
+      screen._individuals_union([], "UBOs: Quillon Darzeth") == ["Quillon Darzeth"]
+      and {"Marla Vint", "Bo Terrin"} <= set(screen._individuals_union([], "Shareholders: Marla Vint and Bo Terrin"))
+      and screen.extract_entity_owners("Shareholders: Velmori Trading, LLC") == ["Velmori Trading, LLC"])
+check("short notes, Pepper and Vecchia are screened",
+      [screen.extract_individuals("Name: " + n) for n in ("Quillon Darzeth", "JOHN PEPPER", "Marco Vecchia", "N/A pending")]
+      == [["Quillon Darzeth"], ["JOHN PEPPER"], ["Marco Vecchia"], []]
+      and screen.extract_individuals("Name: Bo Terrin PEP: No") == ["Bo Terrin"])
+check("a corporate shareholder on a Name: line is screened as an owner",
+      screen.extract_entity_owners("Individual 2\nName: Velmori Holdings LLC\nShares: 60%") == ["Velmori Holdings LLC"])
+_ps23 = {"UN": [(screen.normalize(n), n) for n in ("Sberbank", "Al Sharq General Trading Velmori")]}
+def _pay23(pay):
+    return payment_screen.screen_payment(pay, _ps23, matcher=screen.screen_name, normalizer=screen.normalize)["outcome"]
+check("a one-word name shaped like a BIC is still screened, on a party or a bank line",
+      all(_pay23(payment_screen.parse_register_entry("T", "Originator: Bo Terrin\n%s: Sberbank" % k)).startswith("STOP")
+          for k in ("Beneficiary", "Beneficiary bank")))
+check("an MT103 name that runs onto a second line is screened in full",
+      _pay23(payment_screen.parse_mt103(":20:T\n:32A:261201AED100,\n:50K:Bo Terrin\n:59:/1\nAl Sharq General Trading\nVelmori\nDubai\n")).startswith("STOP"))
+with _tf_cache.TemporaryDirectory() as _bd:
+    _bf = os.path.join(_bd, "s.json")
+    open(_bf, "w").write('[{"subj')
+    screen.update_adverse_evidence([{"subject_name": "X", "articles": [{"title": "T"}]}], "2026-12-23", path=_bf)
+    _cov = monitoring.check_source_coverage({"un": {"count": 1, "tier": "core"}}, "2026-12-23", path=_bf)
+    check("a damaged evidence log or coverage baseline is reported and left alone",
+          open(_bf).read() == '[{"subj' and _cov["alarms"] and not _cov["updated"])
 print("screen — identity-based exclusion (demotion, not suppression)")
 screen.LIST_ENTRY_ATTRS.clear()
 screen.LIST_ENTRY_ATTRS[screen.normalize("KHAN, Mohammed")] = {

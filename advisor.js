@@ -503,7 +503,12 @@ function renderRegGroups(){
 function splitList(s){ return String(s||'').split(',').map(x=>x.trim()).filter(Boolean); }
 function stripEmoji(s){ return String(s||'').replace(/^[^\p{L}\p{N}]+/u,'').trim(); }
 const TOOL_BAND = {CDD:'Customer Due Diligence', SDD:'Simplified Due Diligence', EDD:'Enhanced Due Diligence', PROHIBITED:'Prohibited — do not onboard'};
-const TOOL_CFA = {IR:'Iran', KP:'North Korea', MM:'Myanmar', IRAN:'Iran', 'NORTH KOREA':'North Korea', MYANMAR:'Myanmar'};
+/* Countries the firm does no business with (the assessment app marks the same three
+   as forbidden). Keys are compared without case, punctuation or a leading THE. */
+const TOOL_CFA = {IR:'Iran', IRN:'Iran', IRAN:'Iran', 'ISLAMIC REPUBLIC OF IRAN':'Iran', 'IRAN ISLAMIC REPUBLIC OF':'Iran',
+  KP:'North Korea', PRK:'North Korea', DPRK:'North Korea', 'D P R K':'North Korea', 'NORTH KOREA':'North Korea', 'KOREA NORTH':'North Korea', 'DEMOCRATIC PEOPLES REPUBLIC OF KOREA':'North Korea',
+  MM:'Myanmar', MMR:'Myanmar', MYANMAR:'Myanmar', BURMA:'Myanmar', 'MYANMAR BURMA':'Myanmar'};
+function toolCountry(s){ return TOOL_CFA[String(s||'').toUpperCase().replace(/['\u2019]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^THE /,'')]; }
 const CITED_FRAMEWORK = [
   {ref:'UAE Federal Decree-Law No. 10 of 2025', note:'AML/CFT framework — CDD, record-keeping, STR and targeted financial sanctions.'},
   {ref:'Cabinet Resolution No. (134) of 2025', note:'Implementing regulation (Executive Regulations of FDL 10/2025) — risk-based procedures and reporting obligations.'},
@@ -539,12 +544,12 @@ function escalationRun(v){
   const pepRaw = (v.pep||'').trim();
   const pep = NEGATION.test(pepRaw) ? '' : pepRaw;
   const jur = splitList(v.jurisdictions).map(s=>s.toUpperCase());
-  const score = parseInt(v.risk,10), cfa = jur.filter(j=>TOOL_CFA[j]);
+  const score = parseInt(v.risk,10), cfa = [...new Set(jur.map(toolCountry).filter(Boolean))];
   const triggers = [], rank = {CDD:0, SDD:1, EDD:2};
   let prohibited = false, floor = 'CDD';
   if(sanctions.length){ prohibited = true; triggers.push({label:'Designated-party / sanctions exposure: '+sanctions.join(', '), ref:'FATF Rec. 6 · UAE Cabinet Decision 74/2020 (TFS)'}); }
   if(pep){ floor = 'EDD'; triggers.push({label:'PEP exposure — '+pep, ref:'FATF Rec. 12'}); }
-  if(cfa.length){ floor = 'EDD'; triggers.push({label:'FATF call-for-action jurisdiction: '+cfa.map(c=>TOOL_CFA[c]).join(', '), ref:'FATF Rec. 19'}); }
+  if(cfa.length){ prohibited = true; triggers.push({label:'FATF call-for-action jurisdiction, no business: '+cfa.join(', '), ref:'FATF Rec. 19 · Firm risk assessment'}); }
   const band = isNaN(score) ? null : score>=70 ? 'EDD' : score>=40 ? 'SDD' : 'CDD';
   if(band) triggers.push({label:'Risk score '+score+'/100 → '+band+' band', ref:'Firm risk-scoring methodology'});
   if(typ.length) triggers.push({label:'Typologies present: '+typ.join(', ')+' — assess for suspicion', ref:'FATF typologies · STR consideration (FATF Rec. 20)'});
@@ -552,12 +557,18 @@ function escalationRun(v){
   if(rank[floor] > rank[computed]) computed = floor;
   const outcome = prohibited ? 'PROHIBITED' : computed;
   const tone = (outcome==='PROHIBITED'||outcome==='EDD') ? 'high' : outcome==='SDD' ? 'med' : 'low';
-  const summary = outcome==='PROHIBITED'
+  /* A forbidden country alone is a business decision, not a designated-party match. */
+  const countryOnly = outcome==='PROHIBITED' && !sanctions.length;
+  const summary = countryOnly
+    ? 'The firm does no business with '+cfa.join(', ')+'. Do not onboard '+subject+'; enhanced due diligence does not make the relationship acceptable.'
+    : outcome==='PROHIBITED'
     ? 'Designated-party exposure makes the relationship prohibited. Do not onboard '+subject+'; freeze any funds held and report to the FIU.'
     : outcome==='EDD' ? 'Enhanced due diligence is mandatory for '+subject+' before the relationship proceeds, driven by the triggers below.'
     : outcome==='SDD' ? 'Standard-plus (simplified) due diligence with enhanced monitoring is indicated for '+subject+'.'
     : 'Standard customer due diligence is sufficient for '+subject+' on the signals provided.';
-  const actions = outcome==='PROHIBITED'
+  const actions = countryOnly
+    ? ['Do not onboard or continue the relationship.','Screen the subject and its owners against the sanctions lists; a match starts the freeze and report procedure.','Record the decision and notify the MLRO.']
+    : outcome==='PROHIBITED'
     ? ['Do not onboard or continue the relationship.','Freeze funds where held; do not tip off.','File a suspicious-transaction report with the UAE FIU via goAML.','Record the prohibition decision and notify the MLRO.']
     : outcome==='EDD' ? ['Obtain senior-management / MLRO approval before onboarding.','Establish source of wealth and source of funds.','Apply enhanced ongoing monitoring; set a 3-month review.', typ.length?'Assess the flagged typologies and file an STR if suspicion is established.':'Document the EDD rationale on file.']
     : outcome==='SDD' ? ['Complete standard CDD with enhanced transaction monitoring.','Set a 6-month review cadence.','Re-rate on any material change in the signals.']

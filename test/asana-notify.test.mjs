@@ -1,7 +1,7 @@
 /* Offline unit tests for the pure parts of scripts/asana-notify.mjs — the
    shared transient-failure policy (retry classification + backoff) and the
    re-run duplicate guard used by every monitoring delivery stream. */
-import {
+import { changeTag,
   asana, isRetryable, retryDelayMs, resolveAsanaTimeoutMs, ASANA_TIMEOUT_DEFAULT_MS, publicAsanaRejection, findRecentDuplicate, findDateScopedDailyDuplicates,
   esc, buildHtmlBody, notifyAsana,
   fitAsanaHtml, ASANA_HTML_MAX_BYTES, fitAsanaText, fitAsanaName, ASANA_NAME_MAX_BYTES,
@@ -1028,5 +1028,15 @@ check('a sectionless mirror still joins the project',
     && /ASANA_MIRROR_PROJECT_GID && !gapOnly/.test(wn));
 }
 
+{
+  const ofac = [{ id:'ofac', status:'changed', newHash:'aa' }], un = [{ id:'un', status:'changed', newHash:'bb' }];
+  const title = 'Sanctions Watch — 1 list change', now = Date.parse('2026-12-23T12:00:00Z');
+  const filed = [{ name: title + ' · ' + changeTag(ofac), created_at:'2026-12-23T10:00:00Z' }];
+  check('a different list change within 6h is not taken for a re-run',
+    findRecentDuplicate(filed, title + ' · ' + changeTag(un), now) === null
+    && findRecentDuplicate(filed, title + ' · ' + changeTag([...ofac]), now) === filed[0]);
+  check('the change tag is stable in any order and empty without changes',
+    changeTag([...ofac, ...un]) === changeTag([...un, ...ofac]) && changeTag([]) === '');
+}
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

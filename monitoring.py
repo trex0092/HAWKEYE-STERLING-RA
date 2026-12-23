@@ -353,8 +353,14 @@ def check_source_coverage(list_meta, today, path=None):
     list_meta: {key: {count, tier}}  (as produced by load_all_lists)
     """
     p = path or COVERAGE_STATE_PATH
-    state = _load(p, {})
+    state = _load(p, None)
     if not isinstance(state, dict):
+        if os.path.exists(p):
+            # Resetting the baseline here would hide a truncated list: with no
+            # history there is nothing to compare today's count to.
+            return {"alarms": ["list coverage baseline is unreadable — today's list sizes were NOT "
+                               "compared to their history; treat sanctions as DEGRADED until it is restored"],
+                    "drops": [], "updated": False}
         state = {}
     alarms, drops = [], []
     for key, meta in (list_meta or {}).items():

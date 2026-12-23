@@ -154,9 +154,13 @@ def _mt_party(role, option, value):
         names = [ln[2:] for ln in lines if ln.startswith("1/")]
         ctry = next((ln[2:4] for ln in lines if ln.startswith("3/")), "")
         return _party(role, name=" ".join(names), country=ctry, source=f":{_tag(role)}F:")
-    # K / D / no letter: [/account] then name, then address lines.
-    return _party(role, name=account_free[0] if account_free else "",
-                  source=f":{_tag(role)}{option}:")
+    # K / D / no letter: [/account] then name, then address lines. The message
+    # does not mark where the name ends, so a long name can run onto line 2.
+    party = _party(role, name=account_free[0] if account_free else "",
+                   source=f":{_tag(role)}{option}:")
+    if len(account_free) > 1:
+        party["name_continued"] = _clean(" ".join(account_free[:2]))
+    return party
 
 
 def _tag(role):
@@ -503,8 +507,11 @@ def parse_register_entry(name, notes):
         for key, val in entries:
             ctry = countries.get(key, "")
             party = {"role": role}
-            if _BIC_RE.match(val.upper()):
+            # Only a bank line can hold a BIC. "Sberbank" has the shape of one, so
+            # a bank line keeps the text for matching too.
+            if role in _AGENT_ROLES and _BIC_RE.match(val.upper()):
                 party["bic"] = val.upper()
+                party["bic_text"] = val
             else:
                 party["name"] = val
             if len(ctry) == 2 and ctry.isalpha():
@@ -644,6 +651,11 @@ def screen_payment(payment, all_lists, *, jurisdiction_table=None, lists_degrade
             rec["name_screened"] = False
             rec["note"] = ("BIC only — name not supplied, so not name-screened; country checked"
                            if p.get("bic") and not name else "no screenable name supplied")
+        # Extra spellings only ever ADD hits to the ones on the name itself.
+        for extra in (p.get("name_continued"), p.get("bic_text")):
+            seen = {(h.get("list"), h.get("matched_entry")) for h in rec["hits"]}
+            rec["hits"] = rec["hits"] + [h for h in (matcher(extra, all_lists) or [] if extra else [])
+                                         if (h.get("list"), h.get("matched_entry")) not in seen]
         if name and (short or (unscreenable is not None and unscreenable(name))):
             rec["unscreenable"] = True
             rec["note"] = ("name not auto-screenable (non-Latin script or too short) — "
@@ -657,7 +669,7 @@ def screen_payment(payment, all_lists, *, jurisdiction_table=None, lists_degrade
         if tier == "high" or (tier == "grey" and max_tier is None):
             max_tier = tier
         for h in rec["hits"]:
-            findings.append(f"{rec['label']} \"{p['name']}\" → {h.get('list')}: "
+            findings.append(f"{rec['label']} \"{p.get('name') or p.get('bic_text') or ''}\" → {h.get('list')}: "
                             f"\"{h.get('matched_entry')}\" {h.get('score')}%")
         if tier:
             findings.append(f"{rec['label']} in {where} — FATF "

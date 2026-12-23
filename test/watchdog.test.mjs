@@ -1,7 +1,7 @@
 /* Unit tests for the FATF watchdog's pure logic (no network).
    Usage: node test/watchdog.test.mjs */
 import { readFileSync } from 'node:fs';
-import { foldEntities, recordedPlenary, removalsStillNamed, loadBaseline, extractCountries, classifyCountries, diffLists, buildAlert, normalize, collectReviewsDue, extractSheet, snapshotAgeDays, SNAPSHOT_STALE_DAYS, assertPlausible, parseCdxTimestamps, listsIdentical, snapshotDate, fetchRetrying, snapshotUrls, appListDrift } from '../scripts/fatf-watchdog.mjs';
+import { main as fatfMain, foldEntities, recordedPlenary, removalsStillNamed, loadBaseline, extractCountries, classifyCountries, diffLists, buildAlert, normalize, collectReviewsDue, extractSheet, snapshotAgeDays, SNAPSHOT_STALE_DAYS, assertPlausible, parseCdxTimestamps, listsIdentical, snapshotDate, fetchRetrying, snapshotUrls, appListDrift } from '../scripts/fatf-watchdog.mjs';
 
 function throws(fn) { try { fn(); return false; } catch { return true; } }
 
@@ -212,6 +212,60 @@ check('injected text around a stamp cannot reach the file',
   check('removalsStillNamed: a "removed" name still spelt on the page is caught as parser loss; an absent one is not',
     JSON.stringify(removalsStillNamed('<li>Côte d&rsquo;Ivoire</li><li>Lao PDR</li>', ["Cote D'Ivoire", "Lao People's Democratic Republic", 'Algeria']))
       === JSON.stringify(["Cote D'Ivoire", "Lao People's Democratic Republic"]));
+  const names = a => a.map(c => '<li>' + c + '</li>').join('');
+  const fatfPage = (grey, delisted) => '<h2>High-risk jurisdictions subject to a Call for Action</h2>' + names(['Iran', 'Myanmar'])
+    + '<h2>Jurisdictions under increased monitoring</h2>' + names(grey)
+    + '<h2>Jurisdictions no longer subject to increased monitoring</h2>' + names(delisted);
+  check('removalsStillNamed: a country named only in the delisted section is a real delisting',
+    removalsStillNamed(fatfPage(['Kenya', 'Bolivia'], ['South Africa']), ['South Africa']).length === 0
+    && removalsStillNamed(fatfPage(['Kenya', 'South Africa'], []), ['South Africa']).join() === 'South Africa');
+  check('removalsStillNamed: a longer name does not stand in for a shorter one, and a move between lists is not a loss',
+    removalsStillNamed(fatfPage(['Nigeria'], []), ['Niger'], undefined, ['Nigeria']).length === 0
+    && removalsStillNamed(fatfPage(['Kenya'], []), ['Kenya'], undefined, ['Kenya']).length === 0);
+  {
+    /* End to end, on stubbed fetch and a scratch state directory. */
+    const { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const home = process.cwd(), realFetch = globalThis.fetch, dir = mkdtempSync(join(tmpdir(), 'fatf-'));
+    mkdirSync(join(dir, 'data'));
+    copyFileSync('app.js', join(dir, 'app.js'));
+    const held = ['Algeria', 'Angola', 'Bulgaria', 'Cameroon', 'Haiti', 'Kenya', 'Lebanon'];
+    const read = () => JSON.parse(readFileSync(join(dir, 'data/fatf-state.json'), 'utf8'));
+    const seedState = grey => writeFileSync(join(dir, 'data/fatf-state.json'), JSON.stringify({ black: ['Islamic Republic of Iran', 'Myanmar'], grey }));
+    const run = async (html, asanaStatus = 200) => {
+      const filed = [];
+      globalThis.fetch = async (u, o = {}) => {
+        if (String(u).includes('asana.com')) {
+          if (o.method === 'POST' && /\/tasks$/.test(String(u))) filed.push(JSON.parse(o.body).data.name);
+          return { ok: asanaStatus === 200, status: asanaStatus, headers: { get: () => null }, text: async () => '{}', json: async () => ({ data: o.method === 'POST' ? { gid: '1' } : [] }) };
+        }
+        return { ok: true, status: 200, url: String(u), headers: { get: () => null }, text: async () => html };
+      };
+      await fatfMain('check');
+      return filed;
+    };
+    process.chdir(dir);
+    try {
+      process.env.ASANA_ACCESS_TOKEN = 'stub';
+      seedState([...held, 'South Africa']);
+      const filed = await run(fatfPage([...held, 'Bolivia'], ['South Africa']));
+      check('FATF main: a delisting and an addition in one plenary are both alerted',
+        filed.length === 1 && filed[0].includes('Bolivia') && filed[0].includes('South Africa')
+        && read().grey.includes('Bolivia') && !read().grey.includes('South Africa'));
+      seedState([...held, 'South Africa']);
+      const garbled = fatfPage([...held, 'S o u t h Africa'], []);
+      const day = [await run(garbled), await run(garbled)];
+      check('FATF main: a name the parser keeps losing escalates to a monitoring-gap alert',
+        day[0].length === 0 && day[1].length === 1 && /monitoring GAP/.test(day[1][0]) && read().grey.includes('South Africa'));
+      const before = process.exitCode;
+      await run(garbled, 401);
+      check('FATF main: a gap alert that cannot be filed turns the run red', process.exitCode === 1);
+      process.exitCode = before;
+      await run(fatfPage([...held, 'South Africa'], []));
+      check('FATF main: reading the lists cleanly ends the gap', read().skipStreak === 0);
+    } finally { process.chdir(home); delete process.env.ASANA_ACCESS_TOKEN; globalThis.fetch = realFetch; }
+  }
   const src = readFileSync(new URL('../scripts/fatf-watchdog.mjs', import.meta.url), 'utf8');
   const main = src.slice(src.indexOf('const diff = diffLists(prev, current);'));
   check('FATF main: a page equal to the recorded plenary repairs the state before any list-change alert',

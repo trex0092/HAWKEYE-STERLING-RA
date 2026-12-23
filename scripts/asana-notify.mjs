@@ -11,6 +11,7 @@
 
    Reuses the task-creation pattern from scripts/fatf-watchdog.mjs. */
 
+import { createHash } from 'node:crypto';
 import { MONITORING_PROJECT, approvedSectionByName, requireApprovedSection, verifySection } from './asana-sections.mjs';
 
 // HAWKEYE STERLING APP monitoring project
@@ -260,6 +261,15 @@ export function findRecentDuplicate(tasks, name, nowMs, windowHours = 6, dedupPr
     const same = dedupPrefix ? n.startsWith(dedupPrefix) : n === want;
     return same && (Date.parse((t && t.created_at) || '') || 0) >= cutoff;
   }) || null;
+}
+
+/* A short tag for the exact set of changes on a watcher card. Watcher titles
+   carry only counts ("Sanctions Watch — 1 list change"), so a UN change found
+   within 6h of an OFAC change read as a re-run and was dropped for good. With the
+   tag in the title only a true re-run matches. Pure; unit-tested. */
+export function changeTag(changes) {
+  const rows = (changes || []).map(c => [c.id || c.url || c.name || '', c.status || '', c.newHash || ''].join('|')).sort();
+  return rows.length ? createHash('sha256').update(rows.join('\n')).digest('hex').slice(0, 8) : '';
 }
 
 /* A dated daily digest remains unique across the entire UTC day, not 6h. */
