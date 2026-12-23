@@ -5,9 +5,11 @@
 The following files in this repository are sourced, verbatim except where noted,
 from [affaan-m/ECC](https://github.com/affaan-m/ECC):
 
-- `.claude/agents/code-reviewer.md`
+- `.claude/agents/code-reviewer.md` (upstream content, with one added note
+  replacing the checklist items that conflict with this repo's invariants; the
+  added note is clearly marked inline as "added, not upstream")
 - `.claude/skills/tdd-workflow/SKILL.md` (upstream content, with one added note
-  correcting the test-runner detection section for this repo's actual setup;
+  correcting the test-runner, framework and coverage guidance for this repo;
   the added note is clearly marked inline as "added, not upstream")
 - `.claude/agents/security-reviewer.md` (upstream content, with one added note
   replacing the Node-service commands and fixes that conflict with this repo's

@@ -1,11 +1,3 @@
-<!--
-  Sourced from affaan-m/ECC (https://github.com/affaan-m/ECC), MIT License.
-  Copyright (c) 2026 Affaan Mustafa. Reproduced under the MIT License terms;
-  see .claude/THIRD_PARTY_LICENSES.md for the full license text.
-  Content below is unmodified from the upstream source unless marked
-  "HAWKEYE-STERLING-RA note" inline.
--->
-
 ---
 name: tdd-workflow
 description: Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven development with 80%+ coverage including unit, integration, and E2E tests.
@@ -13,6 +5,14 @@ argument-hint: <path/to/*.plan.md>
 metadata:
   origin: ECC
 ---
+
+<!--
+  Sourced from affaan-m/ECC (https://github.com/affaan-m/ECC), MIT License.
+  Copyright (c) 2026 Affaan Mustafa. Reproduced under the MIT License terms;
+  see .claude/THIRD_PARTY_LICENSES.md for the full license text.
+  Content below is unmodified from the upstream source unless marked
+  "HAWKEYE-STERLING-RA note" inline.
+-->
 
 # Test-Driven Development Workflow
 
@@ -109,6 +109,18 @@ ALWAYS write tests first, then implement code to make tests pass.
 > (`@axe-core/playwright`, `@playwright/test`, `eslint`, `fast-check`, `htmlhint`).
 > If this repo's test setup changes, update this note rather than the table below,
 > which is upstream ECC content describing the general npm/pnpm/yarn/bun case.
+>
+> The rest of this file is written for Jest/Vitest projects. Here:
+>
+> - Suites are hand-rolled `check(name, cond)` harnesses. There is no pytest,
+>   Jest or Vitest: do not write tests in those styles or add a runner.
+> - There is no coverage command, so the 80% thresholds, the `<coverage>` steps
+>   and the Codecov step do not apply. Report which behaviours the new checks
+>   exercise instead of a percentage.
+> - Prefer extending an existing suite. A new `test/*` file must also be listed
+>   in `.github/workflows/ci.yml` (guard: `test/ci-coverage.test.mjs`).
+> - The React, Next.js, Supabase, Redis and OpenAI examples do not match this
+>   codebase, and the `bun-runtime` skill is not vendored here.
 
 ### Step 0: Detect the Test Runner
 

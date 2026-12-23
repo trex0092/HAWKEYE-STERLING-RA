@@ -245,6 +245,32 @@ def monitor_transactions(transactions, jurisdiction_table=None):
 
     transactions: list of {customer, date 'YYYY-MM-DD', amount, direction
     'in'|'out', method, counterparty?, counterparty_country?}.
+
+    These rules run only when their optional fields are supplied; without them
+    the rule is silent, so "clean" does not mean it was assessed:
+    - THIRD_PARTY_PAYMENT: third_party_payment (bool), third_party_relationship
+      ('unrelated' fires)
+    - REFUND_DIVERSION: transaction_type 'refund', funding_account,
+      refund_account, refund_reason_documented (bool)
+    - PRICING_DEVIATION: unit_price, market_unit_price
+    - PHANTOM_DELIVERY: goods_transaction, payment_completed,
+      delivery_confirmed (bools)
+    - INVOICE_MISMATCH: invoice_mismatch (bool)
+    - ROUTE_MISMATCH: route_mismatch (bool)
+    - GOLD_ROUTE_DEVIATION: gold_trade (bool), gold_route_planned,
+      gold_route_actual (ordered ISO alpha-2 lists)
+    - GOLD_ROUTE_CHANGE: gold_trade, gold_route_changed_after_contract (bools)
+    - GOLD_ORIGIN_UNVERIFIED: gold_trade, gold_origin_verified (bools)
+    - PROFILE_DEVIATION: expected_monthly_volume (number)
+    - RAPID_RESALE: transaction_type 'buy'|'sell', weight_g
+    - MULTI_JURISDICTION: parties [{country, bic?}]
+    - REFERENCE_KEYWORD: remittance_info, purpose
+    - PERSONAL_ACCOUNT: personal_account_for_corporate (bool)
+    - CASH_NO_SOURCE_OF_FUNDS: source_of_funds_verified (bool)
+    - RED_FLAG: red_flags (list of STR-.. / SAR-.. codes)
+    Amounts are read as AED; set currency when they are not (NON_AED_AMOUNT).
+    Supply only facts recorded in the source record. Omit a field that is not
+    recorded; never guess or infer its value.
     """
     if not isinstance(transactions, list):
         raise ValueError("'transactions' must be an array of transaction objects")
@@ -664,7 +690,9 @@ TOOLS = {
                 "transactions": {
                     "type": "array",
                     "items": {"type": "object"},
-                    "description": "One customer's transactions.",
+                    "description": "One customer's transactions: {customer, date YYYY-MM-DD, amount in AED, "
+                                   "direction in|out, method cash|wire|gold, ...}. Optional fields "
+                                   "are listed in the tool description.",
                 }
             },
             "required": ["transactions"],
