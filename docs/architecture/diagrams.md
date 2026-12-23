@@ -96,8 +96,8 @@ How inputs become an operative outcome (deterministic).
 flowchart TD
     IN[Questionnaire + Risk Data baseline + overrides] --> SUM[Aggregate score 0–30]
     SUM --> B{Numeric band}
-    B -->|"≤19"| CDD[CDD]
-    B -->|"20–22"| SDD[SDD]
+    B -->|"≤20"| CDD[CDD]
+    B -->|"21–22"| SDD[SDD]
     B -->|"≥23"| EDD[EDD]
     CDD --> H{Hard rules / escalations?}
     SDD --> H

@@ -25,7 +25,7 @@ with total n < 50 in the window reports `n too small`, never a score.
 
 | Distribution | Bins | Why it matters |
 |---|---|---|
-| Risk-score totals | 0–19 / 20–22 / 23+ (band shares), plus 2-point sub-bins | Band-mix drift = the engine is being asked a different question than validated |
+| Risk-score totals | 0–20 / 21–22 / 23+ (band shares), plus 2-point sub-bins | Band-mix drift = the engine is being asked a different question than validated |
 | Jurisdiction risk mix | baseline country-risk levels (1/2/3) of active book | Geographic drift shifts factor weights' real-world meaning |
 | Business-activity mix | activity risk levels (1/2/3) | Sector drift, same reason |
 | Onboarding channel | in-person / remote | Remote share drives a 3-weight factor |

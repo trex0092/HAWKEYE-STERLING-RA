@@ -81,11 +81,14 @@ const script = appjs;
   SESS_KEY, SEC_IDB_KEY,
   get _secKey(){ return _secKey; }, set _secKey(v){ _secKey = v; },
   get _sessExp(){ return _sessExp; }, set _sessExp(v){ _sessExp = v; },
-  get riskData(){ return riskData; }
+  QUESTIONS_OC, get riskData(){ return riskData; }
 };`);
 const A = globalThis.__app;
 const txt = el => String(el.textContent);
-const reset = () => { A.state = A.freshState(); A.syncUI(); };
+/* The reference customer these totals are anchored on buys from one LBMA Good
+   Delivery supplier (1 point); a new assessment itself starts with none. */
+const anchor = () => { A.state.suppliers.recycled[0] = 'LBMA GD Bullion/DGD Good Delivery'; A.syncUI(); };
+const reset = () => { A.state = A.freshState(); anchor(); };
 
 /* ── Assertions ── */
 let passed = 0, failed = 0;
@@ -94,7 +97,15 @@ function check(name, cond){
   else { failed++; console.log('FAIL  ' + name); }
 }
 
-// 1. Defaults reproduce the original baseline: 19 / CDD
+// 1. A new assessment selects no supplier; the reference customer is 19 / CDD
+check('new assessment starts with no material source selected (total 18)', A.computeAssessment().total === 18
+  && [...A.state.suppliers.recycled, ...A.state.suppliers.mined].every(v => v === 'N/A'));
+check('questions carry the numbers of the firm form and guidance in both languages',
+  A.QUESTIONS_OC.map(q => q.ref).join() === 'Q03,Q04,Q05,Q06,Q07,Q08,Q10,Q11,Q12,Q13,Q14'
+  && A.QUESTIONS_OC.every(q => q.help && A.I18N['qh.' + q.id].en === q.help && A.I18N['qh.' + q.id].ar));
+check('PEP question covers family, close associates and former PEPs',
+  /family member or close associate/.test(A.QUESTIONS_OC.find(q => q.id === 'pep').text) && /former PEP/.test(A.QUESTIONS_OC.find(q => q.id === 'pep').text));
+anchor();
 let a = A.computeAssessment();
 check('default total = 19', a.total === 19);
 check('default outcome = CDD', a.outcome === 'CDD' && a.numericBand === 'CDD');
@@ -144,26 +155,33 @@ check('banner says EDD mandatory', txt(els.critBanner).includes('Enhanced Due Di
 A.state.meta.date = '2026-06-11'; A.recalc();
 check('PEP review +3mo (EDD cadence, KYC policy)', A.state.signoff.nextReview === '2026-09-11');
 
-// 6. FATF call-for-action jurisdictions = mandatory EDD floor
+// 6. Forbidden jurisdictions: no business, and no designated-party wording
 for(const c of ['Islamic Republic of Iran','North Korea','Myanmar']){
   reset();
   els.jurisdictionSelect.value = c;
   A.onJurisdiction();
   a = A.computeAssessment();
-  check(c+' → EDD floor (numeric '+a.numericBand+')',
-    a.outcome === 'EDD' && a.numericBand === 'SDD'
-    && a.escalations.some(e=>e.reason.includes('call-for-action')));
+  check(c+' → PROHIBITED (numeric '+a.numericBand+')',
+    a.outcome === 'PROHIBITED' && a.numericBand === 'SDD' && a.escalations.some(e=>e.reason.includes('Forbidden jurisdiction')));
 }
+check('forbidden country banner: do not onboard, no freeze or designated-party claim',
+  txt(els.critBanner).includes('Do not onboard') && !/Freeze|designated-party/.test(txt(els.critBanner)));
+A.buildPrintReport();
+check('forbidden country report: same wording as the banner',
+  els.printReport._inner.includes('Forbidden jurisdiction') && !/Freeze funds|designated-party/.test(els.printReport._inner));
+A.setToggle('tf','Yes');
+check('forbidden country plus a designated-party answer keeps freeze and report', txt(els.critBanner).includes('Freeze funds'));
 
-// 7. High-risk country alone is NOT a floor; ASM + high-risk country IS (OECD Annex II)
+// 7. A high-risk flag alone is NOT a floor; ASM + high-risk country IS (OECD Annex II)
 reset();
-els.jurisdictionSelect.value = 'Nigeria'; A.onJurisdiction();           // score 3, not CFA
+els.jurisdictionSelect.value = 'Kenya'; A.onJurisdiction();             // score 2, high-risk flag, not CFA
 els.activitySelect.value = 'Regulated Financial Entities'; A.onActivity(); // -2 to keep numeric in SDD
 a = A.computeAssessment();
-check('Nigeria alone → no escalation (19 CDD)', a.total === 19 && a.outcome === 'CDD' && a.escalations.length === 0);
+check('Kenya alone → no escalation (18 CDD)', a.total === 18 && a.outcome === 'CDD' && a.escalations.length === 0);
+check('the high-risk flag is shown next to the score', txt(els.jurisdictionScore).includes('High-risk country'));
 els.sel_mined_0.value = 'ASM — Artisanal Mining'; A.onSupplier('mined',0);
 a = A.computeAssessment();
-check('Nigeria + ASM → EDD floor at numeric SDD', a.total === 22 && a.numericBand === 'SDD' && a.outcome === 'EDD');
+check('Kenya + ASM → EDD floor at numeric SDD', a.total === 21 && a.numericBand === 'SDD' && a.outcome === 'EDD');
 check('reason cites OECD Annex II', a.escalations.some(e=>e.reason.includes('OECD Annex II')));
 reset();
 els.sel_mined_0.value = 'ASM — Artisanal Mining'; A.onSupplier('mined',0);
@@ -177,7 +195,7 @@ A.setToggle('pep','Yes');
 els.jurisdictionSelect.value = 'Islamic Republic of Iran'; A.onJurisdiction();
 a = A.computeAssessment();
 check('prohibit + PEP + Iran → PROHIBITED', a.outcome === 'PROHIBITED');
-check('all escalations recorded', a.escalations.filter(e=>e.level==='prohibit').length === 1
+check('all escalations recorded', a.escalations.filter(e=>e.level==='prohibit').length === 2
   && a.escalations.filter(e=>e.level==='edd').length === 2);
 
 // 9. Years scoring
@@ -185,7 +203,11 @@ reset();
 els.entityYearsInput.value = '0'; A.onYears('entity');
 check('0 years → total 21', A.computeAssessment().total === 21);
 els.entityYearsInput.value = '1'; A.onYears('entity');
-check('1 year → total 20 (SDD)', A.computeAssessment().total === 20);
+check('1 year → total 20 (CDD)', A.computeAssessment().total === 20 && A.computeAssessment().outcome === 'CDD');
+els.entityYearsInput.value = '0.999'; A.onYears('entity');
+check('0.999 years is below one year, never rounded up', A.computeAssessment().total === 21);
+els.entityYearsInput.value = '1.4'; A.onYears('entity');
+check('1.4 years is kept as typed', A.state.profile.entityYears === 1.4 && A.computeAssessment().total === 20);
 els.entityYearsInput.value = '2'; A.onYears('entity');
 check('2 years → back to 19', A.computeAssessment().total === 19);
 
@@ -241,7 +263,7 @@ reset();
 const prevRef = A.state.meta.ref;
 A.newAssessment();
 check('new ref differs and matches format', A.state.meta.ref !== prevRef && /^RA-\d{8}-\d{3}$/.test(A.state.meta.ref));
-check('new assessment resets to 19/CDD', A.computeAssessment().total === 19 && A.computeAssessment().outcome === 'CDD');
+check('new assessment resets to 18/CDD', A.computeAssessment().total === 18 && A.computeAssessment().outcome === 'CDD');
 
 /* ── 14. Principals are plain record data (print + import) ── */
 reset();
@@ -415,16 +437,16 @@ check('prior snapshot records result + factors', A.state.prior.total === 19
   && A.state.prior.outcome === 'CDD' && A.state.prior.parts.length === 22);
 check('no changes right after cloning', (A.priorChanges(A.computeAssessment()) || []).length === 0
   && txt(els.priorChangesLbl).includes('No changes'));
-els.jurisdictionSelect.value = 'Nigeria'; A.onJurisdiction();
+els.jurisdictionSelect.value = 'Afghanistan'; A.onJurisdiction();
 let ch = A.priorChanges(A.computeAssessment());
 check('factor change is diffed against prior', ch.length === 2
-  && ch[0].includes('United Kingdom (1) → Nigeria (3)') && ch[1].includes('Result: 19 · CDD → 21 · SDD'));
+  && ch[0].includes('United Kingdom (1) → Afghanistan (3)') && ch[1].includes('Result: 19 · CDD → 21 · SDD'));
 check('prior block painted', els.priorBlock.style.display === 'block'
   && txt(els.priorInfo).includes(oldRef) && txt(els.priorChangesLbl).includes('2 changes'));
 A.buildPrintReport();
 pr = els.printReport._inner;
 check('report shows re-assessment box with changes', pr.includes('Periodic re-assessment')
-  && pr.includes(oldRef) && pr.includes('United Kingdom (1) → Nigeria (3)'));
+  && pr.includes(oldRef) && pr.includes('United Kingdom (1) → Afghanistan (3)'));
 check('mergeState round-trips the prior snapshot',
   JSON.stringify(A.mergeState(JSON.parse(JSON.stringify(A.state))).prior) === JSON.stringify(A.state.prior));
 check('mergeState rejects malformed priors', A.mergeState({prior:{total:'NaNish', outcome:'CDD'}}).prior === null

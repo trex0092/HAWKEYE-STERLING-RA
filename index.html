@@ -99,8 +99,9 @@
             <input type="text" id="entityName" placeholder="Registered legal name" data-act="field" data-evt="input" data-a1="entity" data-a2="name">
           </div>
           <div class="hs">
-            <label for="jurisdictionSelect"><span data-i18n="fld.jurisdiction">Jurisdiction &amp; Incorporation</span> <span id="jurisdictionScore" class="score-tag st-1"></span></label>
+            <label for="jurisdictionSelect"><span class="q-ref">Q01</span> <span data-i18n="fld.jurisdiction">Jurisdiction &amp; Incorporation</span> <span id="jurisdictionScore" class="score-tag st-1"></span></label>
             <select id="jurisdictionSelect" data-act="onJurisdiction" data-evt="change"></select>
+            <div class="q-help" data-i18n="help.jurisdiction">Select the country of incorporation shown on the licence or certificate.</div>
             <a id="jurisdictionIntel" class="ext-ref" href="https://www.knowyourcountry.com/country-aml-intelligence/" target="_blank" rel="noopener noreferrer" data-i18n="fld.countryIntel">Country AML profile (KnowYourCountry) ↗</a>
             <a id="jurisdictionOcIndex" class="ext-ref" href="https://ocindex.net/" target="_blank" rel="noopener noreferrer" data-i18n="fld.ocIndex">Organized crime profile (OC Index) ↗</a>
             <div id="jurisdictionSuggested" class="sugg-ref" aria-live="polite"></div>
@@ -140,31 +141,35 @@
         <div class="section-hd"><span class="sn">03</span><span class="st" data-i18n="sec.03">Business Profile</span></div>
         <div class="field-row">
           <div class="hs">
-            <label for="activitySelect"><span data-i18n="fld.activity">Business Activity</span> <span id="activityScore" class="score-tag st-3"></span></label>
+            <label for="activitySelect"><span class="q-ref">Q02</span> <span data-i18n="fld.activity">Business Activity</span> <span id="activityScore" class="score-tag st-3"></span></label>
             <select id="activitySelect" data-act="onActivity" data-evt="change"></select>
+            <div class="q-help" data-i18n="help.activity">Select the licensed and actual activity. If they differ, select the one with the higher score and explain in the notes.</div>
           </div>
           <div class="hs">
-            <label id="onboardLbl"><span data-i18n="fld.onboard">Onboarding Channel</span> <span id="onboard_score_tag" class="score-tag st-1"></span></label>
+            <label id="onboardLbl"><span class="q-ref">Q22</span> <span data-i18n="fld.onboard">Onboarding Channel</span> <span id="onboard_score_tag" class="score-tag st-1"></span></label>
             <div class="toggle-group" role="group" aria-labelledby="onboardLbl">
               <button class="toggle-btn" id="btn_onboard_no" data-act="toggle" data-a1="onboard" data-a2="No">In-Person</button>
               <button class="toggle-btn" id="btn_onboard_yes" data-act="toggle" data-a1="onboard" data-a2="Yes">Remote / Non-F2F</button>
             </div>
+            <div class="q-help" data-i18n="help.onboard">Choose Remote if the customer was not met in person.</div>
           </div>
         </div>
         <div class="field-row">
           <div class="hs">
-            <label for="entityYearsInput"><span data-i18n="fld.opHistory">Operational History — Entity</span> <span id="entityYearsScore" class="score-tag st-1"></span></label>
+            <label for="entityYearsInput"><span class="q-ref">Q09</span> <span data-i18n="fld.opHistory">Operational History — Entity</span> <span id="entityYearsScore" class="score-tag st-1"></span></label>
             <div class="fl-row">
-              <input type="number" id="entityYearsInput" min="0" max="99" data-act="years" data-evt="input" data-a1="entity" class="w72">
+              <input type="number" id="entityYearsInput" min="0" max="99" step="any" data-act="years" data-evt="input" data-a1="entity" class="w72">
               <span class="yr-unit">years in operation</span>
             </div>
+            <div class="q-help" data-i18n="help.opHistory">Enter years since incorporation (decimals allowed). Below 1 year scores 3, 1 to below 1.5 scores 2, 1.5 or more scores 1.</div>
           </div>
           <div class="hs">
-            <label for="relYearsInput"><span data-i18n="fld.relDuration">Relationship Duration</span> <span id="relYearsScore" class="score-tag st-1"></span></label>
+            <label for="relYearsInput"><span class="q-ref">Q15</span> <span data-i18n="fld.relDuration">Relationship Duration</span> <span id="relYearsScore" class="score-tag st-1"></span></label>
             <div class="fl-row">
-              <input type="number" id="relYearsInput" min="0" max="99" data-act="years" data-evt="input" data-a1="rel" class="w72">
+              <input type="number" id="relYearsInput" min="0" max="99" step="any" data-act="years" data-evt="input" data-a1="rel" class="w72">
               <span class="yr-unit">years with entity</span>
             </div>
+            <div class="q-help" data-i18n="help.relDuration">Enter years since onboarding or first transaction (decimals allowed). Same scoring as Q09.</div>
           </div>
         </div>
       </div>
@@ -195,8 +200,10 @@
       <div class="card">
         <div class="section-hd"><span class="sn">05</span><span class="st" data-i18n="sec.05">Supply Chain — Material Sources</span></div>
         <div class="sec-divider">Recycled Material Sources</div>
+        <div class="q-help" data-i18n="help.recycled">Select the material type per supplier. Select N/A where there is none.</div>
         <div class="supplier-grid" id="recycled-grid"></div>
         <div class="sec-divider">Mined Material Sources</div>
+        <div class="q-help" data-i18n="help.mined">Select the mining type (LSM, MSM, ASM) per supplier. Select N/A where there is none.</div>
         <div class="supplier-grid" id="mined-grid"></div>
       </div>
 
@@ -257,8 +264,8 @@
             <circle id="gaugeArc" cx="120" cy="120" r="84" fill="none" stroke="url(#gaugeGrad)" stroke-width="9" stroke-dasharray="0 600" stroke-linecap="round" transform="rotate(135,120,120)"></circle>
             <!-- Threshold ticks ride the r=93 ring, so each offset must be a fraction of ITS
                  circumference: score/30 of the 270° sweep = score/30 × 2π×93×0.75 (≈438).
-                 SDD at 20 → 292; EDD at 23 → 336. -->
-            <circle cx="120" cy="120" r="93" fill="none" stroke="rgba(255,148,52,0.6)" stroke-width="2" stroke-dasharray="2 600" stroke-dashoffset="-292" stroke-linecap="round" transform="rotate(135,120,120)"></circle>
+                 SDD at 21 → 307; EDD at 23 → 336. -->
+            <circle cx="120" cy="120" r="93" fill="none" stroke="rgba(255,148,52,0.6)" stroke-width="2" stroke-dasharray="2 600" stroke-dashoffset="-307" stroke-linecap="round" transform="rotate(135,120,120)"></circle>
             <circle cx="120" cy="120" r="93" fill="none" stroke="rgba(255,87,87,0.6)" stroke-width="2" stroke-dasharray="2 600" stroke-dashoffset="-336" stroke-linecap="round" transform="rotate(135,120,120)"></circle>
           </svg>
           <div class="gr-hud" id="gaugeRobot" aria-hidden="true">
@@ -278,8 +285,8 @@
         <div class="sp-label" data-i18n="fld.requiredDiligence">Required Diligence</div>
         <div class="verdict-pill vp-cdd" id="verdictPill" role="status" aria-live="polite" aria-label="Required diligence outcome"><span id="verdictIcon">✓</span><span id="verdictText"></span></div>
         <div class="sb-thresholds">
-          <span class="thresh-chip tc-low" id="tc-low">CDD: 0–19</span>
-          <span class="thresh-chip tc-med" id="tc-med">SDD: 20–22</span>
+          <span class="thresh-chip tc-low" id="tc-low">CDD: 0–20</span>
+          <span class="thresh-chip tc-med" id="tc-med">SDD: 21–22</span>
           <span class="thresh-chip tc-high" id="tc-high">EDD: 23+</span>
         </div>
         <div class="crit-banner" id="critBanner"></div>

@@ -1,7 +1,7 @@
 /* Unit tests for the FATF watchdog's pure logic (no network).
    Usage: node test/watchdog.test.mjs */
 import { readFileSync } from 'node:fs';
-import { foldEntities, recordedPlenary, removalsStillNamed, loadBaseline, extractCountries, classifyCountries, diffLists, buildAlert, normalize, collectReviewsDue, extractSheet, snapshotAgeDays, SNAPSHOT_STALE_DAYS, assertPlausible, parseCdxTimestamps, listsIdentical, snapshotDate, fetchRetrying, snapshotUrls } from '../scripts/fatf-watchdog.mjs';
+import { foldEntities, recordedPlenary, removalsStillNamed, loadBaseline, extractCountries, classifyCountries, diffLists, buildAlert, normalize, collectReviewsDue, extractSheet, snapshotAgeDays, SNAPSHOT_STALE_DAYS, assertPlausible, parseCdxTimestamps, listsIdentical, snapshotDate, fetchRetrying, snapshotUrls, appListDrift } from '../scripts/fatf-watchdog.mjs';
 
 function throws(fn) { try { fn(); return false; } catch { return true; } }
 
@@ -12,7 +12,7 @@ function check(name, cond) {
 }
 
 const baseline = loadBaseline(readFileSync(new URL('../app.js', import.meta.url), 'utf8'));
-check('baseline loads all countries', baseline.length === 245);
+check('baseline loads all countries', baseline.length === 250);
 check('baseline CFA flags are Iran, North Korea, Myanmar',
   baseline.filter(c => c.cfa).map(c => c.name).sort().join('|') === 'Islamic Republic of Iran|Myanmar|North Korea');
 
@@ -207,8 +207,8 @@ check('injected text around a stamp cannot reach the file',
     foldEntities('d&#8217;I &#x2019; &rsquo; &amp; C&ocirc;te') === "d'I ' ' & Cote");
   const rec = recordedPlenary();
   check('recordedPlenary: the 19 June 2026 statements give 3 black and 22 grey under the watchdog\'s own names',
-    rec && rec.date === '2026-06-19' && rec.black.length === 3 && rec.grey.length === 22
-    && rec.grey.includes("Cote D'Ivoire") && rec.grey.includes("Lao People's Democratic Republic"));
+    rec && rec.date === '2026-10-30' && rec.black.length === 3 && rec.grey.length === 18
+    && !rec.grey.includes("Cote D'Ivoire") && rec.grey.includes("Lao People's Democratic Republic"));
   check('removalsStillNamed: a "removed" name still spelt on the page is caught as parser loss; an absent one is not',
     JSON.stringify(removalsStillNamed('<li>Côte d&rsquo;Ivoire</li><li>Lao PDR</li>', ["Cote D'Ivoire", "Lao People's Democratic Republic", 'Algeria']))
       === JSON.stringify(["Cote D'Ivoire", "Lao People's Democratic Republic"]));
@@ -218,6 +218,19 @@ check('injected text around a stamp cannot reach the file',
     main.indexOf('listsIdentical(current, plenary)') > 0 && main.indexOf('listsIdentical(current, plenary)') < main.indexOf("createTask('FATF list change: '"));
   check('FATF main: an uncorroborated removal is recorded as parser drift, never alerted as a delisting',
     main.indexOf('removalsStillNamed(') > 0 && main.indexOf('removalsStillNamed(') < main.indexOf("createTask('FATF list change: '"));
+}
+
+{
+  const j = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
+  const state = j('data/fatf-state.json'), risk = j('data/jurisdiction-risk.json');
+  check('list drift: the committed app list matches the committed FATF state', appListDrift(state, risk).length === 0);
+  check('list drift: a delisted country still on the app list is named (October 2026 case)',
+    appListDrift(state, { ...risk, grey: [...risk.grey, 'Bulgaria'] }).join() === 'Bulgaria is on the app grey list but no longer on the FATF one');
+  check('list drift: a newly listed country missing from the app is named',
+    appListDrift({ ...state, black: [...state.black, 'Kenya'] }, risk).some(d => d.startsWith('Kenya is on the FATF black list')));
+  check('list drift: an unreadable list is a failure, not a match', appListDrift({}, risk).length === 1 && appListDrift(state, null).length === 1);
+  check('list drift: the workflow runs the check even when an earlier step failed',
+    /if: \$\{\{ !cancelled\(\) \}\}\s+run: node scripts\/fatf-watchdog\.mjs drift/.test(readFileSync(new URL('../.github/workflows/fatf-watchdog.yml', import.meta.url), 'utf8')));
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

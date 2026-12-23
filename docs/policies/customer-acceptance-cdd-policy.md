@@ -27,7 +27,7 @@ ones the assessment engine applies:
 
 | Outcome | Basis |
 |---|---|
-| **CDD** | Score ≤ 19 |
+| **CDD** | Score ≤ 20 |
 | **SDD** | Score ≤ 22, and every SDD eligibility condition in §4 is met |
 | **EDD** | Score ≥ 23, **or** any EDD trigger, regardless of score |
 | **PROHIBITED** | Any prohibition trigger, regardless of score — do not onboard |

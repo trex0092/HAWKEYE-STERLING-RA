@@ -213,7 +213,7 @@ This matrix separates global sanctions baseline and PEP/adverse-media scope from
 | Zambia | yes | identified | — | yes | no | yes |
 | Zimbabwe | yes | not-researched | — | yes | no | yes |
 
-## Priority: FATF black/grey list countries (24)
+## Priority: FATF black/grey list countries (20)
 
 | Country | FATF | Sanctions status | AM edition | Partial note |
 |---|---|---|---|---|
@@ -229,17 +229,13 @@ This matrix separates global sanctions baseline and PEP/adverse-media scope from
 | Angola | grey | assessed-not-loadable | no |  |
 | Bolivia | grey | assessed-not-loadable | no |  |
 | Cameroon | grey | assessed-not-loadable | no |  |
-| Democratic Republic of the Congo | grey | assessed-not-loadable | no |  |
 | Haiti | grey | assessed-not-loadable | no |  |
 | Laos | grey | assessed-not-loadable | no |  |
 | Papua New Guinea | grey | assessed-not-loadable | no |  |
 | Venezuela | grey | assessed-not-loadable | no |  |
-| Bulgaria | grey | screened | yes |  |
-| Côte d'Ivoire | grey | screened | no |  |
 | Iraq | grey | screened | yes |  |
 | Kenya | grey | screened | yes |  |
 | Lebanon | grey | screened | yes |  |
-| Monaco | grey | screened | no |  |
 | Nepal | grey | screened | no |  |
 
 ## Sanctions: 27 not researched (not FATF-flagged first)

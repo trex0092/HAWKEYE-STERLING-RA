@@ -41,7 +41,7 @@ global.URL = { createObjectURL(){ return 'blob:test'; }, revokeObjectURL(){} };
 
 new vm.Script(appjs + `
 ;globalThis.__app = {
-  computeAssessment, defaultState,
+  computeAssessment, defaultState, COUNTRIES,
   get state(){ return state; }, set state(v){ state = v; }
 };`, { filename: path.join(__dirname, '..', 'app.js') }).runInThisContext();
 const A = globalThis.__app;
@@ -54,6 +54,7 @@ function eq(name, got, want){ check(name + ' = ' + JSON.stringify(want), got ===
 /* Build a clean state, apply a per-case mutation, and compute. */
 function run(mutate){
   const s = A.defaultState();
+  s.suppliers.recycled[0] = 'LBMA GD Bullion/DGD Good Delivery'; // the reference customer's one supplier
   if(mutate) mutate(s);
   A.state = s;
   return A.computeAssessment();
@@ -62,7 +63,7 @@ const hasLevel = (a, lvl) => a.escalations.some(e => e.level === lvl);
 
 console.log('\n— Risk-scoring golden / regression set —\n');
 
-/* G1 — Baseline: UK precious-metal trader, all defaults. The reference anchor. */
+/* G1 — Baseline: UK precious-metal trader with one LBMA supplier. The reference anchor. */
 (() => {
   const a = run();
   eq('G1 baseline total', a.total, 19);
@@ -71,12 +72,17 @@ console.log('\n— Risk-scoring golden / regression set —\n');
   check('G1 baseline has no escalations', a.escalations.length === 0 && a.prohibited === false);
 })();
 
-/* G2 — Numeric band boundaries (CDD 0–19 / SDD 20–22 / EDD 23+). */
+/* G2 — Numeric band boundaries (CDD 0–20 / SDD 21–22 / EDD 23+). */
 (() => {
   const sdd = run(s => { s.profile.entityYears = 1; });          // 19 - 1 + 2 = 20
   eq('G2 one year operating → total', sdd.total, 20);
-  eq('G2 → SDD band', sdd.numericBand, 'SDD');
-  eq('G2 → SDD outcome (no hard outcome)', sdd.outcome, 'SDD');
+  eq('G2 → total 20 is still the CDD band', sdd.numericBand, 'CDD');
+  const s21 = run(s => { s.profile.entityYears = 1; s.profile.relYears = 1.49; });
+  eq('G2 one year each → total', s21.total, 21);
+  eq('G2 → SDD band', s21.numericBand, 'SDD');
+  eq('G2 → SDD outcome (no hard outcome)', s21.outcome, 'SDD');
+  const sc = [0, 0.99, 1, 1.4, 1.49, 1.5, 1.99, 2].map(y => run(s => { s.profile.relYears = y; }).total - 18);
+  eq('G2 years curve: below 1 = 3, below 1.5 = 2, else 1', sc.join(','), '3,3,2,2,2,1,1,1');
 
   const edd = run(s => { s.profile.entityYears = 0; s.profile.relYears = 0; }); // 19 +2 +2 = 23
   eq('G2 new + greenfield → total', edd.total, 23);
@@ -102,19 +108,20 @@ console.log('\n— Risk-scoring golden / regression set —\n');
   check('G4 PEP raises an edd escalation', hasLevel(a, 'edd'));
 })();
 
-/* G5 — Mandatory-EDD floor: FATF call-for-action jurisdiction (Iran). */
+/* G5 — Forbidden jurisdictions (Iran, North Korea, Myanmar): no business, not EDD. */
 (() => {
   const a = run(s => { s.entity.jurisdiction = 'Islamic Republic of Iran'; }); // score 3, cfa
   eq('G5 Iran total', a.total, 21);
   eq('G5 Iran numeric band is SDD', a.numericBand, 'SDD');
-  eq('G5 Iran floored to EDD', a.engineOutcome, 'EDD');
+  eq('G5 Iran is PROHIBITED', a.engineOutcome, 'PROHIBITED');
+  for (const c of ['North Korea', 'Myanmar']) eq('G5 ' + c + ' is PROHIBITED', run(s => { s.entity.jurisdiction = c; }).outcome, 'PROHIBITED');
   check('G5 Iran escalation cites call-for-action', a.escalations.some(e => /call-for-action/i.test(e.reason)));
 })();
 
 /* G6 — OECD Annex II red flag: artisanal (ASM) gold from a high-risk jurisdiction. */
 (() => {
-  const a = run(s => { s.entity.jurisdiction = 'Nigeria'; s.suppliers.mined[0] = 'ASM — Artisanal Mining'; });
-  eq('G6 Nigeria + ASM total', a.total, 24);
+  const a = run(s => { s.entity.jurisdiction = 'Kenya'; s.suppliers.mined[0] = 'ASM — Artisanal Mining'; });
+  eq('G6 Kenya (score 2, high-risk flag) + ASM total', a.total, 23);
   eq('G6 → EDD outcome', a.engineOutcome, 'EDD');
   check('G6 escalation cites ASM / artisanal', a.escalations.some(e => /ASM|artisanal/i.test(e.reason)));
 })();
@@ -134,6 +141,24 @@ console.log('\n— Risk-scoring golden / regression set —\n');
 
   const noReason = run(s => { s.override = { band: 'EDD', reason: '   ', at: '2026-01-01' }; });
   eq('G7 override without justification is ignored', noReason.outcome, 'CDD');
+})();
+
+/* G8 — A worked case of the firm's Excel form: Ghana 2 + trading 3 + 11 answers at 1
+   + channel 1 + long history 1 + 1.38-year relationship 2 + large-scale mining 2 = 22, Medium. */
+(() => {
+  const a = run(s => {
+    s.entity.jurisdiction = 'Ghana'; s.profile.activity = 'Non-Manufactured Precious Metal Trading';
+    s.profile.entityYears = 13.9; s.profile.relYears = 1.38;
+    s.suppliers.recycled[0] = 'N/A'; s.suppliers.mined[0] = 'LSM — Large Scale Mining';
+  });
+  eq('G8 total equals the Excel form', a.total, 22);
+  eq('G8 band equals the Excel form (Medium)', a.outcome, 'SDD');
+  const rec = m => run(s => { s.suppliers.recycled[0] = m; }).total - 18;
+  eq('G8 industrial waste scores 2', rec('Industrial Waste'), 2);
+  eq('G8 an unlisted material ("Others") scores 3, never 0', rec('Others'), 3);
+  const by = [1, 2, 3].map(n => A.COUNTRIES.filter(c => c.score === n).length).join('/');
+  eq('G8 country tiers: Low/Medium/High (Excel 41/195/13, plus the two names it lacks)', by, '42/194/14');
+  eq('G8 countries flagged high-risk', A.COUNTRIES.filter(c => c.hr).length, 39);
 })();
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');

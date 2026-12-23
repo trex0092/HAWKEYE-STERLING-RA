@@ -1062,7 +1062,8 @@ check("maintained jurisdiction list excludes de-listed home jurisdictions", "tur
 _jfull = kyc.load_jurisdiction_risk()
 check("short-form spellings resolve to the listed formal entries",
       _jfull.get("iran") == "high" and _jfull.get("laos") == "grey"
-      and _jfull.get("burma") == "high" and _jfull.get("ivory coast") == "grey")
+      and _jfull.get("burma") == "high" and _jfull.get("bosnia and herzegovina") == "grey"
+      and "ivory coast" not in _jfull)  # delisted 30 October 2026: no bump through its alias either
 check("jurisdiction_risk_for bumps a hand-typed 'Iran' nationality",
       kyc.jurisdiction_risk_for("United Arab Emirates", ["Iran"], _jfull)[0] == "high")
 # risk model wires R.10 jurisdiction + CDD gaps

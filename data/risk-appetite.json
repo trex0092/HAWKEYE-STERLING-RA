@@ -15,7 +15,7 @@
   "scale": {
     "name": "DPMS customer risk score (0-30)",
     "bands": [
-      { "band": "CDD", "max": 19, "meaning": "Customer due diligence — within appetite on the numeric score alone" },
+      { "band": "CDD", "max": 20, "meaning": "Customer due diligence — within appetite on the numeric score alone" },
       { "band": "SDD", "max": 22, "meaning": "Simplified/standard handling per the methodology" },
       { "band": "EDD", "max": 30, "meaning": "Enhanced due diligence mandatory" }
     ],
@@ -41,7 +41,7 @@
       "id": "RA-02",
       "domain": "Customer acceptance",
       "position": "BANDED",
-      "statement": "Risk is accepted by band, not by exception: CDD to 19, SDD to 22, EDD above. A prohibited outcome is never onboarded, and diligence may only ever be raised — never lowered — by a human, and only with a written reason.",
+      "statement": "Risk is accepted by band, not by exception: CDD to 20, SDD to 22, EDD above. A prohibited outcome is never onboarded, and diligence may only ever be raised — never lowered — by a human, and only with a written reason.",
       "enforced_by": ["app.js", "index.html", "data/jurisdiction-risk.json"],
       "obligations": ["OB-01", "OB-02"],
       "kris": ["KRI-02"],

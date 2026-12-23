@@ -9,9 +9,12 @@
 const APP_VERSION = '4.1.0';
 const TOAST_DURATION_MS = 2600; /* keeps toasts readable per accessibility guidelines */
 
-const COUNTRIES = [{"name":"Åland Islands","score":1},{"name":"Svalbard and Jan Mayen","score":1},{"name":"Tokelau","score":1},{"name":"Finland","score":1},{"name":"Faroe Islands","score":1},{"name":"Iceland","score":2},{"name":"Norway","score":1},{"name":"Denmark","score":1},{"name":"Greenland","score":1},{"name":"San Marino","score":1},{"name":"Sweden","score":1},{"name":"Estonia","score":1},{"name":"Vatican City State (Holy See)","score":1},{"name":"Lithuania","score":2},{"name":"Andorra","score":1},{"name":"Bermuda","score":1},{"name":"New Zealand","score":1},{"name":"Liechtenstein","score":1},{"name":"Christmas Island","score":1},{"name":"Cocos (Keeling) Islands","score":1},{"name":"Norfolk Island","score":1},{"name":"French Polynesia","score":1},{"name":"Mayotte","score":1},{"name":"New Caledonia","score":1},{"name":"Saint Barthélemy","score":1},{"name":"Saint Martin (French part)","score":1},{"name":"Saint Pierre and Miquelon","score":1},{"name":"Wallis and Futuna","score":1},{"name":"Brunei Darussalam","score":1},{"name":"British Indian Ocean Territory","score":1},{"name":"Falkland Islands (Malvinas)","score":1},{"name":"French Guiana","score":1},{"name":"Pitcairn","score":1},{"name":"Saint Helena, Ascension and Tristan da Cunha","score":1},{"name":"Guadeloupe","score":1},{"name":"Martinique","score":1},{"name":"Réunion","score":1},{"name":"Latvia","score":1},{"name":"Portugal","score":1},{"name":"Singapore","score":1},{"name":"Bonaire, Sint Eustatius and Saba","score":1},{"name":"South Korea","score":1},{"name":"Uruguay","score":2},{"name":"Puerto Rico","score":1},{"name":"Oman","score":1},{"name":"Australia","score":1},{"name":"Guernsey","score":1},{"name":"Namibia","score":3},{"name":"Austria","score":1},{"name":"Japan","score":1},{"name":"Bhutan","score":2},{"name":"Czech Republic","score":1},{"name":"Malawi","score":2},{"name":"Mongolia","score":2},{"name":"Macau","score":2},{"name":"Isle of Man","score":1},{"name":"Belgium","score":2},{"name":"Poland","score":1},{"name":"Luxembourg","score":1},{"name":"Jersey","score":1},{"name":"Ireland","score":1},{"name":"Germany","score":2},{"name":"American Samoa","score":1},{"name":"Botswana","score":3},{"name":"France","score":1},{"name":"Northern Mariana Islands","score":1},{"name":"Hungary","score":2},{"name":"Mauritius","score":2},{"name":"Switzerland","score":1},{"name":"Fiji","score":2},{"name":"Malta","score":2},{"name":"Zambia","score":3},{"name":"Cook Islands","score":1},{"name":"Guam","score":1},{"name":"Georgia","score":2},{"name":"Slovakia","score":2},{"name":"Spain","score":1},{"name":"Taiwan","score":1},{"name":"Solomon Islands","score":2},{"name":"Canada","score":2},{"name":"Monaco","score":3},{"name":"Mauritania","score":2},{"name":"United States Virgin Islands","score":1},{"name":"Kuwait","score":3},{"name":"Netherlands","score":1},{"name":"Slovenia","score":1},{"name":"Gambia","score":2},{"name":"Aruba","score":2},{"name":"Marshall Islands","score":2},{"name":"Cape Verde","score":3},{"name":"Qatar","score":1},{"name":"Niue","score":2},{"name":"Rwanda","score":3},{"name":"Tonga","score":2},{"name":"Romania","score":2},{"name":"Saudi Arabia","score":1},{"name":"United Kingdom","score":1},{"name":"Greece","score":2},{"name":"Costa Rica","score":2},{"name":"Italy","score":1},{"name":"Chile","score":1},{"name":"Nauru","score":2},{"name":"Lesotho","score":2},{"name":"Montserrat","score":2},{"name":"Bulgaria","score":3},{"name":"Ghana","score":2},{"name":"Timor-Leste","score":2},{"name":"Dominican Republic","score":2},{"name":"Kazakhstan","score":2},{"name":"United States","score":1},{"name":"Anguilla","score":2},{"name":"Hong Kong","score":2},{"name":"Uzbekistan","score":2},{"name":"Antigua and Barbuda","score":2},{"name":"Grenada","score":2},{"name":"Togo","score":3},{"name":"Micronesia","score":2},{"name":"South Africa","score":3},{"name":"Sri Lanka","score":2},{"name":"Eswatini","score":3},{"name":"Maldives","score":2},{"name":"Cyprus","score":2},{"name":"Samoa","score":2},{"name":"Bahrain","score":1},{"name":"Tuvalu","score":2},{"name":"Kyrgyzstan","score":3},{"name":"Argentina","score":2},{"name":"Madagascar","score":3},{"name":"Guatemala","score":3},{"name":"Papua New Guinea","score":3},{"name":"Palau","score":2},{"name":"Suriname","score":2},{"name":"Congo (Brazzaville)","score":2},{"name":"Croatia","score":2},{"name":"St Kitts & Nevis","score":2},{"name":"Gabon","score":3},{"name":"São Tomé & Príncipe","score":2},{"name":"El Salvador","score":2},{"name":"Bangladesh","score":3},{"name":"Equatorial Guinea","score":3},{"name":"Honduras","score":3},{"name":"St Vincent & Gren","score":2},{"name":"Belize","score":2},{"name":"Kiribati","score":2},{"name":"Curacao","score":2},{"name":"Angola","score":3},{"name":"Bahamas","score":2},{"name":"Turkmenistan","score":3},{"name":"Turks & Caicos","score":2},{"name":"Paraguay","score":3},{"name":"Armenia","score":2},{"name":"Malaysia","score":2},{"name":"Moldova","score":2},{"name":"Seychelles","score":2},{"name":"Peru","score":2},{"name":"Egypt","score":2},{"name":"British Virgin Islands","score":3},{"name":"Guyana","score":2},{"name":"Sierra Leone","score":3},{"name":"St Lucia","score":3},{"name":"Algeria","score":3},{"name":"Mexico","score":3},{"name":"Bolivia","score":3},{"name":"North Macedonia","score":2},{"name":"Serbia","score":2},{"name":"Comoros","score":2},{"name":"Ethiopia","score":3},{"name":"Montenegro","score":2},{"name":"Djibouti","score":2},{"name":"Indonesia","score":2},{"name":"Benin","score":3},{"name":"Niger","score":3},{"name":"Tajikistan","score":3},{"name":"Azerbaijan","score":2},{"name":"Vietnam","score":3},{"name":"Ecuador","score":2},{"name":"Belarus","score":2},{"name":"Dominica","score":2},{"name":"India","score":2},{"name":"Nepal","score":3},{"name":"Colombia","score":3},{"name":"Cameroon","score":3},{"name":"Cote D'Ivoire","score":3},{"name":"Thailand","score":2},{"name":"Lao People's Democratic Republic","score":3},{"name":"Tunisia","score":2},{"name":"China","score":3},{"name":"Israel","score":2},{"name":"Brazil","score":2},{"name":"St Maarten","score":3},{"name":"Chad","score":3},{"name":"Gibraltar","score":2},{"name":"Bosnia-Herzegovina","score":3},{"name":"Liberia","score":3},{"name":"Cayman Islands","score":2},{"name":"Vanuatu","score":2},{"name":"Nigeria","score":3},{"name":"Trinidad & Tobago","score":2},{"name":"Guinea","score":3},{"name":"Sudan","score":3},{"name":"United Arab Emirates","score":2},{"name":"Cambodia","score":3},{"name":"Kenya","score":3},{"name":"Ukraine","score":3},{"name":"Eritrea","score":3},{"name":"Senegal","score":3},{"name":"Barbados","score":3},{"name":"Jordan","score":2},{"name":"Kosovo","score":3},{"name":"Cuba","score":3},{"name":"Jamaica","score":2},{"name":"Uganda","score":3},{"name":"Burkina Faso","score":3},{"name":"Morocco","score":2},{"name":"Western Sahara","score":2},{"name":"Guinea Bissau","score":3},{"name":"Central African Republic","score":3},{"name":"Albania","score":2},{"name":"Pakistan","score":3},{"name":"Venezuela","score":3},{"name":"West Bank (Palestinian Territory, Occupied)","score":3},{"name":"Gaza Strip","score":3},{"name":"Panama","score":2},{"name":"Zimbabwe","score":3},{"name":"Tanzania","score":2},{"name":"Lebanon","score":3},{"name":"Burundi","score":3},{"name":"Iraq","score":3},{"name":"Nicaragua","score":3},{"name":"Philippines","score":3},{"name":"Russian Federation","score":3},{"name":"Mozambique","score":3},{"name":"Turkey","score":2},{"name":"Libya","score":3},{"name":"Haiti","score":3},{"name":"South Sudan","score":3},{"name":"Somalia","score":3},{"name":"Mali","score":3},{"name":"Yemen","score":3},{"name":"The Democratic Republic Of Congo","score":3},{"name":"Syria","score":3},{"name":"Myanmar","score":3,"cfa":true},{"name":"Afghanistan","score":3},{"name":"North Korea","score":3,"cfa":true},{"name":"Islamic Republic of Iran","score":3,"cfa":true}];
+/* Scores, the high-risk flag (hr) and the no-business flag (forbidden) follow
+   the firm's Excel risk assessment. Two names are not in that sheet and keep
+   their earlier scores: Vatican City State (Holy See) and Gaza Strip. */
+const COUNTRIES = [{"name":"Åland Islands","score":1},{"name":"Svalbard and Jan Mayen","score":1},{"name":"Tokelau","score":1},{"name":"Finland","score":1},{"name":"Faroe Islands","score":1},{"name":"Iceland","score":1},{"name":"Norway","score":1},{"name":"Denmark","score":1},{"name":"Greenland","score":1},{"name":"San Marino","score":1},{"name":"Sweden","score":1},{"name":"Estonia","score":1},{"name":"Vatican City State (Holy See)","score":1},{"name":"Lithuania","score":2},{"name":"Andorra","score":1},{"name":"Bermuda","score":2},{"name":"New Zealand","score":1},{"name":"Liechtenstein","score":1},{"name":"Christmas Island","score":2},{"name":"Cocos (Keeling) Islands","score":1},{"name":"Norfolk Island","score":2},{"name":"French Polynesia","score":2},{"name":"Mayotte","score":2},{"name":"New Caledonia","score":2},{"name":"Saint Barthélemy","score":2},{"name":"Saint Martin (French part)","score":2},{"name":"Saint Pierre and Miquelon","score":2},{"name":"Wallis and Futuna","score":2},{"name":"Brunei Darussalam","score":2},{"name":"British Indian Ocean Territory","score":1},{"name":"Falkland Islands (Malvinas)","score":1},{"name":"French Guiana","score":2},{"name":"Pitcairn","score":1},{"name":"Saint Helena, Ascension and Tristan da Cunha","score":1},{"name":"Guadeloupe","score":2},{"name":"Martinique","score":2},{"name":"Réunion","score":2},{"name":"Latvia","score":1},{"name":"Portugal","score":1},{"name":"Singapore","score":1},{"name":"Bonaire, Sint Eustatius and Saba","score":2},{"name":"South Korea","score":2},{"name":"Uruguay","score":1},{"name":"Puerto Rico","score":2},{"name":"Oman","score":2},{"name":"Australia","score":2},{"name":"Guernsey","score":1},{"name":"Namibia","score":2},{"name":"Austria","score":1},{"name":"Japan","score":1},{"name":"Bhutan","score":2},{"name":"Czech Republic","score":2},{"name":"Malawi","score":2},{"name":"Mongolia","score":2},{"name":"Macau","score":2},{"name":"Isle of Man","score":2},{"name":"Belgium","score":2},{"name":"Poland","score":2},{"name":"Luxembourg","score":1},{"name":"Jersey","score":2},{"name":"Ireland","score":1},{"name":"Germany","score":2},{"name":"American Samoa","score":1},{"name":"Botswana","score":2},{"name":"France","score":1},{"name":"Northern Mariana Islands","score":1},{"name":"Hungary","score":2},{"name":"Mauritius","score":2},{"name":"Switzerland","score":1},{"name":"Fiji","score":2},{"name":"Malta","score":2},{"name":"Zambia","score":2},{"name":"Cook Islands","score":2},{"name":"Guam","score":1},{"name":"Georgia","score":2},{"name":"Slovakia","score":2},{"name":"Spain","score":2},{"name":"Taiwan","score":1},{"name":"Solomon Islands","score":2,"hr":true},{"name":"Canada","score":2},{"name":"Monaco","score":2},{"name":"Mauritania","score":2},{"name":"United States Virgin Islands","score":2},{"name":"Kuwait","score":2,"hr":true},{"name":"Netherlands","score":2},{"name":"Slovenia","score":2},{"name":"Gambia","score":2},{"name":"Aruba","score":2},{"name":"Marshall Islands","score":2},{"name":"Cape Verde","score":2},{"name":"Qatar","score":2},{"name":"Niue","score":2},{"name":"Rwanda","score":2},{"name":"Tonga","score":2,"hr":true},{"name":"Romania","score":2},{"name":"Saudi Arabia","score":2},{"name":"United Kingdom","score":1},{"name":"Greece","score":2},{"name":"Costa Rica","score":2},{"name":"Italy","score":2},{"name":"Chile","score":2},{"name":"Nauru","score":2},{"name":"Lesotho","score":2},{"name":"Montserrat","score":2},{"name":"Bulgaria","score":2},{"name":"Ghana","score":2},{"name":"Timor-Leste","score":2},{"name":"Dominican Republic","score":2},{"name":"Kazakhstan","score":2},{"name":"United States","score":2},{"name":"Anguilla","score":2},{"name":"Hong Kong","score":2},{"name":"Uzbekistan","score":2},{"name":"Antigua and Barbuda","score":2},{"name":"Grenada","score":2,"hr":true},{"name":"Togo","score":2},{"name":"Micronesia","score":2},{"name":"South Africa","score":2},{"name":"Sri Lanka","score":2},{"name":"Eswatini","score":2},{"name":"Maldives","score":2,"hr":true},{"name":"Cyprus","score":2},{"name":"Samoa","score":2},{"name":"Bahrain","score":2},{"name":"Tuvalu","score":2},{"name":"Kyrgyzstan","score":2},{"name":"Argentina","score":2},{"name":"Madagascar","score":2},{"name":"Guatemala","score":2},{"name":"Papua New Guinea","score":2,"hr":true},{"name":"Palau","score":2},{"name":"Suriname","score":2},{"name":"Congo (Brazzaville)","score":2},{"name":"Croatia","score":2},{"name":"St Kitts & Nevis","score":2},{"name":"Gabon","score":2},{"name":"São Tomé & Príncipe","score":2},{"name":"El Salvador","score":2},{"name":"Bangladesh","score":2},{"name":"Equatorial Guinea","score":2},{"name":"Honduras","score":2},{"name":"St Vincent & Gren","score":2},{"name":"Belize","score":2},{"name":"Kiribati","score":2},{"name":"Curacao","score":2},{"name":"Angola","score":2,"hr":true},{"name":"Bahamas","score":2},{"name":"Turkmenistan","score":2},{"name":"Turks & Caicos","score":2},{"name":"Paraguay","score":2},{"name":"Armenia","score":2},{"name":"Malaysia","score":2},{"name":"Moldova","score":2},{"name":"Seychelles","score":2},{"name":"Peru","score":2},{"name":"Egypt","score":2},{"name":"British Virgin Islands","score":2,"hr":true},{"name":"Guyana","score":2},{"name":"Sierra Leone","score":2},{"name":"St Lucia","score":2},{"name":"Algeria","score":2},{"name":"Mexico","score":2},{"name":"Bolivia","score":2,"hr":true},{"name":"North Macedonia","score":2},{"name":"Serbia","score":2},{"name":"Comoros","score":2},{"name":"Ethiopia","score":2},{"name":"Montenegro","score":2},{"name":"Djibouti","score":2},{"name":"Indonesia","score":2},{"name":"Benin","score":2},{"name":"Niger","score":2},{"name":"Tajikistan","score":2},{"name":"Azerbaijan","score":2},{"name":"Vietnam","score":2,"hr":true},{"name":"Ecuador","score":2},{"name":"Belarus","score":2,"hr":true},{"name":"Dominica","score":2},{"name":"India","score":2},{"name":"Nepal","score":2,"hr":true},{"name":"Colombia","score":2},{"name":"Cameroon","score":2,"hr":true},{"name":"Cote D'Ivoire","score":2},{"name":"Thailand","score":2},{"name":"Lao People's Democratic Republic","score":2,"hr":true},{"name":"Tunisia","score":2},{"name":"China","score":2},{"name":"Israel","score":2},{"name":"Brazil","score":2},{"name":"St Maarten","score":2},{"name":"Chad","score":2},{"name":"Gibraltar","score":2},{"name":"Bosnia-Herzegovina","score":2,"hr":true},{"name":"Liberia","score":2},{"name":"Cayman Islands","score":2},{"name":"Vanuatu","score":2,"hr":true},{"name":"Nigeria","score":2},{"name":"Trinidad & Tobago","score":2,"hr":true},{"name":"Guinea","score":2},{"name":"Sudan","score":2,"hr":true},{"name":"United Arab Emirates","score":2},{"name":"Cambodia","score":2},{"name":"Kenya","score":2,"hr":true},{"name":"Ukraine","score":2},{"name":"Eritrea","score":3,"hr":true},{"name":"Senegal","score":2},{"name":"Barbados","score":2},{"name":"Jordan","score":2},{"name":"Kosovo","score":2},{"name":"Cuba","score":2,"hr":true},{"name":"Jamaica","score":2},{"name":"Uganda","score":2},{"name":"Burkina Faso","score":2},{"name":"Morocco","score":2},{"name":"Western Sahara","score":2},{"name":"Guinea Bissau","score":2},{"name":"Central African Republic","score":3,"hr":true},{"name":"Albania","score":2},{"name":"Pakistan","score":2},{"name":"Venezuela","score":3,"hr":true},{"name":"West Bank (Palestinian Territory, Occupied)","score":2},{"name":"Gaza Strip","score":3},{"name":"Panama","score":2},{"name":"Zimbabwe","score":2},{"name":"Tanzania","score":2},{"name":"Lebanon","score":2,"hr":true},{"name":"Burundi","score":2},{"name":"Iraq","score":2,"hr":true},{"name":"Nicaragua","score":2,"hr":true},{"name":"Philippines","score":2},{"name":"Russian Federation","score":2,"hr":true},{"name":"Mozambique","score":2},{"name":"Turkey","score":2},{"name":"Libya","score":3,"hr":true},{"name":"Haiti","score":3,"hr":true},{"name":"South Sudan","score":3,"hr":true},{"name":"Somalia","score":3,"hr":true},{"name":"Mali","score":2,"hr":true},{"name":"Yemen","score":3,"hr":true},{"name":"The Democratic Republic Of Congo","score":2,"hr":true},{"name":"Syria","score":3,"hr":true},{"name":"Myanmar","score":3,"cfa":true,"hr":true,"forbidden":true},{"name":"Afghanistan","score":3,"hr":true},{"name":"North Korea","score":3,"cfa":true,"hr":true,"forbidden":true},{"name":"Islamic Republic of Iran","score":3,"cfa":true,"hr":true,"forbidden":true},{"name":"Bouvet Island","score":1},{"name":"French Southern Territories","score":1},{"name":"Heard Island and McDonald Islands","score":1},{"name":"South Georgia and the South Sandwich Islands","score":1},{"name":"United States Minor Outlying Islands","score":1}];
 
-const RECYCLED = [{"name":"N/A","score":0},{"name":"LBMA GD Bullion/DGD Good Delivery","score":1},{"name":"Rudimentary Bars","score":2},{"name":"Gold & Silver Coins","score":1},{"name":"Industrial Waste","score":1},{"name":"Gold Jewellery","score":2},{"name":"Collected waste","score":2},{"name":"Silver/Gold Grains","score":1},{"name":"Broken jewellery","score":2},{"name":"Gold-Processing Chemicals","score":3},{"name":"Others","score":0}];
+const RECYCLED = [{"name":"N/A","score":0},{"name":"LBMA GD Bullion/DGD Good Delivery","score":1},{"name":"Rudimentary Bars","score":2},{"name":"Gold & Silver Coins","score":1},{"name":"Industrial Waste","score":2},{"name":"Gold Jewellery","score":2},{"name":"Collected waste","score":2},{"name":"Silver/Gold Grains","score":1},{"name":"Broken jewellery","score":2},{"name":"Gold-Processing Chemicals","score":3},{"name":"Others","score":3}];
 const MINED = [{"name":"N/A","score":0},{"name":"LSM — Large Scale Mining","score":2},{"name":"MSM — Medium Scale Mining","score":2},{"name":"ASM — Artisanal Mining","score":3}];
 const ACTIVITIES = [{"name":"Regulated Financial Entities","score":1},{"name":"Non-Manufactured Precious Metal Trading","score":3},{"name":"Mineral Processing Facility","score":3},{"name":"Mining Company","score":3},{"name":"Jewellery Trading","score":3},{"name":"Precious Metal Refinery","score":3},{"name":"Wholesalers/Pawn Shops","score":3}];
 
@@ -23,17 +26,28 @@ const ACTIVITIES = [{"name":"Regulated Financial Entities","score":1},{"name":"N
 /* `eddTrigger:true` → a Yes forces Enhanced Due Diligence regardless of score. */
 
 const QUESTIONS_OC = [
-  {id:'aml',       short:'AML/CFT control environment', text:'Does the legal entity have an adequate and effective AML/CFT control environment (where applicable)?', default:'Yes', type:'vlok2'},
-  {id:'sanctions_person', short:'Sanctions — owners / directors / management', text:'Are any beneficial owners, controllers, directors, or senior management subject to sanctions?', default:'No', type:'vlok', prohibit:true},
-  {id:'criminal',  short:'Criminal proceedings / investigations', text:'Is the entity subject to any criminal proceedings or ongoing legal investigations?', default:'No', type:'vlok'},
-  {id:'adverse',   short:'Adverse media findings', text:'Are any beneficial owners, controllers, directors, or senior management subject to adverse media or negative reputational findings?', default:'No', type:'vlok'},
-  {id:'sanctions_entity', short:'Sanctions — legal entity', text:'Is the legal entity itself subject to any national or international sanctions?', default:'No', type:'vlok', prohibit:true},
-  {id:'sof',       short:'Source of funds / wealth concerns', text:'Are there any concerns regarding the source of funds and/or source of wealth of the beneficial owners or the legal entity (where applicable)?', default:'No', type:'vlok'},
-  {id:'high_risk_ind', short:'High-risk industry involvement', text:'Is the entity involved in any high-risk industries (arms, gaming, casinos)?', default:'No', type:'vlok'},
-  {id:'tf',        short:'Terrorist financing connections', text:'Are any beneficial owners, controllers, or managers connected to terrorist financing or designated terrorist organisations?', default:'No', type:'vlok', prohibit:true},
-  {id:'pf',        short:'Proliferation financing connections', text:'Are any beneficial owners, controllers, or managers connected to proliferation financing or the trade of materials or technology related to weapons of mass destruction?', default:'No', type:'vlok', prohibit:true},
-  {id:'pep',       short:'PEP exposure', text:'Are any beneficial owners, controllers, or senior management Politically Exposed Persons (PEPs)?', default:'No', type:'vlok', eddTrigger:true},
-  {id:'gov',       short:'Government / state ownership', text:'Is the legal entity owned or controlled by a government, state authority, or public sector body?', default:'No', type:'vlok'},
+  {id:'aml', ref:'Q03',       short:'AML/CFT control environment', text:'Does the legal entity have an adequate and effective AML/CFT control environment (where applicable)?',
+   help:'Answer Yes only if written AML/CFT policies, a named compliance officer, screening and staff training exist and the documents are on file.', default:'Yes', type:'vlok2'},
+  {id:'sanctions_person', ref:'Q04', short:'Sanctions — owners / directors / management', text:'Are any beneficial owners, controllers, directors, or senior management subject to sanctions?',
+   help:'Screen every person against the UN, UAE Local Terrorist List, OFAC, EU and UK lists.', default:'No', type:'vlok', prohibit:true},
+  {id:'criminal', ref:'Q05',  short:'Criminal proceedings / investigations', text:'Is the entity subject to any criminal proceedings or ongoing legal investigations?',
+   help:'Yes if any proceeding or investigation is known from declaration, court or media searches.', default:'No', type:'vlok'},
+  {id:'adverse', ref:'Q06',   short:'Adverse media findings', text:'Are any beneficial owners, controllers, directors, or senior management subject to adverse media or negative reputational findings?',
+   help:'Yes if credible negative media exists on any owner, controller, director or senior manager.', default:'No', type:'vlok'},
+  {id:'sanctions_entity', ref:'Q07', short:'Sanctions — legal entity', text:'Is the legal entity itself subject to any national or international sanctions?',
+   help:'Screen the entity name, trade names and group companies.', default:'No', type:'vlok', prohibit:true},
+  {id:'sof', ref:'Q08',       short:'Source of funds / wealth concerns', text:'Are there any concerns regarding the source of funds and/or source of wealth of the beneficial owners or the legal entity (where applicable)?',
+   help:'Yes if the source is unclear, unsupported or inconsistent with the profile.', default:'No', type:'vlok'},
+  {id:'high_risk_ind', ref:'Q10', short:'High-risk industry involvement', text:'Is the entity active in any high-risk industries (arms, gaming, casinos, antiques and arts)?',
+   help:'Yes if active in arms, gaming, casinos, antiques and arts.', default:'No', type:'vlok'},
+  {id:'tf', ref:'Q11',        short:'Terrorist financing connections', text:'Are any beneficial owners, controllers, or managers connected to terrorist financing or designated terrorist organisations?',
+   help:'Yes if any owner, controller or manager is linked to terrorist financing or a designated terrorist organisation.', default:'No', type:'vlok', prohibit:true},
+  {id:'pf', ref:'Q12',        short:'Proliferation financing connections', text:'Are any beneficial owners, controllers, or managers connected to proliferation financing or the trade of materials or technology related to weapons of mass destruction?',
+   help:'Yes if linked to proliferation financing or trade in goods or technology related to weapons of mass destruction.', default:'No', type:'vlok', prohibit:true},
+  {id:'pep', ref:'Q13',       short:'PEP exposure', text:'Is any beneficial owner, controller or senior manager a politically exposed person (PEP), a family member or close associate of a PEP, or a former PEP?',
+   help:'Yes if any owner, controller or senior manager is a PEP, family member, close associate or former PEP.', default:'No', type:'vlok', eddTrigger:true},
+  {id:'gov', ref:'Q14',       short:'Government / state ownership', text:'Is the legal entity owned or controlled by a government, state authority, or public sector body?',
+   help:'Yes if a government, state authority or public body owns or controls the entity.', default:'No', type:'vlok'},
 ];
 
 const BAND_FULL = {CDD:'Customer Due Diligence', SDD:'Simplified Due Diligence', EDD:'Enhanced Due Diligence', PROHIBITED:'Do Not Onboard'};
@@ -739,7 +753,10 @@ function scoreFromYesNo(val, type) {
 function ratingLabel(s){ return ['No Risk','Low','Medium','High'][s] || '—'; }
 function ratingClass(s){ return ['b0','b1','b2','b3'][s] || 'b0'; }
 function scoreTagClass(s){ return ['st-0','st-1','st-2','st-3'][s] || 'st-0'; }
-function yearsToScore(y){ return y<=0 ? 3 : y===1 ? 2 : 1; }
+/* Years accept decimals: below 1 = 3, 1 to below 1.5 = 2, 1.5 or more = 1. */
+function yearsToScore(y){ return y<1 ? 3 : y<1.5 ? 2 : 1; }
+/* Never rounded, so 0.999 cannot reach the next, lower score. */
+function parseYears(v){ const y = parseFloat(v); return isNaN(y) ? 0 : Math.max(0, Math.min(99, y)); }
 function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function todayISO(){ return toISO(new Date()); }
 /* All dates display as DD/MM/YYYY; state and storage stay ISO (yyyy-mm-dd). */
@@ -789,7 +806,7 @@ function defaultState(){
     entity:  {name:'', trading:'', regno:'', address:'', contact:'', jurisdiction:'United Kingdom', principals:''},
     profile: {activity:'Non-Manufactured Precious Metal Trading', onboard:'No', entityYears:2, relYears:2},
     questions,
-    suppliers:{recycled:['LBMA GD Bullion/DGD Good Delivery','N/A','N/A'], mined:['N/A','N/A','N/A']},
+    suppliers:{recycled:['N/A','N/A','N/A'], mined:['N/A','N/A','N/A']},
     screening:{sanctions:{system:'',date:'',ref:''}, pep:{system:'',date:'',ref:''}, adverse:{system:'',date:'',ref:''}},
     notes:   '',
     override:{band:'', reason:'', at:''},
@@ -898,8 +915,8 @@ function mergeState(src){
      entry, which would silently downgrade a re-imported assessment's risk. */
   if(!ACTIVITIES.some(a=>a.name===out.profile.activity)) out.profile.activity = 'Non-Manufactured Precious Metal Trading';
   out.profile.onboard = out.profile.onboard==='Yes' ? 'Yes' : 'No';
-  out.profile.entityYears = Math.max(0, Math.min(99, parseInt(out.profile.entityYears)||0));
-  out.profile.relYears = Math.max(0, Math.min(99, parseInt(out.profile.relYears)||0));
+  out.profile.entityYears = parseYears(out.profile.entityYears);
+  out.profile.relYears = parseYears(out.profile.relYears);
   return out;
 }
 
@@ -912,7 +929,7 @@ let state = defaultState();
    top — each with a mandatory reason — kept in localStorage and shareable
    as an exported "risk data sheet" file.
 ══════════════════════════════════════════ */
-const RISK_DATA_VERSION = '2026-06'; /* bump when the baseline arrays change */
+const RISK_DATA_VERSION = '2026-12'; /* bump when the baseline arrays change */
 const RD_STORAGE_KEY = 'hsra.riskdata.v1';
 const RD_KINDS = {
   countries: {list:COUNTRIES,  label:'Countries',  min:1},
@@ -934,10 +951,14 @@ function effOf(kind, name){
   const o = rdOv(kind, name);
   if(!o) return b;
   const e = {name:b.name, score:o.score, overridden:true, baseScore:b.score, reason:o.reason, at:o.at};
-  if(kind==='countries'){ e.cfa = !!o.cfa; e.baseCfa = !!b.cfa; }
+  /* hr and forbidden come from the baseline only: an override cannot lift them. */
+  if(kind==='countries'){ e.cfa = !!o.cfa; e.baseCfa = !!b.cfa; if(b.hr) e.hr = true; if(b.forbidden) e.forbidden = true; }
   return e;
 }
 function effCountry(name){ return effOf('countries', name); }
+function isHighRiskCountry(c){ return !!c && (c.score===3 || !!c.hr); }
+/* Shown where the score alone does not say it. */
+function countryFlagText(c){ return !c ? '' : c.forbidden ? 'Forbidden: no business' : (c.hr && c.score<3) ? 'High-risk country' : ''; }
 
 function mergeRiskData(src){
   /* Same philosophy as mergeState: only known items, sane values, deltas only. */
@@ -1138,7 +1159,7 @@ function rdRender(){
     const base = document.createElement('span');
     base.className = 'rd-base';
     base.title = 'Baseline';
-    base.textContent = 'base ' + b.score + (rdTab==='countries' && b.cfa ? ' · CFA' : '');
+    base.textContent = 'base ' + b.score + (rdTab==='countries' ? (b.cfa ? ' · CFA' : '') + (b.forbidden ? ' · Forbidden' : b.hr ? ' · High-risk' : '') : '');
     row.appendChild(base);
 
     const select = document.createElement('select');
@@ -1281,7 +1302,7 @@ function buildActivitySelect() {
 
 function buildQuestions() {
   const container = $('questions-oc');
-  QUESTIONS_OC.forEach((q, idx) => {
+  QUESTIONS_OC.forEach(q => {
     const div = document.createElement('div');
     div.className = 'q-row';
     const crit = q.prohibit
@@ -1290,8 +1311,8 @@ function buildQuestions() {
         ? '<span class="edd-tag" data-i18n="tag.edd" title="If Yes, Enhanced Due Diligence is mandatory regardless of the numeric score.">EDD trigger</span>'
         : '';
     div.innerHTML = `
-      <span class="q-num">${String(idx+1).padStart(2,'0')}</span>
-      <span class="q-text" id="qtext_${q.id}"><span data-i18n="q.${q.id}">${q.text}</span>${crit}</span>
+      <span class="q-num">${q.ref}</span>
+      <span class="q-text" id="qtext_${q.id}"><span data-i18n="q.${q.id}">${q.text}</span>${crit}<span class="q-help" data-i18n="qh.${q.id}">${q.help}</span></span>
       <div class="q-controls">
         <div class="toggle-group" role="group" aria-labelledby="qtext_${q.id}">
           <button class="toggle-btn" id="btn_${q.id}_yes" data-act="toggle" data-a1="${q.id}" data-a2="Yes" data-i18n="btn.yes">Yes</button>
@@ -1315,7 +1336,7 @@ function buildSupplierGroup(containerId, options, prefix) {
     item.className = 'supplier-item';
     const opts = options.map(o=>`<option value="${esc(o.name)}">${esc(o.name)}</option>`).join('');
     item.innerHTML = `
-      <label for="sel_${prefix}_${i}">Supplier ${i+1}</label>
+      <label for="sel_${prefix}_${i}">Q${(prefix==='recycled' ? 16 : 19)+i} · Supplier ${i+1}</label>
       <select id="sel_${prefix}_${i}" data-act="supplier" data-evt="change" data-a1="${prefix}" data-a2="${i}">${opts}</select>
       <span id="sup_score_${prefix}_${i}" class="sup-score"></span>`;
     container.appendChild(item);
@@ -1343,14 +1364,18 @@ function ovTitle(e){ return e && e.overridden ? 'Overridden from '+e.baseScore+'
    AML profile. No KnowYourCountry content is copied into this app or repo -
    its terms of use bar republishing country reports outside the reader's
    organisation - and the link never feeds the score. The site's page slugs
-   follow the COUNTRIES names; the seven that differ are mapped explicitly
-   (test/country-intel-links.test.mjs proves all 245 resolve to a listed page). */
+   follow the COUNTRIES names; those that differ are mapped explicitly
+   (test/country-intel-links.test.mjs proves 245 of the 250 resolve to a listed
+   page and the other five go to the index). */
 const KYC_INTEL_BASE = 'https://www.knowyourcountry.com/country-aml-intelligence/';
 const KYC_SLUG_OVERRIDES = {
   'Svalbard and Jan Mayen': 'svalbard-and-mayen',
   'Saint Helena, Ascension and Tristan da Cunha': 'saint-helena-ascension-and-tristan',
   'Northern Mariana Islands': 'north-mariana-islands',
   'São Tomé & Príncipe': 'sao-tome-prin',
+  /* Uninhabited territories the site has no page for: link to its index. */
+  'Bouvet Island': '', 'French Southern Territories': '', 'Heard Island and McDonald Islands': '',
+  'South Georgia and the South Sandwich Islands': '', 'United States Minor Outlying Islands': '',
   'Central African Republic': 'central-african-rep',
   'The Democratic Republic Of Congo': 'congo-the-democratic-republic',
   'Islamic Republic of Iran': 'iran-islamic-republic-of'
@@ -1448,7 +1473,7 @@ function paintJurisdiction() {
   const score = c ? c.score : 1;
   const tag = $('jurisdictionScore');
   tag.className = 'score-tag '+scoreTagClass(score);
-  tag.textContent = 'Score: '+score+' · '+ratingLabel(score)+(c && c.overridden ? ' ✱' : '');
+  tag.textContent = 'Score: '+score+' · '+ratingLabel(score)+(countryFlagText(c) ? ' · '+countryFlagText(c) : '')+(c && c.overridden ? ' ✱' : '');
   tag.title = ovTitle(c);
   paintSuggestedScore();
 }
@@ -1622,18 +1647,21 @@ function buildNarrative(){
   const jScore = jC ? jC.score : 1;
   const jurWord = ['', 'a low risk jurisdiction under our country risk assessment',
     'a medium risk jurisdiction under our country risk assessment',
-    'a high risk jurisdiction under our country risk assessment'][jScore];
+    'a high risk jurisdiction under our country risk assessment'][isHighRiskCountry(jC) ? 3 : jScore];
   const score = a.total + ' / 30+';
   let t;
-  if(a.prohibited){
+  if(a.prohibited && countryOnlyProhibition(a)){
+    t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + '. The customer is based in ' + s.entity.jurisdiction
+      + ', a country with which we do no business. The relationship is prohibited under our ' + POLICIES.RAS + ' and enhanced due diligence does not apply. We will not onboard or continue with this customer. No review date is set because the relationship is declined. This note is kept as the record of our decision.';
+  } else if(a.prohibited){
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + '. Designated party exposure was identified: '
       + a.escalations.filter(e=>e.level==='prohibit').map(e=>e.reason).join('; ')
       + '. The relationship is prohibited under our ' + POLICIES.TFS + ' and our ' + POLICIES.RAS + '. We will not onboard or continue with this customer. Funds are frozen where held, and the Compliance Officer will decide whether a report must be filed with the Financial Intelligence Unit under Federal Decree-Law No. (10) of 2025 and the Cabinet Decision on Targeted Financial Sanctions. No review date is set because the relationship is declined. This note is kept as the record of our decision.';
   } else if(a.outcome==='CDD'){
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the low risk band. The customer operates from ' + jurWord + ', and its licensed activity is within the sectors accepted by our ' + POLICIES.RAS + '. Screening for sanctions, PEP and adverse media was completed and cleared before onboarding under our ' + POLICIES.TFS + '. We found no concerns under our ' + POLICIES.SOFW + ', and the declared material sources fall within our ' + POLICIES.RS + '. Standard due diligence applies. We will review the file at least every twelve months, re-screen the customer annually, and bring the review forward if anything changes, in line with our ' + POLICIES.KYC + '. Transaction monitoring follows the low risk cycle. The relationship is within our risk appetite and is approved. This note is kept as the record of our decision.';
   } else if(a.outcome==='SDD'){
-    /* SDD can be reached numerically (20-22) or by an analyst override from CDD
-       (score 19 or below) — the band sentence must state the band the numbers
+    /* SDD can be reached numerically (21-22) or by an analyst override from CDD
+       (score 20 or below) — the band sentence must state the band the numbers
        actually support, and the override path must appear in the record. */
     t = 'We assessed ' + name + ' on ' + when + ' using the Company\'s Risk Assessment methodology. The total score is ' + score + ', which places the customer in the ' + (a.numericBand==='CDD' ? 'low' : 'medium') + ' risk band.'
       + (a.analystOv ? ' The outcome was raised from ' + a.analystOv.from + ' by an analyst override: ' + a.analystOv.reason + '.' : '')
@@ -1871,9 +1899,7 @@ function setToggle(id, val) {
 }
 function onYears(which) {
   const inp = $(which==='entity'?'entityYearsInput':'relYearsInput');
-  let y = parseInt(inp.value);
-  if(isNaN(y) || y<0) y = 0;
-  if(y>99) y = 99;
+  const y = parseYears(inp.value);
   if(which==='entity') state.profile.entityYears = y; else state.profile.relYears = y;
   paintYears(which);
   recalc();
@@ -1901,6 +1927,9 @@ function toggleComplete() {
 /* ══════════════════════════════════════════
    ASSESSMENT ENGINE
 ══════════════════════════════════════════ */
+/* True when the only bar is a forbidden country: the designated-party wording
+   (freeze funds, file a report) must not be stated for it. */
+function countryOnlyProhibition(a){ return a.escalations.every(e=>e.level!=='prohibit' || !!e.country); }
 /** Compute the full assessment result from current state. Returns {parts, total, numericBand,
  *  engineOutcome, outcome, escalations, prohibited, analystOv, forced}. Pure — does not mutate state. */
 function computeAssessment() {
@@ -1931,7 +1960,7 @@ function computeAssessment() {
   });
 
   const total = parts.reduce((sum,p)=>sum+p.score, 0);
-  const numericBand = total<=19 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';
+  const numericBand = total<=20 ? 'CDD' : total<=22 ? 'SDD' : 'EDD';
 
   /* Hard-outcome escalations, in priority order */
   const escalations = [];
@@ -1941,8 +1970,9 @@ function computeAssessment() {
   QUESTIONS_OC.forEach(q => {
     if(q.eddTrigger && s.questions[q.id]==='Yes') escalations.push({level:'edd', reason:q.short+' (FATF R.12)'});
   });
+  if(jC && jC.forbidden) escalations.push({level:'prohibit', country:true, reason:'Forbidden jurisdiction, no business ('+s.entity.jurisdiction+')'});
   if(jC && jC.cfa) escalations.push({level:'edd', reason:'FATF call-for-action jurisdiction ('+s.entity.jurisdiction+')'});
-  if((jC?jC.score:1)===3 && s.suppliers.mined.includes(ASM_SOURCE)) escalations.push({level:'edd', reason:'OECD Annex II red flag — artisanal (ASM) gold from a high-risk jurisdiction'});
+  if(isHighRiskCountry(jC) && s.suppliers.mined.includes(ASM_SOURCE)) escalations.push({level:'edd', reason:'OECD Annex II red flag — artisanal (ASM) gold from a high-risk jurisdiction'});
 
   const prohibited = escalations.some(e=>e.level==='prohibit');
   const engineOutcome = prohibited ? 'PROHIBITED' : (escalations.length ? 'EDD' : numericBand);
@@ -2078,8 +2108,9 @@ function recalc() {
   if(a.prohibited){
     const reasons = a.escalations.filter(e=>e.level==='prohibit').map(e=>e.reason).join('; ');
     banner.style.display = 'block';
-    banner.textContent = '⛔ PROHIBITED — designated-party exposure: ' + reasons
-      + '. Do not onboard. Freeze funds where held and file a report with the FIU / relevant authority.';
+    banner.textContent = '⛔ PROHIBITED — ' + (countryOnlyProhibition(a)
+      ? reasons + '. Do not onboard. Enhanced Due Diligence does not apply.'
+      : 'designated-party exposure: ' + reasons + '. Do not onboard. Freeze funds where held and file a report with the FIU / relevant authority.');
   } else if(a.escalations.length){
     banner.style.display = 'block';
     banner.textContent = '⚠ Enhanced Due Diligence mandatory — '
@@ -2447,8 +2478,8 @@ function scoreBatchRow(m){
     else notes.push('no activity provided — scored on the default');
     s.profile.onboard = m.onboard;
     (m.flagNotes || []).forEach(n => notes.push(n));
-    const ey = parseInt(m.entityYears, 10); if(!isNaN(ey)) s.profile.entityYears = ey;
-    const ry = parseInt(m.relYears, 10); if(!isNaN(ry)) s.profile.relYears = ry;
+    if(!isNaN(parseFloat(m.entityYears))) s.profile.entityYears = parseYears(m.entityYears);
+    if(!isNaN(parseFloat(m.relYears))) s.profile.relYears = parseYears(m.relYears);
     if(m.flags){ Object.keys(m.flags).forEach(k => { if(s.questions[k]!==undefined && m.flags[k]==='Yes') s.questions[k]='Yes'; }); }
     state = s;
     const r = computeAssessment();
@@ -2634,13 +2665,40 @@ const Q_AR = {
   adverse:'هل يخضع أيٌّ من المالكين المستفيدين أو المسيطرين أو المديرين أو الإدارة العليا لتغطية إعلامية سلبية أو نتائج تمسّ السمعة؟',
   sanctions_entity:'هل يخضع الكيان القانوني نفسه لأي عقوبات وطنية أو دولية؟',
   sof:'هل توجد أي مخاوف بشأن مصدر الأموال و/أو مصدر الثروة للمالكين المستفيدين أو الكيان القانوني (حيثما ينطبق)؟',
-  high_risk_ind:'هل يعمل الكيان في أي صناعات عالية المخاطر (الأسلحة، المقامرة، الكازينوهات)؟',
+  high_risk_ind:'هل يعمل الكيان في أي صناعات عالية المخاطر (الأسلحة، المقامرة، الكازينوهات، التحف والفنون)؟',
   tf:'هل يرتبط أيٌّ من المالكين المستفيدين أو المسيطرين أو المديرين بتمويل الإرهاب أو بمنظمات إرهابية مُدرجة؟',
   pf:'هل يرتبط أيٌّ من المالكين المستفيدين أو المسيطرين أو المديرين بتمويل انتشار التسلح أو بتجارة المواد أو التقنيات المتصلة بأسلحة الدمار الشامل؟',
-  pep:'هل يُعدّ أيٌّ من المالكين المستفيدين أو المسيطرين أو الإدارة العليا من الأشخاص المعرَّضين سياسياً (PEPs)؟',
+  pep:'هل يُعدّ أيٌّ من المالكين المستفيدين أو المسيطرين أو الإدارة العليا شخصاً معرَّضاً سياسياً (PEP) حالياً أو سابقاً، أو أحد أفراد أسرته أو المقرّبين منه؟',
   gov:'هل يملك الكيانَ القانوني أو يسيطر عليه حكومة أو سلطة حكومية أو جهة من القطاع العام؟',
 };
+/* Arabic for the guidance lines: machine-assisted too, same caveat. */
+const QH_AR = {
+  aml:'أجب بنعم فقط إذا وُجدت سياسات مكتوبة لمكافحة غسل الأموال وتمويل الإرهاب ومسؤول امتثال مُعيَّن وفحص وتدريب للموظفين، وكانت المستندات محفوظة في الملف.',
+  sanctions_person:'افحص كل شخص مقابل قوائم الأمم المتحدة وقائمة الإرهاب المحلية الإماراتية وOFAC والاتحاد الأوروبي والمملكة المتحدة.',
+  criminal:'نعم إذا عُرف أي إجراء أو تحقيق من الإقرارات أو المحاكم أو البحث الإعلامي.',
+  adverse:'نعم إذا وُجدت تغطية سلبية موثوقة عن أي مالك أو مسيطر أو مدير أو عضو في الإدارة العليا.',
+  sanctions_entity:'افحص اسم الكيان والأسماء التجارية وشركات المجموعة.',
+  sof:'نعم إذا كان المصدر غير واضح أو غير مدعوم بمستندات أو غير متسق مع ملف العميل.',
+  high_risk_ind:'نعم إذا كان ينشط في الأسلحة أو المقامرة أو الكازينوهات أو التحف والفنون.',
+  tf:'نعم إذا ارتبط أي مالك أو مسيطر أو مدير بتمويل الإرهاب أو بمنظمة إرهابية مُدرجة.',
+  pf:'نعم إذا وُجد ارتباط بتمويل انتشار التسلح أو بتجارة سلع أو تقنيات متصلة بأسلحة الدمار الشامل.',
+  pep:'نعم إذا كان أي مالك أو مسيطر أو عضو في الإدارة العليا شخصاً معرَّضاً سياسياً حالياً أو سابقاً، أو أحد أفراد أسرته أو المقرّبين منه.',
+  gov:'نعم إذا كانت حكومة أو سلطة حكومية أو جهة عامة تملك الكيان أو تسيطر عليه.',
+};
 QUESTIONS_OC.forEach(q => { if(Q_AR[q.id]) I18N['q.'+q.id] = {en:q.text, ar:Q_AR[q.id]}; });
+QUESTIONS_OC.forEach(q => { I18N['qh.'+q.id] = {en:q.help, ar:QH_AR[q.id]}; });
+/* Guidance under the other form questions (Q01, Q02, Q09, Q15 to Q22). */
+const FIELD_HELP = {
+  jurisdiction:{en:'Select the country of incorporation shown on the licence or certificate.', ar:'اختر بلد التأسيس المبيَّن في الرخصة أو الشهادة.'},
+  activity:{en:'Select the licensed and actual activity. If they differ, select the one with the higher score and explain in the notes.', ar:'اختر النشاط المرخَّص والفعلي. إذا اختلفا فاختر الأعلى درجةً واشرح ذلك في الملاحظات.'},
+  opHistory:{en:'Enter years since incorporation (decimals allowed). Below 1 year scores 3, 1 to below 1.5 scores 2, 1.5 or more scores 1.', ar:'أدخل عدد السنوات منذ التأسيس (تُقبل الكسور العشرية). أقل من سنة = 3، ومن سنة إلى أقل من 1.5 = 2، و1.5 فأكثر = 1.'},
+  relDuration:{en:'Enter years since onboarding or first transaction (decimals allowed). Same scoring as Q09.', ar:'أدخل عدد السنوات منذ قبول العميل أو أول معاملة (تُقبل الكسور العشرية). الاحتساب نفسه كما في Q09.'},
+  recycled:{en:'Select the material type per supplier. Select N/A where there is none.', ar:'اختر نوع المادة لكل مورّد. اختر N/A عند عدم وجود مورّد.'},
+  mined:{en:'Select the mining type (LSM, MSM, ASM) per supplier. Select N/A where there is none.', ar:'اختر نوع التعدين (LSM أو MSM أو ASM) لكل مورّد. اختر N/A عند عدم وجود مورّد.'},
+  onboard:{en:'Choose Remote if the customer was not met in person.', ar:'اختر «عن بُعد» إذا لم تتم مقابلة العميل شخصياً.'},
+};
+Object.keys(FIELD_HELP).forEach(k => { I18N['help.'+k] = FIELD_HELP[k]; });
+
 function translateKey(key, lang){ const t = I18N[key]; return t ? (t[lang]!=null ? t[lang] : t.en) : null; }
 function getLang(){ try{ return localStorage.getItem(LANG_KEY)==='ar' ? 'ar' : 'en'; }catch(e){ return 'en'; } }
 function applyLang(lang){
@@ -2817,7 +2875,7 @@ function buildPrintReport(){
   if(act && act.overridden) ovNotes.push('Business activity - ' + s.profile.activity + ': ' + act.baseScore + ' → ' + act.score + ', overridden ' + ovWhen(act) + ' - ' + act.reason);
 
   const qRows = QUESTIONS_OC.map(q =>
-    `<tr><td class="q">${esc(q.text)}</td><td class="qa">${esc(s.questions[q.id])}</td><td class="s">${chip(scoreFromYesNo(s.questions[q.id], q.type))}</td></tr>`).join('');
+    `<tr><td class="q">${q.ref} · ${esc(q.text)}</td><td class="qa">${esc(s.questions[q.id])}</td><td class="s">${chip(scoreFromYesNo(s.questions[q.id], q.type))}</td></tr>`).join('');
 
   const scrRows = SCREENING_GROUPS.map(([g,label]) => {
     const v = s.screening[g];
@@ -2848,7 +2906,7 @@ function buildPrintReport(){
   const prohibitReasons = a.escalations.filter(e=>e.level==='prohibit').map(e=>e.reason);
   const eddReasons = a.escalations.filter(e=>e.level==='edd').map(e=>e.reason);
   const escBoxes =
-    (prohibitReasons.length ? `<div class="advise crit"><div class="ic">⛔</div><div class="tx"><b>PROHIBITED - designated-party exposure:</b> ${esc(prohibitReasons.join('; '))}. Do not onboard. Freeze funds where held and file a report with the FIU / relevant authority.</div></div>` : '')
+    (prohibitReasons.length ? `<div class="advise crit"><div class="ic">⛔</div><div class="tx"><b>PROHIBITED${countryOnlyProhibition(a) ? '' : ' - designated-party exposure'}:</b> ${esc(prohibitReasons.join('; '))}. Do not onboard. ${countryOnlyProhibition(a) ? 'Enhanced Due Diligence does not apply.' : 'Freeze funds where held and file a report with the FIU / relevant authority.'}</div></div>` : '')
     + (eddReasons.length ? `<div class="advise"><div class="ic">⚠</div><div class="tx"><b>Enhanced Due Diligence mandatory</b> - ${esc(eddReasons.join('; '))}.</div></div>` : '')
     + (a.analystOv ? `<div class="advise"><div class="ic">⚑</div><div class="tx"><b>Analyst override</b> - required diligence raised to ${a.analystOv.band} (computed ${a.analystOv.from}): ${esc(a.analystOv.reason)}${a.analystOv.at ? ' (' + (fmtDate(a.analystOv.at) || esc(a.analystOv.at)) + ')' : ''}.</div></div>` : '');
 
@@ -2902,7 +2960,7 @@ function buildPrintReport(){
             ${a.analystOv ? '<div class="v-sub">Computed outcome: ' + a.analystOv.from + ' - raised by analyst override ✱</div>' : ''}
             <div class="v-desc">${esc(verdictDesc)}</div>
             <div class="v-thresh">
-              <b${thOn==='L'?' class="on"':''}>CDD · 0-19</b><b${thOn==='M'?' class="on"':''}>SDD · 20-22</b><b${thOn==='H'?' class="on"':''}>EDD · 23+</b>
+              <b${thOn==='L'?' class="on"':''}>CDD · 0-20</b><b${thOn==='M'?' class="on"':''}>SDD · 21-22</b><b${thOn==='H'?' class="on"':''}>EDD · 23+</b>
             </div>
           </div>
         </div>
