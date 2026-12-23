@@ -5,7 +5,7 @@
 The following files in this repository are sourced, verbatim except where noted,
 from [affaan-m/ECC](https://github.com/affaan-m/ECC):
 
-- `.claude/agents/code-reviewer.md`
+- `.claude/agents/code-reviewer.md` (at commit `40de59a`)
 - `.claude/skills/tdd-workflow/SKILL.md` (upstream content, with one added note
   correcting the test-runner detection section for this repo's actual setup;
   the added note is clearly marked inline as "added, not upstream")
@@ -16,6 +16,11 @@ from [affaan-m/ECC](https://github.com/affaan-m/ECC):
   correcting the diagnostic commands and style priorities for this repo's
   actual toolchain; the added note is clearly marked inline as "added, not
   upstream")
+- `.claude/agents/silent-failure-hunter.md`, `.claude/agents/pr-test-analyzer.md`,
+  `.claude/agents/a11y-architect.md` and
+  `.claude/skills/agent-security-hardening/SKILL.md` (upstream content at commit
+  `40de59a`, each with one added note applying this repo's invariants; the added
+  note is clearly marked inline as "added, not upstream")
 
 ECC is licensed under the MIT License:
 
