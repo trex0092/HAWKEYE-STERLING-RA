@@ -2426,7 +2426,8 @@ check('rotateByDay: rotates by the day offset, preserves every element, and vari
   check('engine masks every subject carried in the previous state',
     /const prevState = loadState\(\);[\s\S]{0,300}maskSubjectNames\(Object\.entries\(/.test(src));
   check('no SHADOW/PHONETIC log line prints a subject name',
-    !/SHADOW-CHALLENGER "' \+ sbRow\.name/.test(src) && !/PHONETIC-SHADOW "' \+ s\.name/.test(src));
+    !/SHADOW-CHALLENGER "' \+ sbRow\.name/.test(src) && !/PHONETIC-SHADOW "' \+ s\.name/.test(src)
+    && !/PHONETIC-SHADOW[^;]*hitName/.test(src));
   check('the name-bearing report is not echoed to the run log on GitHub Actions',
     /GITHUB_ACTIONS === 'true'\) console\.log\('sanctions-screen: report written to/.test(src)
     && /else console\.log\(report\);/.test(src));

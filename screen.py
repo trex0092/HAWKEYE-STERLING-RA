@@ -2727,7 +2727,22 @@ def search_adverse_media(name: str, max_results: int | None = None) -> list:
     for a in articles:
         a["source_tier"] = source_tier_for(a)
     articles.sort(key=lambda x: (not x["flagged"], x.get("source_tier", 3), -(x.get("ts") or 0)))
-    return articles[:max_results]
+    kept = articles[:max_results]
+    # Flagged coverage beyond the cap is COUNTED, so the report, the case and the
+    # register can all say it exists. A silent cut reads as "this is everything".
+    cut = sum(1 for a in articles[max_results:] if a["flagged"])
+    if cut and kept:
+        kept[0]["flagged_not_shown"] = cut
+    return kept
+
+def flagged_not_shown(articles):
+    """Flagged articles the per-subject cap left out (0 when none were)."""
+    return sum(int(a.get("flagged_not_shown") or 0) for a in articles or [])
+
+def flagged_cut_line(articles):
+    n = flagged_not_shown(articles)
+    return (f"{n} more flagged article(s) were found for this subject and are NOT listed here "
+            f"(limit {ADVERSE_MAX_RESULTS} per subject) — search the news manually before deciding") if n else ""
 
 # RFC-822 dates from Google News RSS -> epoch seconds for recency ranking.
 _MONTHS = {m: i for i, m in enumerate(
@@ -5433,7 +5448,7 @@ def _screen_name_core(name, all_lists, shadow=True):
                         pass   # form pass: the recorded name already tallied
                     elif phon_mode == "shadow":
                         _PHONETIC_SHADOW["count"] += 1
-                        log(f'  PHONETIC-SHADOW: screened subject ~ "{orig}" [{list_name}] '
+                        log(f'  PHONETIC-SHADOW: screened subject ~ an entry on [{list_name}] '
                             f"{pm} key match, fuzzy score {score} — no hit emitted (shadow mode)")
                     else:
                         hits.append({"list": list_name, "matched_entry": orig, "score": score,
@@ -5450,7 +5465,7 @@ def _screen_name_core(name, all_lists, shadow=True):
                         _SHADOW_CHALLENGER["examples"].append(
                             {"subject": name, "entry": orig, "list": list_name,
                              "score": round(score, 1)})
-                        log(f'  SHADOW-CHALLENGER: screened subject ~ "{orig}" [{list_name}] '
+                        log(f'  SHADOW-CHALLENGER: screened subject ~ an entry on [{list_name}] '
                             f"score {score:.1f} in [{SHADOW_THRESHOLD_VALUE:g}, {THRESHOLD:g}) — log-only, no hit")
     best = {}
     for h in hits:
@@ -7346,6 +7361,8 @@ def build_unified_narrative(possible_matches, clear, adverse_findings, pep_findi
                 A(f"       Link: {a.get('url','(no link)')}")
             if len(f["articles"]) > len(_arts_shown):
                 A(f"   [!] … +{len(f['articles']) - len(_arts_shown)} more article(s) for this subject (see the attached full report)")
+            if flagged_not_shown(f["articles"]):
+                A("   [!] " + flagged_cut_line(f["articles"]))
             A("   MLRO Decision:  [ ] no action   [ ] investigate   [ ] escalate   [ ] file STR/SAR")
             A("")
         if len(_af_sorted) > len(_af_shown):
@@ -7702,6 +7719,11 @@ def build_results_register(possible_matches, clear, adverse_findings, pep_findin
                 "confidence_or_severity": a.get("tier", "") or a.get("severity", ""),
                 "detail": "; ".join(a.get("categories") or []) + (f" · {a.get('date')}" if a.get("date") else ""),
                 "link": a.get("url", "") or a.get("link", "")})
+        if flagged_not_shown(f.get("articles")):
+            rows.append({"domain": "adverse_media", "result": "NOT LISTED",
+                "customer": f.get("parent") or f.get("subject_name", ""),
+                "customer_record": f.get("permalink", ""), "subject": f.get("subject_name", ""),
+                "subject_type": f.get("subject_type", ""), "detail": flagged_cut_line(f["articles"])})
     for p in pep_findings or []:
         rows.append({"domain": "pep", "result": "REVIEW" if p.get("review") else "FLAGGED",
             "customer": p.get("parent", ""), "customer_record": p.get("permalink", ""),
@@ -7867,6 +7889,25 @@ def record_population_amendment(existing_gid, issue, amendment, run_time, tallie
     return r is not None and r.status_code in (200, 201)
 
 
+def ensure_report_placement(existing_gid):
+    """True when an already-delivered report sits in every approved section.
+
+    A first run whose placement failed goes red; without this check the re-run
+    found the task by title, called it delivered and went green with the report
+    still outside the MLRO's section. Only a missing placement is written."""
+    wanted = _mlro_queue_targets()[1]
+    if not wanted:
+        return True
+    r = asana_request("GET", f"https://app.asana.com/api/1.0/tasks/{existing_gid}",
+                      params={"opt_fields": "memberships.section.gid"})
+    if r is None or r.status_code != 200:
+        return False
+    placed = {((m or {}).get("section") or {}).get("gid")
+              for m in ((r.json() or {}).get("data") or {}).get("memberships") or []}
+    missing = [m for m in wanted if m.get("section") and m["section"] not in placed]
+    return not _attach_task_sections(existing_gid, missing)
+
+
 def post_unified_task(narrative, run_time, possible_matches, adverse_findings, pep_findings, mode="daily",
                       rebuild=None, customer_gids=None, register=None):
     dt = run_time.strftime("%d %b %Y")
@@ -7894,6 +7935,9 @@ def post_unified_task(narrative, run_time, possible_matches, adverse_findings, p
                     log(f"FAIL same-day screening report population reconciliation: {issue}. "
                         "Existing report retained; request a reviewed amendment.")
                     UNIFIED_DELIVERY_FAILED["failed"] = True
+        if not ensure_report_placement(existing_gid):
+            log(f"FAIL unified task placement: {existing_gid} exists, but is not in its approved section")
+            UNIFIED_DELIVERY_FAILED["failed"] = True
         heal_full_results(existing_gid, narrative, rebuild, register, run_time,
                           possible_matches, adverse_findings, pep_findings)
         progress("delivered", task_gid=existing_gid)
@@ -8032,11 +8076,17 @@ def post_tm_report(run_time, tm_report):
     """File the daily Transaction Monitoring report in the Transaction
     Monitoring section — one per calendar day (repeat runs the same day find
     the first and do not post a duplicate). Returns the task gid, or None.
-    A failed delivery sets TM_REPORT_FAILED (the run goes red); a run that
-    could not read or screen the payments still posts, titled DEGRADED."""
+    A failed delivery sets TM_REPORT_FAILED (the run goes red). A run that could
+    not read or screen the payments still posts, titled DEGRADED, and also goes
+    red; a later complete run that day posts its own report beside it."""
     if not ASANA_PAYMENTS_SECTION_GID or not tm_report.get("configured"):
         return None
     dt = run_time.strftime("%d %b %Y")
+    degraded_now = bool(tm_report.get("degraded") or tm_report.get("rule_errors"))
+    if degraded_now:
+        # The report is still posted, but the run must not read as a clean pass.
+        log("FAIL Transaction Monitoring: payments not fully read or screened (report titled DEGRADED)")
+        TM_REPORT_FAILED["failed"] = True
     # One day of slack: run_time is local (UAE) time, Asana compares in UTC.
     since = (run_time - datetime.timedelta(days=1)).strftime("%Y-%m-%dT00:00:00.000Z")
     params = {"section": ASANA_PAYMENTS_SECTION_GID, "modified_since": since,
@@ -8051,6 +8101,10 @@ def post_tm_report(run_time, tm_report):
         for t in (data.get("data") or []):
             nm = t.get("name") or ""
             if payment_screen.is_tm_report_task(nm) and nm.endswith(f" — {dt}"):
+                if not degraded_now and nm.startswith(payment_screen.TM_REPORT_PREFIX + "DEGRADED"):
+                    log(f"  TM report: today's earlier report ({t.get('gid')}) was DEGRADED — "
+                        "posting the complete one")
+                    continue
                 log(f"SKIP: today's Transaction Monitoring report already exists ({t.get('gid')})")
                 return t.get("gid")
         nxt = data.get("next_page") or None
@@ -8289,6 +8343,8 @@ def open_mlro_cases(parent_gid, possible_matches, adverse_findings, pep_findings
         for a in new_arts:
             notes.append(f"- {a['title']}  [{', '.join(a.get('categories',[])) or 'uncategorised'}]")
             notes.append(f"  {a.get('source','?')} — {a.get('date','?')}  {a.get('url','')}")
+        if flagged_not_shown(f["articles"]):
+            notes += ["", "[!] " + flagged_cut_line(f["articles"])]
         notes += ["", *ADVERSE_CASE_DISPOSITION]
         queue.append((2, nm, "\n".join(notes), ASANA_MEDIA_SECTION_GID))
 
@@ -8298,8 +8354,24 @@ def open_mlro_cases(parent_gid, possible_matches, adverse_findings, pep_findings
     today_iso = due_on
     entries = [{"p": p, "name": nm, "notes": notes, "section": section, "queued": today_iso}
                for p, nm, notes, section in sorted(queue, key=lambda x: x[0])]
-    today_names = {e["name"] for e in entries}
-    backlog = [e for e in load_case_backlog(state) if e["name"] not in today_names]
+    # A carried case whose title matches one of today's is MERGED into it, never
+    # dropped: its items are already marked as seen, so today's entry does not
+    # repeat them and dropping it lost them for good.
+    today_by_name = {}
+    for e in entries:
+        today_by_name.setdefault(e["name"][:250], e)
+    backlog, merged = [], 0
+    for e in load_case_backlog(state):
+        twin = today_by_name.get(e["name"][:250])
+        if twin is None:
+            backlog.append(e)
+        elif e["notes"] not in twin["notes"]:
+            twin["notes"] = (f"{twin['notes']}\n\nCARRIED FROM THE {e['queued'] or 'EARLIER'} RUN "
+                             f"(deferred then, not in any earlier case):\n{e['notes']}")
+            twin["queued"] = min(twin["queued"], e["queued"] or twin["queued"])
+            merged += 1
+    if merged:
+        log(f"  case backlog: {merged} carried item(s) merged into today's case for the same subject")
     if backlog:
         log(f"  case backlog: {len(backlog)} carried item(s) eligible this run")
     combined = sorted(entries + backlog,
@@ -8345,7 +8417,10 @@ def open_mlro_cases(parent_gid, possible_matches, adverse_findings, pep_findings
             if leftover:
                 log(f"  case backlog: {len(leftover)} item(s) carried to the next run")
             state[CASE_BACKLOG_KEY] = [
-                {"p": e["p"], "name": e["name"][:250], "notes": e["notes"][:8000],
+                {"p": e["p"], "name": e["name"][:250], 
+                 # Keeps the END (decision boxes, tip-off warning, STR draft),
+                 # as create_case_subtask does; a plain slice cut exactly that.
+                 "notes": cap_notes(e["notes"], CASE_NOTES_MAX, tail_chars=CASE_NOTES_TAIL),
                  "section": e.get("section") or (ASANA_SANCTIONS_SECTION_GID if e["p"] == 0 else ASANA_MEDIA_SECTION_GID),
                  "queued": e["queued"] or today_iso} for e in leftover]
     if len(combined) > CASE_SUBTASK_CAP:

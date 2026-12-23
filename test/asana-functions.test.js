@@ -72,12 +72,12 @@ const event = (body) => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify
   setFetch(async (url, opts) => {
     const u = String(url);
     if (opts.method === 'GET' && /\/projects\/.*\/tasks/.test(u)) {
-      return { ok: true, status: 200, json: () => Promise.resolve({ data: [{ gid: 'EXIST', name: 'Dup Co', permalink_url: 'u/EXIST' }] }) };
+      return { ok: true, status: 200, json: () => Promise.resolve({ data: [{ gid: 'EXIST', name: 'RA-1 · Dup Co · CDD 19', permalink_url: 'u/EXIST' }] }) };
     }
     if (opts.method === 'PUT') return { ok: true, status: 200, json: () => Promise.resolve({ data: { gid: 'EXIST', permalink_url: 'u/EXIST' } }) };
     return { ok: true, status: 200, json: () => Promise.resolve({ data: { gid: 'NEW' } }) }; /* a create would (wrongly) return NEW */
   });
-  res = await asanaTask.handler(event({ name: 'Dup Co' }));
+  res = await asanaTask.handler(event({ name: 'RA-1 · Dup Co · CDD 19' }));
   body = JSON.parse(res.body);
   check('asana-task: existing same-name task is updated in place (no duplicate)', res.statusCode === 200 && body.gid === 'EXIST' && body.deduplicated === true);
 
@@ -108,6 +108,7 @@ const event = (body) => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify
     setFetch(async (url, opts) => {
       const u = String(url), m = opts && opts.method;
       if (m === 'GET' && /\/sections\?/.test(u)) return { ok: true, status: 200, json: () => Promise.resolve({ data: [{ gid: 's-low', name: 'LOW RISK (CDD)' }] }) };
+      if (m === 'GET' && /\/tasks\/555\?/.test(u)) return { ok: true, status: 200, json: () => Promise.resolve({ data: { gid: '555', name: 'G Co · CDD 8', projects: [{ gid: '0' }] } }) };
       if (m === 'PUT' && /\/tasks\/555$/.test(u)) return { ok: false, status: 500, json: () => Promise.resolve({ errors: [{ message: 'server error' }] }) };
       if (m === 'POST' && /\/tasks$/.test(u)) { posts++; return { ok: true, status: 200, json: () => Promise.resolve({ data: { gid: 'DUP' } }) }; }
       return { ok: true, status: 200, json: () => Promise.resolve({ data: {} }) };
@@ -115,6 +116,49 @@ const event = (body) => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify
     const res2 = await asanaTask.handler(event({ name: 'G Co · CDD 19', gid: '555', band: 'CDD' }));
     const b = JSON.parse(res2.body);
     check('asana-task: a transient PUT failure on the gid path surfaces the error, not a duplicate', res2.statusCode === 500 && b.ok === false && posts === 0);
+  }
+
+  /* 2026-12-23 review: the gid comes from the caller, so an update must first prove
+     the task is this app's assessment for the same reference. Before, any gid the
+     server's token could reach (a screening case, an MLRO task) was overwritten. */
+  {
+    const run = async (body, found, lookupStatus = 200, scan = []) => {
+      const puts = [];
+      let posts = 0;
+      setFetch(async (url, opts) => {
+        const u = String(url), m = opts && opts.method;
+        const ok = (data) => ({ ok: true, status: 200, json: () => Promise.resolve({ data }) });
+        if (m === 'GET' && /\/tasks\/777\?/.test(u)) return lookupStatus === 200 ? ok(found)
+          : { ok: false, status: lookupStatus, json: () => Promise.resolve({ errors: [{ message: 'lookup' }] }) };
+        if (m === 'GET' && /\/tasks\?/.test(u)) return ok(scan);
+        if (m === 'PUT') { puts.push(u.split('/').pop()); return ok({ gid: u.split('/').pop() }); }
+        if (m === 'POST' && /\/tasks$/.test(u)) { posts++; return ok({ gid: 'OWN' }); }
+        return ok({});
+      });
+      const res = await asanaTask.handler(event(body));
+      return { status: res.statusCode, body: JSON.parse(res.body), puts, posts };
+    };
+    const mine = { name: 'AC-7 · Guard Co · EDD 24', gid: '777', ref: 'AC-7' };
+    const other = await run(mine, { name: 'AC-7 · Guard Co · SDD 9', projects: [{ gid: '999' }] });
+    check('asana-task: a task in another project is never overwritten', other.puts.length === 0 && other.body.gid === 'OWN');
+    const card = await run({ ...mine, notes: 'b' }, { name: 'SANCTIONS case: someone', projects: [{ gid: '0' }] });
+    check('asana-task: a task that is not an assessment is never overwritten', card.puts.length === 0 && card.posts === 1);
+    const wrongRef = await run({ ...mine, notes: 'c' }, { name: 'AC-70 · Guard Co · SDD 9', projects: [{ gid: '0' }] });
+    check('asana-task: an assessment with another reference is never overwritten', wrongRef.puts.length === 0);
+    const good = await run({ ...mine, notes: 'd' }, { name: 'AC-7 · Guard Co · SDD 9', projects: [{ gid: '0' }] });
+    check('asana-task: the same assessment is still updated in place', good.puts.includes('777') && good.posts === 0 && good.body.updated === true);
+    const down = await run({ ...mine, notes: 'e' }, null, 503);
+    check('asana-task: an unreadable task is an error, not permission to write or create',
+      down.status === 503 && down.puts.length === 0 && down.posts === 0);
+    const REG = 'ASSESSMENT REGISTER (auto-backup)';
+    const backup = await run({ name: REG, notes: '' }, null, 200, [{ gid: 'BK', name: REG }]);
+    check('asana-task: the backup tasks cannot be overwritten by sending their title', backup.puts.length === 0);
+    const REPORT = 'Daily AML/CFT Screening Report — ACTION REQUIRED — Sanctions 1 · Adverse Media 2 · PEP 0 — 20 Oct 2026';
+    const report = await run({ name: REPORT, notes: '' }, null, 200, [{ gid: 'RP', name: REPORT }]);
+    check('asana-task: a screening report cannot be overwritten by sending its title', report.puts.length === 0);
+    const long = 'AC-8 · ' + 'L'.repeat(260) + ' · CDD 5';
+    const cut = await run({ name: long, notes: '', ref: 'AC-8' }, null, 200, [{ gid: 'LG', name: long.slice(0, 250) }]);
+    check('asana-task: a title cut at 250 characters still updates its own task', cut.puts.includes('LG') && cut.posts === 0);
   }
 
   /* A3 (finding #3). A transient PUT failure after a name-dedup hit must NOT create

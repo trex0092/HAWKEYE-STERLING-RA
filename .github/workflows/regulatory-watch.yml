@@ -129,13 +129,16 @@ jobs:
           # fingerprint state and AI drafts persist on a dedicated data branch.
           # Overlay the newest copies before checking; without this, every run
           # would re-diff against stale state and re-alert the same changes.
-          if git fetch origin reg-watch-state --depth=1 2>/dev/null; then
+          bash scripts/fetch-state-branch.sh reg-watch-state && rc=0 || rc=$?
+          if [ "$rc" -eq 0 ]; then
             git checkout FETCH_HEAD -- data/reg-watch-state.json 2>/dev/null || true
             git checkout FETCH_HEAD -- data/reg-watch-snapshots 2>/dev/null || true
             git checkout FETCH_HEAD -- docs/research/auto 2>/dev/null || true
             echo "state overlaid from reg-watch-state"
-          else
+          elif [ "$rc" -eq 2 ]; then
             echo "no reg-watch-state branch yet — using state from main"
+          else
+            exit 1
           fi
 
       - name: Run regulatory watch

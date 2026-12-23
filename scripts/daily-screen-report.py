@@ -503,9 +503,9 @@ for h in confirmed:
     except requests.exceptions.RequestException as exc:
         # One unreachable comment must not cancel the comments on the other
         # confirmed hits; it is reported loudly and the run goes on.
-        print(f"   Comment failed on: {h['customer']} — {type(exc).__name__}")
+        print(f"   Comment failed on: subject gid {h['customer_gid']} — {type(exc).__name__}")
         continue
     if rc.status_code == 201:
-        print(f"   Comment posted on: {h['customer']}")
+        print(f"   Comment posted on: subject gid {h['customer_gid']}")
     else:
-        print(f"   Comment failed on: {h['customer']} — {rc.status_code}")
+        print(f"   Comment failed on: subject gid {h['customer_gid']} — {rc.status_code}")

@@ -671,6 +671,8 @@ check('retention: a filed (registered) assessment is NEVER purged', A.purgeStale
     if (url.includes('/sections?')) return { ok: true, status: 200, json: async () => ({ data: sectionsOnServer }) };
     if (url.includes('/tasks?')) return { ok: true, status: 200, json: async () => ({ data: projectTasksOnServer }) };
     if (/\/projects\/[^/]+\/sections$/.test(url)) return { ok: true, status: 200, json: async () => ({ data: { gid: 's-new' } }) };
+    if (url.includes('/tasks/42?')) return { ok: true, status: 200, json: async () => ({ data: { gid: '42', name: 'RA U2 · Co · CDD 9', projects: [{ gid: '1216203370612914' }] } }) };
+    if (url.includes('/tasks/410?')) return { ok: false, status: 404, json: async () => ({ errors: [{ message: 'Not Found' }] }) };
     if (url.includes('/addTask')) return { ok: true, status: 200, json: async () => ({ data: {} }) };
     if (opts && opts.method === 'PUT') return url.endsWith('/tasks/410')
       ? { ok: false, status: 404, json: async () => ({ errors: [{ message: 'Not Found' }] }) }

@@ -248,6 +248,41 @@ with open("scripts/daily-screen-report.py", encoding="utf-8") as _dsp_f:
     _dsp = _dsp_f.read()
 check("the report prints the not-fully-screened caveat on a scored row",
       "NOT FULLY SCREENED" in _dsp and "manual_review_reason" in _dsp)
+check("the manual report logs a record number, never a customer name (public run log)",
+      "{h['customer']}" not in "".join(l for l in _dsp.splitlines() if "print(" in l)
+      and _dsp.count("subject gid {h['customer_gid']}") == 3)
+with open("screen.py", encoding="utf-8") as _slog_f:
+    _slog = [l for l in _slog_f if "PHONETIC-SHADOW:" in l or "SHADOW-CHALLENGER:" in l]
+check("shadow-mode log lines never print the listed name a subject resembled",
+      len(_slog) == 2 and not any("{orig}" in l or "{name}" in l for l in _slog))
+
+# A state branch that cannot be READ must stop the control; one that does not
+# EXIST is a first run. Real git, local repositories only.
+def _state_fetch(setup):
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as _d:
+        def g(*a, cwd=_d):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=cwd,
+                           check=True, capture_output=True)
+        g("init", "-q", "-b", "main", "origin"); _o = os.path.join(_d, "origin")
+        g("commit", "-q", "--allow-empty", "-m", "a", cwd=_o)
+        if setup == "exists":
+            g("branch", "screen-state", cwd=_o)
+        g("clone", "-q", _o, "work"); _w = os.path.join(_d, "work")
+        if setup == "unreachable":
+            g("remote", "set-url", "origin", os.path.join(_d, "gone"), cwd=_w)
+        return subprocess.run(["bash", os.path.abspath("scripts/fetch-state-branch.sh"), "screen-state"], cwd=_w,
+                              env={**os.environ, "FETCH_STATE_WAIT": "0"}, capture_output=True).returncode
+check("state branch: fetched when it exists", _state_fetch("exists") == 0)
+check("state branch: a branch that does not exist is a first run (2)", _state_fetch("absent") == 2)
+check("state branch: an origin that cannot be read is an error (1), never a first run", _state_fetch("unreachable") == 1)
+for _wf, _n in [("sanctions-screen", 1), ("weekly-summary", 4), ("sanctions-watch", 1),
+                ("fatf-watchdog", 1), ("regulatory-watch", 1)]:
+    with open(f".github/workflows/{_wf}.yml", encoding="utf-8") as _wf_f:
+        _wft = _wf_f.read()
+    check(f"state branch: {_wf} stops when its state cannot be read",
+          _wft.count("bash scripts/fetch-state-branch.sh ") == _n
+          and _wft.count('          else\n            exit 1\n          fi\n') >= _n)
 check("mixed-script names also route to manual PEP review (not silent 'no PEP')",
       screen.check_pep("محمد صالح TRADING LLC").get("review") is True)
 
@@ -1368,6 +1403,15 @@ _g, _c, _f = _tm_post(post_code=500)
 check("TM report delivery: a failed post turns the run red (TM_REPORT_FAILED)", _g is None and _f)
 _g, _c, _f = _tm_post(place_code=500)
 check("TM report delivery: a report outside its section turns the run red", _g is None and _f)
+_tm_deg = payment_screen.TM_REPORT_PREFIX + "DEGRADED — STOP 0 · Review 0 — 02 Oct 2026"
+_g, _c, _f = _tm_post(existing=[_tm_deg])
+check("TM report delivery: a complete run posts its report although a DEGRADED one exists that day", _g == "55" and not _f)
+_tm_good, _tm_ctx = _tm_ctx, {**_tm_ctx, "degraded": "the payments could not be read"}
+_g, _c, _f = _tm_post()
+check("TM report delivery: a DEGRADED report is posted and the run goes red", _g == "55" and _f)
+_g, _c, _f = _tm_post(existing=[_tm_deg])
+check("TM report delivery: a second DEGRADED run posts no duplicate and stays red", _g == "7" and _f)
+_tm_ctx = _tm_good
 screen.TM_REPORT_FAILED["failed"] = False
 check("TM report delivery: nothing is posted when the section is not configured",
       screen.post_tm_report(_tm_rt, {**_tm_ctx, "configured": False}) is None)
@@ -2462,6 +2506,22 @@ screen.search_gdelt = lambda *_a, **_k: []
 screen.search_adverse_media("Acme")
 check("a GDELT success keeps the circuit closed and the streak at zero",
       screen._GDELT_STATE["consecutive_failures"] == 0 and not screen._GDELT_STATE["open"])
+
+# Flagged stories beyond the per-subject limit are counted, never cut in silence.
+_reset_breaker()
+_cap_old = screen.dedup_stories
+screen.dedup_stories = lambda a: a
+def _cap_story(i):
+    return {"title": f"story {i}", "flagged": True, "ts": i, "url": "", "source": "x", "keywords": [], "categories": []}
+screen.search_gdelt = lambda *_a, **_k: [_cap_story(i) for i in range(12)]
+_cap_kept = screen.search_adverse_media("Acme", max_results=8)
+check("articles: 12 flagged with a limit of 8 keeps 8 and reports 4 left out",
+      len(_cap_kept) == 8 and screen.flagged_not_shown(_cap_kept) == 4)
+screen.search_gdelt = lambda *_a, **_k: [_cap_story(i) for i in range(3)]
+check("articles: nothing is reported as left out when everything fits",
+      screen.flagged_not_shown(screen.search_adverse_media("Acme", max_results=8)) == 0)
+screen.dedup_stories = _cap_old
+screen.search_gdelt = lambda *_a, **_k: []
 
 # GDELT half-open recovery (3 Oct 2026: GDELT 429'd for 2 minutes, then
 # stayed off for the remaining 26 minutes of the run).
@@ -4996,7 +5056,8 @@ def _rerun_report_stub(previous_notes, *, previous_status=200):
         if url.endswith("/tasks/prior-1"):
             return types.SimpleNamespace(
                 status_code=previous_status,
-                json=lambda: {"data": {"notes": previous_notes}})
+                json=lambda: {"data": {"notes": previous_notes, "memberships": [
+                    {"section": {"gid": screen.ASANA_SECTION_GID}}]}})
         if url.endswith("/api/1.0/attachments"):
             return types.SimpleNamespace(
                 status_code=200,
@@ -5028,6 +5089,33 @@ try:
 finally:
     screen.asana_request = _old_asana_rerun
     screen.UNIFIED_DELIVERY_FAILED["failed"] = _old_delivery_gate
+
+# A re-run after a failed section placement repairs it, or stays red. Before, the
+# re-run found the report by title and went green with it still outside the section.
+def _placement_run(memberships, get_status=200, place_status=200):
+    posts = []
+    def _stub(method, url, **kw):
+        if method == "POST":
+            posts.append(url)
+            return types.SimpleNamespace(status_code=place_status, text="", json=lambda: {"data": {}})
+        return types.SimpleNamespace(status_code=get_status, text="",
+                                     json=lambda: {"data": {"memberships": memberships}})
+    old = screen.asana_request
+    screen.asana_request = _stub
+    try:
+        return screen.ensure_report_placement("prior-1"), posts
+    finally:
+        screen.asana_request = old
+_in_section = [{"section": {"gid": screen.ASANA_SECTION_GID}}]
+check("placement: a report already in its section is left alone", _placement_run(_in_section) == (True, []))
+_pl_ok, _pl_posts = _placement_run([{"section": {"gid": "other"}}])
+check("placement: a report outside its section is moved there on the re-run",
+      _pl_ok and len(_pl_posts) == 1 and _pl_posts[0].endswith("/tasks/prior-1/addProject"))
+check("placement: a repair that fails, or a placement that cannot be read, is not a pass",
+      _placement_run([], place_status=400)[0] is False and _placement_run(_in_section, get_status=503)[0] is False)
+check("placement: the same-day re-run turns red when the placement is not confirmed",
+      __import__("re").search(r"if not ensure_report_placement\(existing_gid\):.*?UNIFIED_DELIVERY_FAILED\[\"failed\"\] = True",
+                open(os.path.join(ROOT, "screen.py"), encoding="utf-8").read(), __import__("re").S) is not None)
 
 # A reviewed amendment: only a person who started the run by hand and typed a
 # reason can turn the changed-population stop into a note on the existing task.
@@ -5465,6 +5553,37 @@ try:
     check("a re-listed item dedupes against its carried backlog copy (one case, not two)",
           sum(1 for nm, _ in _bl_created if nm == _dup_name) == 1
           and screen.load_case_backlog(_st5) == [])
+    check("the carried copy's content is merged into that one case, never dropped",
+          any(nm == _dup_name and "CARRIED FROM THE 2026-07-20 RUN" in notes and "\nold" in notes
+              for nm, notes in _bl_created))
+    # An identical carried copy is not repeated inside the case.
+    _bl_created.clear()
+    _same = _bl_match("Firm 0")
+    screen.open_mlro_cases("parent-gid", [_same], [], [], _bl_run_time)
+    _st6 = {screen.CASE_BACKLOG_KEY: [{"p": 0, "name": _dup_name, "notes": _bl_created[0][1], "queued": "2026-07-20"}]}
+    _bl_created.clear()
+    screen.open_mlro_cases("parent-gid", [_same], [], [], _bl_run_time, state=_st6)
+    check("an identical carried copy adds no repeated text", "CARRIED FROM" not in _bl_created[0][1])
+    # A long case keeps its decision block and legal warning while it waits.
+    screen.create_case_subtask = lambda parent, nm, notes, due, section: False
+    _long = {"name": "Long Co", "permalink": "", "hits": [
+        {"is_new": True, "score": 90, "list": "OFAC SDN", "subject_type": "ENTITY", "subject_name": "Long Co",
+         "matched_entry": f"ENTRY NUMBER {i} " + "X" * 300, "confidence": "STRONG"} for i in range(60)]}
+    _st7 = {}
+    screen.open_mlro_cases("parent-gid", [_long], [], [], _bl_run_time, state=_st7)
+    _kept_notes = screen.load_case_backlog(_st7)[0]["notes"]
+    check("a carried case keeps its decision boxes and tip-off warning however long it is",
+          _kept_notes.rstrip().endswith(screen.TFS_CASE_DISPOSITION[-1].rstrip()) and "tip" in _kept_notes.lower())
+    # Flagged articles left out by the per-subject cap are disclosed in the case.
+    screen.create_case_subtask = lambda parent, nm, notes, due, section: (_bl_created.append((nm, notes)), True)[1]
+    _bl_created.clear()
+    _cut_f = [{"subject_name": "Cut Co", "articles": [
+        {"is_new": True, "title": "t", "flagged_not_shown": 4}]}]
+    screen.open_mlro_cases("parent-gid", [], _cut_f, [], _bl_run_time)
+    check("a case says how many flagged articles the per-subject limit left out",
+          "4 more flagged article(s)" in _bl_created[0][1])
+    check("the results register carries a row for the articles left out",
+          b"NOT LISTED" in screen.build_results_register([], [], _cut_f, []))
 finally:
     screen.create_case_subtask = _orig_create_case
     screen.existing_case_subtasks = _orig_existing_cases
