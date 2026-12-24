@@ -37,8 +37,9 @@
    (positions, holder rows, label progress) and exits RESUME_EXIT_CODE; the
    workflow commits the checkpoint to the state branch and re-dispatches
    itself, and the next run resumes exactly where this one paused. Resumes
-   are bounded (PEP_MAX_RESUMES) — a harvest that cannot converge fails
-   loudly instead of dispatching forever.
+   are bounded: past PEP_MAX_RESUMES a harvest continues only while each link
+   banks new names or offices, and never past twice that number. One that
+   cannot converge fails loudly instead of dispatching forever.
 
    Usage: node scripts/pep-worldwide.mjs harvest <outfile>
    Pure helpers are exported for the unit suite; only harvest() networks. */
@@ -261,11 +262,31 @@ export function writeJsonGz(file, obj) {
 export const readCheckpoint = readJsonMaybeGz;
 export const writeCheckpoint = writeJsonGz;
 
+/* How much label work a checkpoint holds: names banked plus office labels and
+   countries filled in. Stored at the start of a link, so the next link can tell
+   a slow harvest from a stuck one. */
+export function labelProgress(names, positions) {
+  let n = names.length;
+  for (const [, p] of positions) n += (p && p.label ? 1 : 0) + (p && p.country ? 1 : 0);
+  return n;
+}
+
+/* Past the soft cap, did the link that wrote this checkpoint get anywhere? On
+   24 Dec 2026 a throttled but healthy harvest was refused with about 29,000 of
+   424,002 names left. Only the labels phase qualifies. A checkpoint written
+   before progress was recorded gets one more link, which records it. */
+function stillConverging(cp) {
+  if (cp.phase !== 'labels') return false;
+  if (cp.progressAtStart === undefined) return true;
+  return Number.isFinite(cp.progressAtStart)
+    && labelProgress(Array.isArray(cp.names) ? cp.names : [], Array.isArray(cp.positions) ? cp.positions : []) > cp.progressAtStart;
+}
+
 /* Can this checkpoint be resumed? Three outcomes: resume it (ok), silently
    start fresh (not ok, not fatal — unrecognized shape or a stale leftover
-   from a previous weekly cycle), or REFUSE loudly (fatal — the harvest has
-   been resumed past the cap without completing; re-dispatching again would
-   loop forever instead of surfacing the underlying failure). */
+   from a previous weekly cycle), or REFUSE loudly (fatal — past the cap and
+   the last link banked nothing, or past twice the cap whatever it banked;
+   re-dispatching again would loop instead of surfacing the failure). */
 export function checkpointUsable(cp, { maxResumes = PEP_MAX_RESUMES, nowMs = Date.now() } = {}) {
   if (!cp || cp.v !== 1 || !Number.isFinite(Date.parse(cp.sinceIso))
     || !Number.isFinite(Date.parse(cp.harvestedAt)) || !cp.phase) {
@@ -275,7 +296,11 @@ export function checkpointUsable(cp, { maxResumes = PEP_MAX_RESUMES, nowMs = Dat
   if (!(age >= 0) || age > 7 * 86400000) {
     return { ok: false, fatal: false, reason: 'checkpoint is stale (harvest began over 7 days ago) — starting fresh' };
   }
-  if ((cp.resumeCount || 0) + 1 > maxResumes) {
+  const resume = (cp.resumeCount || 0) + 1;
+  if (resume > maxResumes * 2) {
+    return { ok: false, fatal: true, reason: `already resumed ${cp.resumeCount} times without completing (hard limit ${maxResumes * 2}) — investigate before re-dispatching` };
+  }
+  if (resume > maxResumes && !stillConverging(cp)) {
     return { ok: false, fatal: true, reason: `already resumed ${cp.resumeCount} times without completing (max ${maxResumes}) — the harvest is not converging; investigate before re-dispatching` };
   }
   return { ok: true, fatal: false, reason: '' };
@@ -928,6 +953,7 @@ async function harvest(outfile) {
   const sinceIso = st ? st.sinceIso : new Date(Date.now() - RECENCY_MONTHS * 30.44 * 86400000).toISOString().slice(0, 19) + 'Z';
   const harvestedAt = st ? st.harvestedAt : new Date().toISOString();
   const resumeCount = st ? st.resumeCount : 0;
+  const progressAtStart = st ? labelProgress([...st.names], st.positions) : 0;
 
   const positions = st ? st.positions : new Map();   // posQid → { label, country, classKey }
   const posByClass = st ? st.posByClass : new Map(); // classKey → [posQid]
@@ -1000,7 +1026,7 @@ async function harvest(outfile) {
   let shipPartialWith = null;
 
   const writeCp = (phase, extra) => writeCheckpoint(cpFile, ({
-    v: 1, sinceIso, harvestedAt, resumeCount, phase,
+    v: 1, sinceIso, harvestedAt, resumeCount, progressAtStart, phase,
     positions: [...positions], posByClass: [...posByClass],
     holderRows, classHolders, batchTotal, batchFailed: failedBatches.length, failedBatches,
     classBatchFailed: Object.fromEntries([...new Set(failedBatches.map(b => b.classKey))].map(k => [k, lostInClass(k)])),
