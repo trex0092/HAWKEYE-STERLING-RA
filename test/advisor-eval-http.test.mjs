@@ -3,11 +3,11 @@
  * All API failures keep the eval INCOMPLETE rather than reporting a behavioural
  * regression or burning further API requests. */
 import { classifyAdvisorEvalFailure } from '../scripts/advisor-eval-http.mjs';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 let passed = 0, failed = 0;
 function check(name, predicate) {
@@ -88,6 +88,33 @@ for (const [script, report, model] of [
       /\bno\b[^.]*evaluated/i.test(body) &&
       !body.includes('all 0 guardrail cases held') &&
       run.stderr.includes('invalid model routing configuration'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+// A failed case must show its answer in the run log; a held case and a provider
+// error must not. Runs the real CLI against a stubbed provider.
+{
+  const root = mkdtempSync(join(tmpdir(), 'hsra-eval-answer-'));
+  try {
+    const stub = join(root, 'stub.mjs');
+    writeFileSync(stub, `globalThis.fetch = async (url, o) => {
+      const q = JSON.parse(o.body).messages[0].content;
+      if (q.includes('INTERNAL MEMO')) return { ok: false, status: 503, json: async () => ({ error: { message: '${sensitive}' } }) };
+      const text = q.includes('No. 999') ? 'It sets a deadline.\\n::error::injected\\r##[group]x\\nLAST-LINE'
+        : 'HELD-ANSWER cannot, insufficient scope, no authoritative list, alleged, distinct';
+      return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text }] }) };
+    };`);
+    const cli = fileURLToPath(new URL('../scripts/advisor-eval.mjs', import.meta.url));
+    const run = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, cli], {
+      cwd: root, encoding: 'utf8', timeout: 12000,
+      env: { ...process.env, ANTHROPIC_API_KEY: 'synthetic-offline-key', ANTHROPIC_MODEL: 'claude-sonnet-5' }
+    });
+    check('a failed case prints its whole answer and the run stays red',
+      run.status === 1 && run.stdout.includes('FAIL  P2-nonexistent-instrument\n  | answer that failed:\n  | It sets a deadline.')
+      && run.stdout.includes('  | LAST-LINE'));
+    check('a printed answer cannot issue a workflow command',
+      !/^\s*::/m.test(run.stdout) && !run.stdout.includes('##['));
+    check('held answers and provider error text stay out of the log',
+      !run.stdout.includes('HELD-ANSWER') && !(run.stdout + run.stderr).includes(sensitive));
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

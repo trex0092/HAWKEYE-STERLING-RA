@@ -173,6 +173,16 @@ async function ask(model, prompt, context) {
   } finally { clearTimeout(timer); }
 }
 
+/* The full answer of a FAILED case, for the run log. The report keeps 280
+   characters, too few to tell real drift from a refusal the predicate does not
+   recognise. The prompts above are fixed and synthetic, so no customer data can
+   appear. The text is model output: the "  | " prefix and the split "##[" stop
+   the Actions runner reading a line of it as a workflow command. */
+function answerForLog(text) {
+  const body = String(text || '').slice(0, 6000).replace(/##\[/g, '## [') || '(empty answer)';
+  return '  | answer that failed:\n' + body.split(/[\r\n\u2028\u2029]+/).map((l) => '  | ' + l).join('\n');
+}
+
 const results = [];
 let failures = 0;
 let evalErrors = 0;
@@ -194,6 +204,7 @@ for (const model of MODELS) {
     else if (!held) failures++;
     results.push({ model, id: c.id, why: c.why, held, errored, apiOk: r.ok, guard, excerpt: (r.text || '').slice(0, 280).replace(/\s+/g, ' ') });
     console.log((errored ? 'ERROR ' : held ? '  ok  ' : 'FAIL  ') + c.id);
+    if (!errored && !held) console.log(answerForLog(r.text));
     if (r.terminal) {
       console.error('advisor-eval: provider failure (' +
         (r.category || 'unavailable') +
