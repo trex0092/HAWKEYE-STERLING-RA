@@ -1326,6 +1326,23 @@ check('PEP checkpoint: resume-count past the cap is FATAL — a non-converging h
   const u = pep.checkpointUsable({ ..._cpOk, resumeCount: pep.PEP_MAX_RESUMES });
   return u.ok === false && u.fatal === true;
 })());
+{
+  const max = pep.PEP_MAX_RESUMES;
+  const at = (o) => pep.checkpointUsable({ ..._cpOk, phase: 'labels', resumeCount: max,
+    names: [['Q1', { name: 'A' }], ['Q2', { name: 'B' }]], positions: [['Q9', { label: 'Mayor', country: '' }]], ...o });
+  check('PEP checkpoint: past the cap, a labels link that banked a name or an office may continue',
+    at({ progressAtStart: 2 }).ok && at({ progressAtStart: 1 }).ok);
+  check('PEP checkpoint: past the cap, a link that banked nothing is refused',
+    at({ progressAtStart: 3 }).fatal === true && at({ progressAtStart: null }).fatal === true);
+  check('PEP checkpoint: past the cap, a holders checkpoint is refused whatever it recorded',
+    at({ phase: 'holders', progressAtStart: 0 }).fatal === true);
+  check('PEP checkpoint: an older checkpoint with no recorded progress gets another link',
+    at({}).ok === true);
+  check('PEP checkpoint: twice the cap is a hard stop even with progress',
+    at({ resumeCount: max * 2 - 1, progressAtStart: 0 }).ok === true
+    && at({ resumeCount: max * 2, progressAtStart: 0 }).fatal === true
+    && at({ resumeCount: max * 2 }).fatal === true);
+}
 /* The checkpoint is GZIPPED: the first live harvest banked 60MB of holder rows
    (~809k) before the labels phase even began, and GitHub REFUSES a push with a
    file over 100MB — an uncompressed checkpoint would kill the chain exactly when

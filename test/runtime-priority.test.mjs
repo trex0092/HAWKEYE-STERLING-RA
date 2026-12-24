@@ -192,6 +192,19 @@ try {
   const published = pep.readJsonMaybeGz(outfile);
   check('unresolved source records do not become a false complete artifact', published.partial && published.expected === 2 && published.count === 1);
   const saved = pep.readCheckpoint(cpfile);
+  check('the checkpoint records the progress this link started from', saved.progressAtStart === 0);
+  // The same checkpoint past the cap: refused by the real CLI once a link has
+  // banked nothing, before any request is made.
+  pep.writeCheckpoint(cpfile, { ...saved, resumeCount: 12, progressAtStart: pep.labelProgress(saved.names, saved.positions) });
+  const stuck = spawnSync(process.execPath,
+    ['--import', pathToFileURL(preload).href, 'scripts/pep-worldwide.mjs', 'harvest', outfile],
+    { cwd: process.cwd(), encoding: 'utf8', timeout: 15000, env: { ...process.env, PEP_FLOOR: '1', PEP_MAX_RESUMES: '12' } });
+  check('the real CLI refuses a stuck harvest past the cap without fetching',
+    stuck.status === 1 && stuck.stderr.includes('REFUSING to resume') && !stuck.stdout.includes('FETCH_IDS'));
+  // An older checkpoint at the cap, with no recorded progress, continues.
+  const legacy = { ...saved, resumeCount: 12 };
+  delete legacy.progressAtStart;
+  pep.writeCheckpoint(cpfile, legacy);
   check('current person-name progress is preserved in the checkpoint', new Map(saved.names).get('Q1').name === 'Synthetic Published One');
   // Complete the same checkpoint. Office work must still run after names.
   writeFileSync(preload, 'globalThis.fetch = ' + (async function (url) {
@@ -215,6 +228,7 @@ try {
       env: { ...process.env, PEP_FLOOR: '1', PEP_SHARD_COUNT: '1', PEP_SHARD_INDEX: '0', PEP_TIME_BUDGET_MIN: '100', PEP_MAX_RESUMES: '12' } });
   assert.ifError(done.error);
   if (done.status !== 0) console.error(done.stdout + done.stderr);
+  check('a checkpoint left at the cap by the old rule finishes', done.status === 0 && done.stdout.includes('resume 13/12'));
   check('completed person-name pass still runs optional office enrichment',
     done.status === 0 && done.stdout.includes('LABEL_IDS=Q100'));
   check('missing person is fetched before office labels on a successful resume',
