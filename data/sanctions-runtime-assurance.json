@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T02:35:32.534Z",
-  "githubRunId": "52663920921",
+  "generatedAt": "2026-12-30T13:00:17.960Z",
+  "githubRunId": "52754979290",
   "commit": "2deb637299dfb74581a42d7019a97739710e8e53",
   "screenedSubjects": 562,
   "sourceProjects": {
@@ -30,6 +30,12 @@
     "screenedSubjects": 562,
     "loadedSources": [
       {
+        "id": "un-consolidated",
+        "name": "UN Security Council — Consolidated list (XML)",
+        "count": 3775,
+        "partial": false
+      },
+      {
         "id": "uk-ofsi",
         "name": "UK Sanctions List — FCDO/OFSI consolidated targets (CSV)",
         "count": 58884,
@@ -45,12 +51,6 @@
         "id": "ofac-sdn",
         "name": "US OFAC — SDN list (CSV)",
         "count": 19616,
-        "partial": false
-      },
-      {
-        "id": "un-consolidated",
-        "name": "UN Security Council — Consolidated list (XML)",
-        "count": 3775,
         "partial": false
       },
       {
