@@ -2,25 +2,6 @@
   "_README": "TFS list-update timeline: one entry per detected designation-list change, recording publicationDate (machine-readable when the feed carries one, else null; the MLRO completes it from the official notice), detectedAt (ingestion into monitoring), and rescreen (the first successful full-base screening run after detection, with latency in hours). A first snapshot of a newly tracked source is recorded with status \"baseline\" (monitoring began; not a designation update, so no re-screen obligation or latency). Entries are tamper-evident: chainPrev/chainHash link each detection to its predecessor and resolutionHash seals the terminal outcome; `node scripts/sanctions-watch.mjs verify-log` proves the log unedited and the watch workflow runs that check daily. Maintained by scripts/sanctions-watch.mjs on the sanctions-watch-state branch; entries are append-only, capped at the newest 200.",
   "entries": [
     {
-      "id": "ofac-sdn",
-      "list": "US OFAC — SDN list (CSV)",
-      "change": "list changed",
-      "publicationDate": null,
-      "detectedAt": "2026-09-11T09:34:03.215Z",
-      "prevCount": 19370,
-      "newCount": 19389,
-      "rescreen": {
-        "workflow": "sanctions-screen.yml",
-        "runId": 34584865352,
-        "startedAt": "2026-09-11T09:34:08Z"
-      },
-      "status": "complete",
-      "chainPrev": "4a602aef41e25c2a0fc78b1c88d59d6b944a09652cde495d16aa3ad207a73a83",
-      "chainHash": "640927e2bae7d4cc64fdf9904e232fa9aa0e4953decabe14fdbbcb9f545bb87b",
-      "latencyHours": 0,
-      "resolutionHash": "bee84b5e1195bcecbc72a27e631476f6189afbf71b0c8c1393c23564effce5ee"
-    },
-    {
       "id": "ofac-sdn-alt",
       "list": "US OFAC — SDN a.k.a. list (alt.csv)",
       "change": "list changed",
@@ -3795,6 +3776,19 @@
       "chainHash": "3b54688b3cd10875cd5214c3d7c8cb4e7c3f50ffc4753366cb944eb07b3a91f6",
       "latencyHours": 0,
       "resolutionHash": "7e51da4d237460778231073b410db742e7e7e95e40333adb623e7be84cbb54c2"
+    },
+    {
+      "id": "un-consolidated",
+      "list": "UN Security Council — Consolidated list (XML)",
+      "change": "list changed",
+      "publicationDate": "2026-12-30",
+      "detectedAt": "2026-12-30T02:35:29.586Z",
+      "prevCount": 1008,
+      "newCount": 1008,
+      "rescreen": null,
+      "status": "pending-rescreen",
+      "chainPrev": "3b54688b3cd10875cd5214c3d7c8cb4e7c3f50ffc4753366cb944eb07b3a91f6",
+      "chainHash": "0d0ccc4134b4642e01dbebe66305c17bdc89009c28515a77088bfc5e38747595"
     }
   ]
 }
