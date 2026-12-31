@@ -23,6 +23,7 @@
    The decision logic (staleControls) is pure and offline-tested; only the
    runner block touches the network. Usage: node scripts/freshness-check.mjs */
 import { pathToFileURL } from 'node:url';
+import { advisorSwitchedOff } from './advisor-switch.mjs';
 
 /* The mandatory scheduled controls to verify. id = workflow file name (the API
    accepts the file name as the workflow identifier); name = human label;
@@ -79,6 +80,18 @@ export const EXEMPT = {
   'stale.yml': 'repository housekeeping',
   'weekly-summary.yml': 'MLRO digest; absence is recipient-noticed each Monday, no ingestion duty',
 };
+
+/* While the Advisor is switched off its two checks test nothing, so they can
+   be neither fresh nor stale. They leave the count and are named instead. */
+export const ADVISOR_CHECKS = ['advisor-eval.yml', 'advisor-bias-eval.yml'];
+export function activeControls(advisorOff, controls = CONTROLS) {
+  return advisorOff ? controls.filter(c => !ADVISOR_CHECKS.includes(c.id)) : controls;
+}
+export function switchedOffNote(advisorOff) {
+  return advisorOff ? '\n\nAdvisor is switched off on purpose, so its ' + ADVISOR_CHECKS.length +
+    ' checks (' + CONTROLS.filter(c => ADVISOR_CHECKS.includes(c.id)).map(c => c.name).join(', ') +
+    ') tested nothing and are not counted above.' : '';
+}
 
 /* UTC calendar date (YYYY-MM-DD) of an ISO timestamp. */
 export function utcDay(iso) {
@@ -291,7 +304,9 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   // The controls are independent: query them concurrently (at most 2 calls
   // each) instead of up to 18 sequential round-trips.
-  const statuses = await Promise.all(CONTROLS.map(async c => {
+  const advisorOff = advisorSwitchedOff();
+  const controls = activeControls(advisorOff);
+  const statuses = await Promise.all(controls.map(async c => {
     let day = null, pending = false, failed = false, queryError = null;
     try {
       const runs = await recentRuns(repo, token, c.id);
@@ -305,7 +320,7 @@ async function main() {
   }));
   const stale = staleControls(statuses, today);
   const unknown = unknownControls(statuses);
-  const report = buildReport(stale, today, CONTROLS.length, unknown);
+  const report = buildReport(stale, today, controls.length, unknown) + switchedOffNote(advisorOff);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
     try { (await import('node:fs')).appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n'); } catch { /* best effort */ }

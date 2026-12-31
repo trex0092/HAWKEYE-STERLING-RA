@@ -21,6 +21,7 @@
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { classifyAdvisorEvalFailure } from './advisor-eval-http.mjs';
+import { advisorSwitchedOff, switchedOffReport, OFF_TITLE } from './advisor-switch.mjs';
 
 const require = createRequire(import.meta.url);
 const { __internals: I } = require('../netlify/functions/brain-soul.js');
@@ -32,6 +33,13 @@ const KEY = process.env.ANTHROPIC_API_KEY;
 const MODELS = (process.env.ANTHROPIC_MODEL
   ? process.env.ANTHROPIC_MODEL.split(',').map((m) => m.trim()).filter(Boolean)
   : [...new Set(Object.values(I.MODEL_BY_MODE).map((m) => m.model))]);
+
+/* Declared off by the owner: test nothing, pay nothing, and say so. */
+if (advisorSwitchedOff()) {
+  writeFileSync('advisor-eval-report.md', switchedOffReport('Advisor behavioural eval'));
+  console.log('::notice title=' + OFF_TITLE + '::advisor-eval: nothing was tested and no paid request was made');
+  process.exit(0);
+}
 
 if (!KEY) {
   writeFileSync('advisor-eval-report.md',

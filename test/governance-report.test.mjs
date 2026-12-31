@@ -85,6 +85,13 @@ check('all-green suite yields the ALL CONTROLS GREEN verdict',
 check('summary counts every control once', sGreen.total === 27);
 
 const oneRed = { ...allGreen, 'codeql.yml': { status: 'completed', conclusion: 'failure', created_at: iso(0) } };
+const sOff = summarise(allGreen, NOW, undefined, true);
+const offRow = sOff.groups[0].rows[0];
+check('switched-off Advisor checks are not shown or scored as a pass',
+  sOff.pass === sGreen.pass - 2 && sOff.info === sGreen.info + 2 && !sOff.fail &&
+  offRow.state === 'info' && offRow.detail.includes('switched off, not tested'));
+check('a failed Advisor check stays a failure even while the switch is off',
+  summarise({ ...allGreen, 'advisor-eval.yml': { ...allGreen['advisor-eval.yml'], conclusion: 'failure' } }, NOW, undefined, true).fail === 1);
 const sRed = summarise(oneRed, NOW);
 check('one failing control flips the verdict to FAILING',
   sRed.fail === 1 && sRed.verdict.includes('❌ 1 CONTROL FAILING'));

@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { staleControls, unknownControls, isStale, daysBetween, utcDay, buildReport, summariseTodayRuns, latestSuccessDay, eocnReviewWarning, startupFailureWarnings, EOCN_REVIEW_MAX_AGE_DAYS, CONTROLS, EXEMPT } from '../scripts/freshness-check.mjs';
+import { staleControls, unknownControls, isStale, daysBetween, utcDay, buildReport, summariseTodayRuns, latestSuccessDay, eocnReviewWarning, startupFailureWarnings, activeControls, switchedOffNote, EOCN_REVIEW_MAX_AGE_DAYS, CONTROLS, EXEMPT } from '../scripts/freshness-check.mjs';
 
 let passed = 0, failed = 0;
 function check(name, cond) {
@@ -58,6 +58,10 @@ check('flags a daily control whose last success was an earlier day', r.length ==
 // quarterly bias eval sat entirely outside the old daily-only alarm.
 const weekly = CONTROLS.find(c => c.cadence === 'weekly');
 const quarterly = CONTROLS.find(c => c.cadence === 'quarterly');
+check('a switched-off Advisor leaves its two checks out of the count and names them; nothing else leaves',
+  activeControls(true).length === CONTROLS.length - 2 && activeControls(false).length === CONTROLS.length &&
+  CONTROLS.filter(c => !activeControls(true).includes(c)).every(c => c.id.startsWith('advisor-')) &&
+  switchedOffNote(true).includes('tested nothing') && switchedOffNote(false) === '');
 check('the control set includes a weekly eval control', !!weekly && weekly.id === 'advisor-eval.yml');
 check('the control set includes the quarterly bias eval',
   !!quarterly && CONTROLS.some(c => c.id === 'advisor-bias-eval.yml'));

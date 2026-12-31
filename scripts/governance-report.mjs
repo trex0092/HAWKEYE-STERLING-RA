@@ -25,6 +25,7 @@
    the report is published in the workflow run's job summary. */
 
 import { readFileSync } from 'node:fs';
+import { advisorSwitchedOff, OFF_TITLE } from './advisor-switch.mjs';
 
 /* The "Ongoing Monitoring" project holds the daily evidence trail. */
 export const REG_PROJECT_GID = process.env.ASANA_REG_PROJECT_GID || '1216203370612914';
@@ -149,12 +150,21 @@ export function verdictFor(out) {
       : '✅ ALL CONTROLS GREEN (' + out.pass + ' passing / ' + out.total + ' controls)';
 }
 
+/* The Advisor checks finish without a fault while the Advisor is switched off,
+   but they tested nothing, so a "pass" row would be a false green. Shown as
+   switched off and left out of the score. A failed run stays a failure. */
+export const ADVISOR_CHECKS = ['advisor-eval.yml', 'advisor-bias-eval.yml'];
+export function markSwitchedOff(file, row, off) {
+  return off && ADVISOR_CHECKS.includes(file) && row.state === 'pass'
+    ? { icon: '▫', state: 'info', detail: OFF_TITLE + ', not tested' } : row;
+}
+
 /* Roll the whole suite up: rows per group + counters + one-line verdict. */
-export function summarise(latestByFile, nowMs, groups = CONTROL_GROUPS) {
+export function summarise(latestByFile, nowMs, groups = CONTROL_GROUPS, advisorOff = false) {
   const out = { groups: [], pass: 0, fail: 0, attention: 0, info: 0, total: 0 };
   for (const g of groups) {
     const rows = g.workflows.map(wf => {
-      const c = classifyRun(wf, latestByFile[wf.file], nowMs);
+      const c = markSwitchedOff(wf.file, classifyRun(wf, latestByFile[wf.file], nowMs), advisorOff);
       out[c.state]++; out.total++;
       return { ...wf, ...c };
     });
@@ -312,7 +322,7 @@ async function main() {
   const label = dateLabel(now);
 
   const latest = await fetchLatestRuns(repo, ghToken);
-  const summary = summarise(latest, now.getTime());
+  const summary = summarise(latest, now.getTime(), CONTROL_GROUPS, advisorSwitchedOff());
   /* Register review-currency row: the register can only rot loudly. An
      unreadable register is itself a failure, never a silent omission. */
   let regRow;

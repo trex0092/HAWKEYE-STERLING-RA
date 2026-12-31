@@ -38,6 +38,15 @@
 6. **Restore.** Re-set `ANTHROPIC_API_KEY`; re-run `advisor-eval.mjs` and confirm all guardrails hold.
 7. **Record.** Log the incident below and update the asset register if anything changed.
 
+## Planned switch-off (not an incident)
+
+To stop the paid live answers on purpose: disable the API key in the provider's console, then set
+`"advisor": "off"` in `.github/advisor-switch.json` in a reviewed change. Function Health and the two
+Advisor tests then report "Advisor is switched off" instead of a fault. Function Health still asks one
+question a day: a refused question costs nothing, and an answer is a fault because the key still works.
+To switch it back on: re-enable the key, then set `"advisor": "on"`. A broken key while the switch says
+`on` is an incident and is reported as before.
+
 ## Containment for the other AI surfaces (added 2026-12-03)
 
 Step 1 above covers the Advisor and reg-draft. The two remaining registered
