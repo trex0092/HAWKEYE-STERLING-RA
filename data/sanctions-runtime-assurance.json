@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T13:20:22.885Z",
-  "githubRunId": "52971823227",
-  "commit": "2deb637299dfb74581a42d7019a97739710e8e53",
+  "generatedAt": "2026-12-31T16:22:31.127Z",
+  "githubRunId": "52998642863",
+  "commit": "f1cd03b50876796a3ada7f10db281b36d10a8dc9",
   "screenedSubjects": 562,
   "sourceProjects": {
     "customer": {
