@@ -21,6 +21,9 @@ name: Function Health
 #   This workflow ran green ten days running, 2026-07-30 included, while the
 #   Advisor answered nothing. So the Advisor also gets a real end-to-end call
 #   asserting ok:true. Do not reduce that back to a status-code check.
+#
+# An Advisor switched off ON PURPOSE (.github/advisor-switch.json) is not a
+# fault: its probes then require proof that it gives no paid answer.
 
 on:
   push:
@@ -68,6 +71,13 @@ jobs:
         with:
           node-version: 22
 
+      # Is the paid Advisor meant to be on or off? Declared by the owner in
+      # .github/advisor-switch.json. Anything unreadable counts as ON, so a
+      # broken file can never silence the Advisor probes below.
+      - name: Read whether the Advisor is meant to be on
+        id: advisor_switch
+        run: node scripts/advisor-switch.mjs >> "$GITHUB_OUTPUT"
+
       - name: Probe asana-task function
         id: asana_task
         run: |
@@ -112,6 +122,8 @@ jobs:
         # "not-reached". Observed live — a 400 from the Advisor meant the
         # Asana-token probe never ran at all.
         if: '!cancelled()'
+        env:
+          ADVISOR_SWITCH: ${{ steps.advisor_switch.outputs.state }}
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             -X POST "https://hawkeye-sterling-ra.netlify.app/.netlify/functions/brain-soul" \
@@ -119,6 +131,12 @@ jobs:
             -d '{}')
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           echo "brain-soul → HTTP $STATUS"
+          # Declared off: 503 is how the function says "no key". The next step
+          # reads the reply itself and decides whether it really is that.
+          if [ "$ADVISOR_SWITCH" = "off" ] && [ "$STATUS" = "503" ]; then
+            echo "ok: brain-soul is deployed; the Advisor is declared switched off"
+            exit 0
+          fi
           if [ "$STATUS" != "400" ]; then
             echo "FAIL: expected 400 (question required), got $STATUS — 503 = ANTHROPIC_API_KEY missing, other = function down"
             exit 1
@@ -151,6 +169,8 @@ jobs:
         # "not-reached". Observed live — a 400 from the Advisor meant the
         # Asana-token probe never ran at all.
         if: '!cancelled()'
+        env:
+          ADVISOR_SWITCH: ${{ steps.advisor_switch.outputs.state }}
         run: |
           BODY=$(curl -s --max-time 45 \
             -X POST "https://hawkeye-sterling-ra.netlify.app/.netlify/functions/brain-soul" \
@@ -160,6 +180,18 @@ jobs:
             echo "answered=curl-failed" >> "$GITHUB_OUTPUT"
             echo "FAIL: could not reach brain-soul (curl rc=$rc)"
             exit 1
+          fi
+          # Declared off: the same question proves it. A refused question costs
+          # nothing. An answer means the key still works and can still cost money.
+          if [ "$ADVISOR_SWITCH" = "off" ]; then
+            VERDICT=$(printf '%s' "$BODY" | node scripts/advisor-switch.mjs --reply) && rc=0 || rc=$?
+            echo "answered=switched-off" >> "$GITHUB_OUTPUT"
+            echo "detail=$VERDICT" >> "$GITHUB_OUTPUT"
+            echo "$VERDICT"
+            if [ "$rc" -ne 0 ]; then exit 1; fi
+            echo "::notice title=Advisor is switched off::$VERDICT"
+            echo "**Advisor is switched off** on purpose. It was not tested." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           # `ok` is the function's own verdict: false carries the upstream status
           # in `text` (e.g. "[API error 401 — …]"), which is safe to print because
@@ -263,9 +295,14 @@ jobs:
         if: '!cancelled()'
         env:
           ADVISOR_PROBE_OUTCOME: ${{ steps.brain_soul_e2e.outcome }}
+          ADVISOR_SWITCH: ${{ steps.advisor_switch.outputs.state }}
         run: |
           if [ "$ADVISOR_PROBE_OUTCOME" != "success" ]; then
             echo "::error::Live Advisor model response was not verified; the upstream control remains failed."
             exit 1
+          fi
+          if [ "$ADVISOR_SWITCH" = "off" ]; then
+            echo "ok: the Advisor is switched off on purpose, and it gave no paid answer"
+            exit 0
           fi
           echo "ok: live Advisor model response verified"

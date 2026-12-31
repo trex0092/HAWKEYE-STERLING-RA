@@ -1,0 +1,5 @@
+{
+  "advisor": "off",
+  "since": "2026-12-31",
+  "note": "The paid live answers of the Advisor are switched off on purpose. To use them again: re-enable the API key, then change \"off\" to \"on\" here in a reviewed change."
+}
