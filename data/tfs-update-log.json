@@ -3785,10 +3785,16 @@
       "detectedAt": "2026-12-30T12:44:13.139Z",
       "prevCount": 59077,
       "newCount": 59077,
-      "rescreen": null,
-      "status": "pending-rescreen",
+      "rescreen": {
+        "workflow": "sanctions-screen.yml",
+        "runId": 52752575559,
+        "startedAt": "2026-12-30T12:44:16Z"
+      },
+      "status": "complete",
       "chainPrev": "0d0ccc4134b4642e01dbebe66305c17bdc89009c28515a77088bfc5e38747595",
-      "chainHash": "c9d11d521dba56905626722088cb2f4fdbd8622b47231490178cb419c48cd22e"
+      "chainHash": "c9d11d521dba56905626722088cb2f4fdbd8622b47231490178cb419c48cd22e",
+      "latencyHours": 0,
+      "resolutionHash": "2323e50ed0a305d06fdab585f5a1c3753a6fe2befe2b3f19bf2cd69a64b9ee8c"
     }
   ]
 }
