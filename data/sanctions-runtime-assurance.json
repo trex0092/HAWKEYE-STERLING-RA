@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T13:51:37.995Z",
-  "githubRunId": "53147581752",
-  "commit": "048fea3ca112161271739853596749261d119de4",
+  "generatedAt": "2027-01-01T17:42:45.678Z",
+  "githubRunId": "53174966355",
+  "commit": "05bbffb9ca635acfcbf615130d01aacf5996b99b",
   "screenedSubjects": 562,
   "sourceProjects": {
     "customer": {
@@ -36,6 +36,12 @@
         "partial": false
       },
       {
+        "id": "un-consolidated",
+        "name": "UN Security Council — Consolidated list (XML)",
+        "count": 3775,
+        "partial": false
+      },
+      {
         "id": "ofac-consolidated",
         "name": "US OFAC — Consolidated (non-SDN) list (XML)",
         "count": 1674,
@@ -45,12 +51,6 @@
         "id": "ofac-sdn",
         "name": "US OFAC — SDN list (CSV)",
         "count": 19616,
-        "partial": false
-      },
-      {
-        "id": "un-consolidated",
-        "name": "UN Security Council — Consolidated list (XML)",
-        "count": 3775,
         "partial": false
       },
       {
