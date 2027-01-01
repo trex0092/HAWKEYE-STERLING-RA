@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T17:36:13.247Z",
-  "githubRunId": "53009446885",
+  "generatedAt": "2027-01-01T01:39:06.381Z",
+  "githubRunId": "53070343584",
   "commit": "048fea3ca112161271739853596749261d119de4",
   "screenedSubjects": 562,
   "sourceProjects": {
@@ -36,15 +36,15 @@
         "partial": false
       },
       {
-        "id": "ofac-sdn",
-        "name": "US OFAC — SDN list (CSV)",
-        "count": 19616,
-        "partial": false
-      },
-      {
         "id": "ofac-consolidated",
         "name": "US OFAC — Consolidated (non-SDN) list (XML)",
         "count": 1674,
+        "partial": false
+      },
+      {
+        "id": "ofac-sdn",
+        "name": "US OFAC — SDN list (CSV)",
+        "count": 19616,
         "partial": false
       },
       {
