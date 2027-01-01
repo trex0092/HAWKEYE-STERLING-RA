@@ -1,0 +1,5 @@
+{
+  "advisor": "on",
+  "since": "2026-12-31",
+  "note": "The live Advisor is meant to answer. To switch it off on purpose: disable the API key first, then change \"on\" to \"off\" here in a reviewed change."
+}

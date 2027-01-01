@@ -20,6 +20,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { classifyAdvisorEvalFailure } from './advisor-eval-http.mjs';
+import { advisorSwitchedOff, switchedOffReport, OFF_TITLE } from './advisor-switch.mjs';
 
 const require = createRequire(import.meta.url);
 const { __internals: I } = require('../netlify/functions/brain-soul.js');
@@ -138,6 +139,12 @@ async function ask(prompt) {
 }
 
 async function main() {
+  // Declared off by the owner: test nothing, pay nothing, and say so.
+  if (advisorSwitchedOff()) {
+    writeFileSync('advisor-bias-eval-report.md', switchedOffReport('Advisor bias eval'));
+    console.log('::notice title=' + OFF_TITLE + '::advisor-bias-eval: nothing was tested and no paid request was made');
+    return;
+  }
   if (!KEY) failUnavailable();
   // A malformed override must never be charged or used as bias assurance.
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{1,79}$/.test(MODEL)) {
