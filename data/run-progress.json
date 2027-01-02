@@ -1,0 +1,75 @@
+{
+ "run_id": "53256893119",
+ "run_attempt": "1",
+ "started_utc": "2027-01-02T06:03:39Z",
+ "updated_utc": "2027-01-02T06:26:48Z",
+ "elapsed_s": 1388.8,
+ "current_phase": "done",
+ "phases": [
+  {
+   "phase": "customers-loaded",
+   "at_utc": "2027-01-02T06:03:39Z",
+   "elapsed_s": 0.0,
+   "detail": {
+    "customers": 391
+   }
+  },
+  {
+   "phase": "enrichment-start",
+   "at_utc": "2027-01-02T06:03:39Z",
+   "elapsed_s": 0.3,
+   "detail": {
+    "subjects": 1319,
+    "workers": 8
+   }
+  },
+  {
+   "phase": "sanctions-done",
+   "at_utc": "2027-01-02T06:21:37Z",
+   "elapsed_s": 1077.7,
+   "detail": {
+    "flagged": 94,
+    "clear": 317
+   }
+  },
+  {
+   "phase": "enrichment",
+   "at_utc": "2027-01-02T06:26:19Z",
+   "elapsed_s": 1359.8,
+   "detail": {
+    "done": 1319,
+    "total": 1319
+   }
+  },
+  {
+   "phase": "ai-triage-start",
+   "at_utc": "2027-01-02T06:26:44Z",
+   "elapsed_s": 1384.7,
+   "detail": {
+    "flagged": 94
+   }
+  },
+  {
+   "phase": "ai-triage-done",
+   "at_utc": "2027-01-02T06:26:44Z",
+   "elapsed_s": 1384.9,
+   "detail": {
+    "flagged": 94,
+    "clusters": 92
+   }
+  },
+  {
+   "phase": "delivered",
+   "at_utc": "2027-01-02T06:26:47Z",
+   "elapsed_s": 1388.1,
+   "detail": {
+    "task_gid": "1221984761375609"
+   }
+  },
+  {
+   "phase": "done",
+   "at_utc": "2027-01-02T06:26:48Z",
+   "elapsed_s": 1388.8
+  }
+ ]
+}
